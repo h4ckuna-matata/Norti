@@ -16,7 +16,6 @@ class ArtistSummary(BaseModel):
 
 
 class ArtworkCreate(BaseModel):
-    artist_id: uuid.UUID
     city_id: int
     image_url: str
     thumbnail_url: str | None = None

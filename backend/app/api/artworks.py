@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.auth import get_current_profile
 from app.core.db import get_db
 from app.models import Artwork, ArtworkStatus, City, Profile, Tag
 from app.schemas.artwork import ArtworkCreate, ArtworkOut, ArtworkUpdate
@@ -19,16 +20,26 @@ def get_artwork_or_404(db: Session, artwork_id: uuid.UUID) -> Artwork:
     return artwork
 
 
+def get_own_artwork(
+    artwork_id: uuid.UUID, me: Profile = Depends(get_current_profile), db: Session = Depends(get_db)
+) -> Artwork:
+    artwork = get_artwork_or_404(db, artwork_id)
+    if artwork.artist_id != me.id:
+        raise HTTPException(403, "Not your artwork")
+    return artwork
+
+
 def ensure_exists(db: Session, model, obj_id, name: str) -> None:
     if db.get(model, obj_id) is None:
         raise HTTPException(404, f"{name} not found")
 
 
 @router.post("", operation_id="createArtwork", status_code=201)
-def create_artwork(body: ArtworkCreate, db: Session = Depends(get_db)) -> ArtworkOut:
-    ensure_exists(db, Profile, body.artist_id, "Artist")
+def create_artwork(
+    body: ArtworkCreate, me: Profile = Depends(get_current_profile), db: Session = Depends(get_db)
+) -> ArtworkOut:
     ensure_exists(db, City, body.city_id, "City")
-    artwork = Artwork(**body.model_dump())
+    artwork = Artwork(**body.model_dump(), artist_id=me.id)
     set_artwork_tags(db, artwork)
     db.add(artwork)
     db.commit()
@@ -69,8 +80,9 @@ def get_artwork(artwork_id: uuid.UUID, db: Session = Depends(get_db)) -> Artwork
 
 
 @router.patch("/{artwork_id}", operation_id="updateArtwork")
-def update_artwork(artwork_id: uuid.UUID, body: ArtworkUpdate, db: Session = Depends(get_db)) -> ArtworkOut:
-    artwork = get_artwork_or_404(db, artwork_id)
+def update_artwork(
+    body: ArtworkUpdate, artwork: Artwork = Depends(get_own_artwork), db: Session = Depends(get_db)
+) -> ArtworkOut:
     data = body.model_dump(exclude_unset=True)
     if "city_id" in data:
         ensure_exists(db, City, data["city_id"], "City")
@@ -83,7 +95,7 @@ def update_artwork(artwork_id: uuid.UUID, body: ArtworkUpdate, db: Session = Dep
 
 
 @router.delete("/{artwork_id}", operation_id="deleteArtwork", status_code=204)
-def delete_artwork(artwork_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
-    db.delete(get_artwork_or_404(db, artwork_id))
+def delete_artwork(artwork: Artwork = Depends(get_own_artwork), db: Session = Depends(get_db)) -> Response:
+    db.delete(artwork)
     db.commit()
     return Response(status_code=204)
