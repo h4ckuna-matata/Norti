@@ -8,7 +8,9 @@ import 'core/dio.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load();
-  final dio = await createDio(dotenv.env['API_BASE_URL']!);
+  // dev.sh passes the address per device; .env stays the default.
+  const fromDefine = String.fromEnvironment('API_BASE_URL');
+  final dio = await createDio(fromDefine.isNotEmpty ? fromDefine : dotenv.env['API_BASE_URL']!);
   runApp(ProviderScope(
     overrides: [dioProvider.overrideWithValue(dio)],
     child: const App(),
