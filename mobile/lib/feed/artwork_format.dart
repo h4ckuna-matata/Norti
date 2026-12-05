@@ -19,3 +19,8 @@ String priceLine(ArtworkOut work) {
   };
   return work.price == null ? status : '${work.price} zł · $status';
 }
+
+/// Description without its first line, which serves as the title. May be empty.
+String descriptionOf(ArtworkOut work) => work.description.split('\n').skip(1).join('\n').trim();
+
+String tagsLine(Iterable<String> tags) => tags.map((t) => '#$t').join(' ');

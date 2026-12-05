@@ -5,13 +5,11 @@
 ```bash
 cd mobile
 flutter pub get
-cp .env.example .env          # Windows: copy .env.example .env
 dart run build_runner build   # generates *.g.dart and *.freezed.dart
-flutter run
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
 
-The app won't build without `.env` (it's listed as an asset in `pubspec.yaml`).
-`API_BASE_URL=http://10.0.2.2:8000` works on the Android emulator; on a physical phone use your computer's IP on the same network, e.g. `http://192.168.1.20:8000`.
+Without `--dart-define` the app uses `http://10.0.2.2:8000`, which works on the Android emulator. On a physical phone pass your computer's IP on the same network, as above. `./dev.sh linux | android` does all of this for you.
 
 The backend must be running (see the root `README.md`).
 
@@ -47,7 +45,7 @@ The `--delete-conflicting-outputs` flag is no longer needed (build_runner ≥ 2.
 ## API client (after backend endpoint changes)
 
 ```bash
-cd backend && python -m scripts.export_openapi   # backend/openapi.json
+cd backend && uv run python -m scripts.export_openapi   # backend/openapi.json
 cd ../mobile
 dart run swagger_parser                          # openapi.json → lib/core/api/generated/
 dart run build_runner build
@@ -58,5 +56,4 @@ Don't edit anything in `lib/core/api/generated/` by hand.
 ## Common problems
 
 - `Target of URI hasn't been generated: '...g.dart'` → run `dart run build_runner build`.
-- `The asset file '.env' doesn't exist` → `cp .env.example .env`.
-- The app can't reach the backend → check `API_BASE_URL` and that uvicorn runs with `--host 0.0.0.0`.
+- The app can't reach the backend → check `--dart-define=API_BASE_URL` and that `fastapi dev` runs with `--host 0.0.0.0`.

@@ -13,10 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures.dart';
-import 'fonts.dart';
+import 'helpers.dart';
 
 // >------------------------------------------------------------------- Constants
-const _screen = Size(390, 844);
 const _center = Offset(195, 400);
 
 // Image decoding never finishes inside a test's fake clock, so colors are computed up front.
@@ -24,9 +23,7 @@ final _colors = <ImageProvider, Color>{};
 
 /// Shows the app on a phone-sized screen with fixture data and decoded images.
 Future<void> _pumpFeed(WidgetTester tester) async {
-  tester.view.physicalSize = _screen * 2;
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
+  usePhoneScreen(tester);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       feedProvider.overrideWith((ref) async => groupByArtist(fixtureArtworks)),
@@ -195,6 +192,16 @@ void main() {
 
     test('title falls back when description is empty', () {
       expect(titleOf(work.copyWith(description: '')), 'Bez tytułu');
+    });
+
+    test('description drops the title line', () {
+      expect(descriptionOf(work.copyWith(description: 'Title\nOil on canvas.\n')), 'Oil on canvas.');
+      expect(descriptionOf(work.copyWith(description: 'Title')), '');
+    });
+
+    test('tags line prefixes each tag with #', () {
+      expect(tagsLine(['oil', 'study']), '#oil #study');
+      expect(tagsLine([]), '');
     });
   });
 }

@@ -1,42 +1,12 @@
 import io
 
-import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from app.core.db import Base, get_db
-from app.main import app
-from app.models import City
 from app.services import images
+from tests.conftest import sign_up
 
 # >------------------------------------------------------------------- Constants
 ARTWORK = {"city_id": 1, "width_cm": 30, "height_cm": 40}
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(images, "MEDIA_DIR", tmp_path)
-    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(engine)
-    with Session() as db:
-        db.add(City(name="Kraków", slug="krakow"))
-        db.commit()
-
-    def override():
-        with Session() as db:
-            yield db
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
-def sign_up(client, username: str) -> None:
-    res = client.post("/auth/sign-up", json={"username": username, "password": "secret123"}).json()
-    client.headers["Authorization"] = f"Bearer {res['token']}"
 
 
 def png_bytes(size=(3000, 1000)) -> bytes:

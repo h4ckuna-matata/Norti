@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_provider.dart';
@@ -9,7 +10,6 @@ import 'feed_provider.dart';
 // AlwaysScrollable so an artist with one work still bounces sideways.
 const _pagePhysics = PageScrollPhysics(parent: BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()));
 const _locked = NeverScrollableScrollPhysics();
-const _turn = Duration(milliseconds: 300);
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -51,7 +51,7 @@ class _FeedViewState extends State<FeedView> {
     super.dispose();
   }
 
-  void _turnArtist(int by) => _artists.animateToPage(_artists.page!.round() + by, duration: _turn, curve: Curves.easeOut);
+  void _turnArtist(int by) => _artists.animateToPage(_artists.page!.round() + by, duration: Motion.grow, curve: Curves.easeOut);
 
   @override
   Widget build(BuildContext context) {
@@ -68,41 +68,47 @@ class _FeedViewState extends State<FeedView> {
           feed: feed,
           initialPage: _positions[feed.artist.id] ?? 0,
           onPageChanged: (page) => _positions[feed.artist.id] = page,
-          chromeHidden: _chromeHidden,
-          zoomed: _zoomed,
-          onToggleChrome: () => setState(() => _chromeHidden = !_chromeHidden),
-          onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
-          prevArtist: i > 0 ? () => _turnArtist(-1) : null,
-          nextArtist: i < count - 1 ? () => _turnArtist(1) : null,
+          locked: _zoomed,
+          pageBuilder: (work, index, workCount, works) => ArtworkPage(
+            work: work,
+            index: index,
+            count: workCount,
+            chromeHidden: _chromeHidden,
+            zoomed: _zoomed,
+            onToggleChrome: () => setState(() => _chromeHidden = !_chromeHidden),
+            onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
+            nav: (
+              prevWork: works.prev,
+              nextWork: works.next,
+              prevArtist: i > 0 ? () => _turnArtist(-1) : null,
+              nextArtist: i < count - 1 ? () => _turnArtist(1) : null,
+            ),
+          ),
         );
       },
     );
   }
 }
 
+/// Arrow actions inside one artist; null when there is no page that way.
+typedef WorksNav = ({VoidCallback? prev, VoidCallback? next});
+
+/// One artist's works as a horizontal pager that remembers its position.
 class _ArtistWorks extends StatefulWidget {
   const _ArtistWorks({
     super.key,
     required this.feed,
     required this.initialPage,
     required this.onPageChanged,
-    required this.chromeHidden,
-    required this.zoomed,
-    required this.onToggleChrome,
-    required this.onZoomChanged,
-    required this.prevArtist,
-    required this.nextArtist,
+    required this.locked,
+    required this.pageBuilder,
   });
 
   final ArtistFeed feed;
   final int initialPage;
   final ValueChanged<int> onPageChanged;
-  final bool chromeHidden;
-  final bool zoomed;
-  final VoidCallback onToggleChrome;
-  final ValueChanged<bool> onZoomChanged;
-  final VoidCallback? prevArtist;
-  final VoidCallback? nextArtist;
+  final bool locked;
+  final Widget Function(ArtworkOut work, int index, int count, WorksNav works) pageBuilder;
 
   @override
   State<_ArtistWorks> createState() => _ArtistWorksState();
@@ -117,31 +123,20 @@ class _ArtistWorksState extends State<_ArtistWorks> {
     super.dispose();
   }
 
-  void _turnWork(int to) => _controller.animateToPage(to, duration: _turn, curve: Curves.easeOut);
+  void _turnWork(int to) => _controller.animateToPage(to, duration: Motion.grow, curve: Curves.easeOut);
 
   @override
   Widget build(BuildContext context) {
     final works = widget.feed.works;
     return PageView.builder(
       controller: _controller,
-      physics: widget.zoomed ? _locked : _pagePhysics,
+      physics: widget.locked ? _locked : _pagePhysics,
       onPageChanged: widget.onPageChanged,
       itemCount: works.length,
-      itemBuilder: (context, i) => ArtworkPage(
-        work: works[i],
-        index: i,
-        count: works.length,
-        chromeHidden: widget.chromeHidden,
-        zoomed: widget.zoomed,
-        onToggleChrome: widget.onToggleChrome,
-        onZoomChanged: widget.onZoomChanged,
-        nav: (
-          prevWork: i > 0 ? () => _turnWork(i - 1) : null,
-          nextWork: i < works.length - 1 ? () => _turnWork(i + 1) : null,
-          prevArtist: widget.prevArtist,
-          nextArtist: widget.nextArtist,
-        ),
-      ),
+      itemBuilder: (context, i) => widget.pageBuilder(works[i], i, works.length, (
+        prev: i > 0 ? () => _turnWork(i - 1) : null,
+        next: i < works.length - 1 ? () => _turnWork(i + 1) : null,
+      )),
     );
   }
 }

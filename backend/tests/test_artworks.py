@@ -1,35 +1,8 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from app.core.db import Base, get_db
-from app.main import app
-from app.models import City
-
-
-@pytest.fixture
-def client(tmp_path):
-    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(engine)
-    with Session() as db:
-        db.add(City(name="Kraków", slug="krakow"))
-        db.commit()
-
-    def override():
-        with Session() as db:
-            yield db
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+from tests.conftest import sign_up
 
 
 def test_artwork_flow(client):
-    res = client.post("/auth/sign-up", json={"username": "ola", "password": "secret123"}).json()
-    profile = res["profile"]
-    client.headers["Authorization"] = f"Bearer {res['token']}"
+    profile = sign_up(client, "ola")
     assert client.get("/profiles/by-username/ola").json()["id"] == profile["id"]
 
     body = {
@@ -51,8 +24,7 @@ def test_artwork_flow(client):
 
     token = client.headers.pop("Authorization")
     assert client.post("/artworks", json=body).status_code == 401
-    other = client.post("/auth/sign-up", json={"username": "ewa", "password": "secret123"}).json()
-    client.headers["Authorization"] = f"Bearer {other['token']}"
+    sign_up(client, "ewa")
     assert client.patch(f"/artworks/{art['id']}", json={"price": 1}).status_code == 403
     assert client.delete(f"/artworks/{art['id']}").status_code == 403
 

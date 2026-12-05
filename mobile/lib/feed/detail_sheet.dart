@@ -14,7 +14,7 @@ class DetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rest = work.description.split('\n').skip(1).join('\n').trim();
+    final rest = descriptionOf(work);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.s, Space.s, Space.xl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
@@ -28,7 +28,7 @@ class DetailSheet extends StatelessWidget {
             InfoRow(label: 'autor', value: work.artist.displayName),
             InfoRow(label: 'wymiary', value: sizeLine(work)),
             InfoRow(label: 'cena', value: priceLine(work)),
-            if (work.tags.isNotEmpty) InfoRow(label: 'tagi', value: work.tags.map((t) => '#$t').join(' ')),
+            if (work.tags.isNotEmpty) InfoRow(label: 'tagi', value: tagsLine(work.tags)),
             if (rest.isNotEmpty) InfoRow(label: 'opis', value: rest),
           ]),
         ),

@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.profiles import ensure_username_free
-from app.core.auth import bearer, hasher, start_session
+from app.core.auth import bearer, find_session, hasher, start_session
 from app.core.db import get_db
-from app.models import AuthSession, Profile
+from app.models import Profile
 from app.schemas.auth import AuthOut, Credentials
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -38,7 +38,7 @@ def sign_in(body: Credentials, db: Session = Depends(get_db)) -> AuthOut:
 def sign_out(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
 ) -> Response:
-    session = db.get(AuthSession, creds.credentials) if creds else None
+    session = find_session(db, creds)
     if session:
         db.delete(session)
         db.commit()

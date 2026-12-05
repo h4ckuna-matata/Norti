@@ -2,10 +2,9 @@ import 'package:artapp/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fonts.dart';
+import 'helpers.dart';
 
 // >------------------------------------------------------------------- Constants
-const _screen = Size(390, 844);
 const _darkBackground = Color(0xFF1F2A44);
 
 /// Every shared widget on one screen; the golden doubles as a catalog for the team.
@@ -74,9 +73,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   testWidgets('ui catalog', (tester) async {
-    tester.view.physicalSize = _screen * 2;
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+    usePhoneScreen(tester);
     await tester.pumpWidget(const _Catalog());
     await expectLater(find.byType(_Catalog), matchesGoldenFile('goldens/ui_catalog.png'));
   });
