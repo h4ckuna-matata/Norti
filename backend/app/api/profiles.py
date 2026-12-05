@@ -5,18 +5,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_profile
-from app.core.db import get_db
+from app.core.db import get_db, get_or_404
 from app.models import Profile
 from app.schemas.profile import ProfileOut, ProfileUpdate
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
-
-
-def get_profile_or_404(db: Session, profile_id: uuid.UUID) -> Profile:
-    profile = db.get(Profile, profile_id)
-    if profile is None:
-        raise HTTPException(404, "Profile not found")
-    return profile
 
 
 def get_own_profile(profile_id: uuid.UUID, me: Profile = Depends(get_current_profile)) -> Profile:
@@ -40,7 +33,7 @@ def get_profile_by_username(username: str, db: Session = Depends(get_db)) -> Pro
 
 @router.get("/{profile_id}", operation_id="getProfile")
 def get_profile(profile_id: uuid.UUID, db: Session = Depends(get_db)) -> ProfileOut:
-    return get_profile_or_404(db, profile_id)
+    return get_or_404(db, Profile, profile_id, "Profile")
 
 
 @router.patch("/{profile_id}", operation_id="updateProfile")

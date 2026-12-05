@@ -6,6 +6,7 @@ export 'artworks/models/artwork_create.dart';
 export 'artworks/models/artwork_out.dart';
 export 'artworks/models/artwork_status.dart';
 export 'artworks/models/artwork_update.dart';
+export 'artworks/models/body_upload_artwork_image.dart';
 export 'auth/auth_client.dart';
 export 'auth/models/auth_out.dart';
 export 'auth/models/credentials.dart';

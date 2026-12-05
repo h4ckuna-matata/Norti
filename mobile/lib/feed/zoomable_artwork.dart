@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ui/ui.dart';
+
 // >------------------------------------------------------------------- Constants
 const _maxScale = 5.0;
 const _doubleTapScale = 2.5;
-const _zoomDuration = Duration(milliseconds: 250);
 
 /// Artwork image with pinch and double-tap zoom. Reports when it leaves or returns to 1×.
 class ZoomableArtwork extends StatefulWidget {
@@ -26,7 +27,7 @@ class ZoomableArtwork extends StatefulWidget {
 
 class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProviderStateMixin {
   final _transform = TransformationController();
-  late final _animation = AnimationController(vsync: this, duration: _zoomDuration);
+  late final _animation = AnimationController(vsync: this, duration: Motion.fade);
   var _zoomed = false;
   var _tapAt = Offset.zero;
 

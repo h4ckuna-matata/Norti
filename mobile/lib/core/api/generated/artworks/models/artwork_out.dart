@@ -29,8 +29,7 @@ class const ArtworkOut({
   )
   required final int cityId,
 
-  @JsonKey(name: "image_url", required: true, disallowNullValue: true)
-  required final String imageUrl,
+  @JsonKey(name: "image_url", required: true) required final String? imageUrl,
 
   @JsonKey(name: "thumbnail_url", required: true)
   required final String? thumbnailUrl,

@@ -1,34 +1,7 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from app.core.db import Base, get_db
-from app.main import app
+from tests.conftest import sign_up
 
 # >------------------------------------------------------------------- Constants
 CREDS = {"username": "ola", "password": "secret123"}
-
-
-@pytest.fixture
-def client(tmp_path):
-    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(engine)
-
-    def override():
-        with Session() as db:
-            yield db
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-
-
-def sign_up(client, creds) -> dict:
-    res = client.post("/auth/sign-up", json=creds).json()
-    client.headers["Authorization"] = f"Bearer {res['token']}"
-    return res["profile"]
 
 
 def test_sign_up_and_sign_in(client):
@@ -46,8 +19,8 @@ def test_sign_up_and_sign_in(client):
 
 
 def test_only_own_profile_editable(client):
-    other = sign_up(client, {"username": "ewa", "password": "secret123"})
-    me = sign_up(client, CREDS)
+    other = sign_up(client, "ewa")
+    me = sign_up(client, "ola")
 
     assert client.patch(f"/profiles/{me['id']}", json={"bio": "hi"}).json()["bio"] == "hi"
     assert client.patch(f"/profiles/{other['id']}", json={"bio": "x"}).status_code == 403
@@ -59,7 +32,7 @@ def test_only_own_profile_editable(client):
 
 
 def test_sign_out(client):
-    me = sign_up(client, CREDS)
+    me = sign_up(client, "ola")
     assert client.post("/auth/sign-out").status_code == 204
     assert client.patch(f"/profiles/{me['id']}", json={"bio": "x"}).status_code == 401
     assert client.post("/auth/sign-out").status_code == 204

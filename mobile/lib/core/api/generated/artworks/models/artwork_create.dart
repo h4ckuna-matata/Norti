@@ -23,28 +23,6 @@ class const ArtworkCreate({
   )
   required final int cityId,
 
-  @JsonKey(name: "image_url", required: true, disallowNullValue: true)
-  required final String imageUrl,
-
-  @JsonKey(name: "thumbnail_url", includeIfNull: false)
-  final String? thumbnailUrl,
-
-  @JsonKey(
-    name: "image_width_px",
-    includeIfNull: false,
-    fromJson: ArtworkCreate._read_imageWidthPx,
-    toJson: ArtworkCreate._write_imageWidthPx,
-  )
-  final int? imageWidthPx,
-
-  @JsonKey(
-    name: "image_height_px",
-    includeIfNull: false,
-    fromJson: ArtworkCreate._read_imageHeightPx,
-    toJson: ArtworkCreate._write_imageHeightPx,
-  )
-  final int? imageHeightPx,
-
   @JsonKey(includeIfNull: false) final String? blurhash,
 
   @JsonKey(
@@ -85,10 +63,6 @@ class const ArtworkCreate({
 }) with _$ArtworkCreate {
   static const _knownKeys = <String>{
     "city_id",
-    "image_url",
-    "thumbnail_url",
-    "image_width_px",
-    "image_height_px",
     "blurhash",
     "description",
     "width_cm",
@@ -102,12 +76,6 @@ class const ArtworkCreate({
 
   static int _read_cityId(Object? value) => _readJsonInteger(value);
   static Object? _write_cityId(int value) => value;
-  static int? _read_imageWidthPx(Object? value) =>
-      value == null ? null : _readJsonInteger(value);
-  static Object? _write_imageWidthPx(int? value) => value;
-  static int? _read_imageHeightPx(Object? value) =>
-      value == null ? null : _readJsonInteger(value);
-  static Object? _write_imageHeightPx(int? value) => value;
   static String _read_description(Object value) {
     final data = (value as ({Object? value})).value;
     return data as String;

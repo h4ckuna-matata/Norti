@@ -1,19 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../core/api/api.dart';
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
-import 'sample_artworks.dart';
-
-// >------------------------------------------------------------------- Constants
-const useSampleData = bool.fromEnvironment('SAMPLE_DATA');
 
 typedef ArtistFeed = ({ArtistSummary artist, List<ArtworkOut> works});
 
 final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
-  final works = useSampleData
-      ? sampleArtworks
-      : await ref.watch(apiProvider).artworks.listArtworks(limit: 100);
+  final works = await ref.watch(apiProvider).artworks.listArtworks(limit: 100);
   return groupByArtist(works);
+});
+
+/// Full image of an artwork, or null when it has none yet. The API stores paths under /media.
+final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, work) {
+  final url = work.imageUrl;
+  if (url == null) return null;
+  final base = ref.read(dioProvider).options.baseUrl;
+  return NetworkImage('$base/media/$url');
 });
 
 /// Keeps the API order: artists by their first work, works in order.
