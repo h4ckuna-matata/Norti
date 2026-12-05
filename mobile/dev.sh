@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Run the app in one step.
-#   ./dev.sh linux | android        sample data, no backend needed
-#   ./dev.sh linux | android api    local backend: migrated, started and seeded if needed
+#   ./dev.sh linux | android        local backend: migrated, started and seeded if needed
 #   ./dev.sh backend                only prepare the local backend
 set -euo pipefail
 
@@ -9,10 +8,10 @@ set -euo pipefail
 EMULATOR="Medium_Phone_API_37.0"
 ADB="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
 BACKEND_LOG="/tmp/artapp-backend.log"
+IMAGES_DIR="../backend/data/met_paintings"
 
 cd "$(dirname "$0")"
 target="${1:-}"
-mode="${2:-sample}"
 
 backend_current() { curl -sf -m 2 localhost:8000/openapi.json | grep -q '"/artworks"'; }
 
@@ -32,7 +31,11 @@ prepare_backend() {
     disown
     until backend_current; do sleep 0.5; done
   fi
-  uv run --project ../backend python tool/seed_backend.py
+  if [[ ! -d "$IMAGES_DIR" ]]; then
+    echo "Missing $IMAGES_DIR (scraped paintings, not in git): ask the team for it, then run again."
+    exit 1
+  fi
+  uv run --project ../backend python ../scripts/faker.py --images-dir "$IMAGES_DIR"
 }
 
 case "$target" in
@@ -40,7 +43,7 @@ case "$target" in
   # Impeller draws a black screen on the emulator's emulated GPU.
   android) device="emulator"; api="http://10.0.2.2:8000"; extra=(--no-enable-impeller) ;;
   backend) prepare_backend; exit 0 ;;
-  *) echo "usage: ./dev.sh linux|android [api] | ./dev.sh backend"; exit 1 ;;
+  *) echo "usage: ./dev.sh linux|android | ./dev.sh backend"; exit 1 ;;
 esac
 
 if [[ "$target" == android ]] && ! "$ADB" devices | grep -q "emulator-"; then
@@ -50,9 +53,5 @@ if [[ "$target" == android ]] && ! "$ADB" devices | grep -q "emulator-"; then
   until [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do sleep 2; done
 fi
 
-if [[ "$mode" == api ]]; then
-  prepare_backend
-  flutter run -d "$device" "${extra[@]}" --dart-define=API_BASE_URL="$api"
-else
-  flutter run -d "$device" "${extra[@]}" --dart-define=SAMPLE_DATA=true
-fi
+prepare_backend
+flutter run -d "$device" "${extra[@]}" --dart-define=API_BASE_URL="$api"

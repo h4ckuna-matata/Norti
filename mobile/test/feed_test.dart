@@ -1,15 +1,17 @@
 import 'dart:io';
 
 import 'package:artapp/app/app.dart';
+import 'package:artapp/core/api/generated/api.dart';
 import 'package:artapp/feed/artwork_format.dart';
 import 'package:artapp/feed/dominant_color.dart';
 import 'package:artapp/feed/feed_provider.dart';
-import 'package:artapp/feed/sample_artworks.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'fixtures.dart';
 
 // >------------------------------------------------------------------- Constants
 const _screen = Size(390, 844);
@@ -26,14 +28,15 @@ Future<void> _loadFont(String family, List<String> paths) async {
   await loader.load();
 }
 
-/// Shows the app on a phone-sized screen with sample data and decoded images.
+/// Shows the app on a phone-sized screen with fixture data and decoded images.
 Future<void> _pumpFeed(WidgetTester tester) async {
   tester.view.physicalSize = _screen * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      feedProvider.overrideWith((ref) async => groupByArtist(sampleArtworks)),
+      feedProvider.overrideWith((ref) async => groupByArtist(fixtureArtworks)),
+      artworkImageProvider.overrideWith((ref, work) => _imageOf(work)),
       dominantColorProvider.overrideWith((ref, image) async => _colors[image]!),
     ],
     child: const App(),
@@ -41,7 +44,7 @@ Future<void> _pumpFeed(WidgetTester tester) async {
   await _settle(tester);
 }
 
-/// Settles animations and waits for real asset images to decode.
+/// Settles animations and waits for the fixture images to decode.
 Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.runAsync(() async {
@@ -72,6 +75,13 @@ Future<void> _swipe(WidgetTester tester, Offset by) async {
   await _settle(tester);
 }
 
+// Bytes read up front: file reads never finish inside a test's fake clock.
+final _images = {
+  for (final work in fixtureArtworks) work.id: MemoryImage(File(work.imageUrl!).readAsBytesSync()),
+};
+
+ImageProvider _imageOf(ArtworkOut work) => _images[work.id]!;
+
 double _chromeOpacity(WidgetTester tester) =>
     tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity).first).opacity;
 
@@ -81,31 +91,31 @@ void main() {
     await _loadFont('PlexMono', ['assets/fonts/IBMPlexMono-Regular.ttf', 'assets/fonts/IBMPlexMono-Medium.ttf']);
     final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
     await _loadFont('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
-    for (final work in sampleArtworks) {
-      final image = AssetImage(work.imageUrl);
+    for (final work in fixtureArtworks) {
+      final image = _imageOf(work);
       _colors[image] = await dominantColorOf(image);
     }
   });
 
   testWidgets('starts with the first work of the first artist', (tester) async {
     await _pumpFeed(tester);
-    expect(find.text('Ola Wrona'), findsOneWidget);
-    expect(find.text('Okno na Kazimierzu'), findsOneWidget);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    expect(find.text('Xiantang Estuary'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/1_feed.png'));
   });
 
   testWidgets('horizontal swipe shows the same artist\'s next work', (tester) async {
     await _pumpFeed(tester);
     await _swipe(tester, const Offset(-300, 0));
-    expect(find.text('Ola Wrona'), findsOneWidget);
-    expect(find.text('Dłonie'), findsOneWidget);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
   });
 
   testWidgets('vertical swipe shows the next artist', (tester) async {
     await _pumpFeed(tester);
     await _swipe(tester, const Offset(0, -500));
-    expect(find.text('Kuba Lis'), findsOneWidget);
-    expect(find.text('Pomarańcz #4'), findsOneWidget);
+    expect(find.text('Taylor Kim'), findsOneWidget);
+    expect(find.text('The Visit'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/4_dark_background.png'));
   });
 
@@ -114,7 +124,7 @@ void main() {
     await _swipe(tester, const Offset(-300, 0));
     await _swipe(tester, const Offset(0, -500));
     await _swipe(tester, const Offset(0, 500));
-    expect(find.text('Dłonie'), findsOneWidget);
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
   });
 
   testWidgets('artist with one work stays on it after a side swipe', (tester) async {
@@ -122,7 +132,7 @@ void main() {
     await _swipe(tester, const Offset(0, -500));
     await _swipe(tester, const Offset(0, -500));
     await _swipe(tester, const Offset(-300, 0));
-    expect(find.text('Horyzont'), findsOneWidget);
+    expect(find.text('Twilight'), findsOneWidget);
   });
 
   testWidgets('tap on the image hides and shows the chrome', (tester) async {
@@ -140,7 +150,7 @@ void main() {
     await _pumpFeed(tester);
     await _swipe(tester, const Offset(-300, 0));
     await _swipe(tester, const Offset(-300, 0));
-    await tester.tap(find.text('Tramwaj 8'));
+    await tester.tap(find.text('Porte de la Reine'));
     await _settle(tester);
     expect(find.text('wymiary'), findsOneWidget);
     expect(find.text('Napisz do autora'), findsOneWidget);
@@ -151,13 +161,13 @@ void main() {
     await _pumpFeed(tester);
     await tester.tap(find.byTooltip('Następna praca'));
     await _settle(tester);
-    expect(find.text('Dłonie'), findsOneWidget);
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
     await tester.tap(find.byTooltip('Następny artysta'));
     await _settle(tester);
-    expect(find.text('Pomarańcz #4'), findsOneWidget);
+    expect(find.text('The Visit'), findsOneWidget);
     await tester.tap(find.byTooltip('Poprzedni artysta'));
     await _settle(tester);
-    expect(find.text('Dłonie'), findsOneWidget);
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
   });
 
   testWidgets('double tap zooms in, locks swiping, and zooms back out', (tester) async {
@@ -165,11 +175,11 @@ void main() {
     await _doubleTapImage(tester);
     expect(_chromeOpacity(tester), 0);
     await _swipe(tester, const Offset(-300, 0));
-    expect(find.text('Okno na Kazimierzu'), findsOneWidget);
+    expect(find.text('Xiantang Estuary'), findsOneWidget);
     await _doubleTapImage(tester);
     expect(_chromeOpacity(tester), 1);
     await _swipe(tester, const Offset(-300, 0));
-    expect(find.text('Dłonie'), findsOneWidget);
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
   });
 
   test('dominant color is the most common color, not the average', () {
@@ -183,7 +193,7 @@ void main() {
   });
 
   group('format', () {
-    final work = sampleArtworks.first;
+    final work = fixtureArtworks.first;
 
     test('price line joins price and status', () {
       expect(priceLine(work), '180 zł · dostępna');

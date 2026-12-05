@@ -70,7 +70,6 @@ dev_dependencies:
 flutter:
   assets:
     - .env
-    - assets/sample/
   fonts:
     - family: Bricolage
       fonts:

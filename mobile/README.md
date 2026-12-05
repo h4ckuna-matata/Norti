@@ -13,15 +13,7 @@ flutter run
 The app won't build without `.env` (it's listed as an asset in `pubspec.yaml`).
 `API_BASE_URL=http://10.0.2.2:8000` works on the Android emulator; on a physical phone use your computer's IP on the same network, e.g. `http://192.168.1.20:8000`.
 
-The backend must be running (see the root `README.md`). The start screen shows the result of `GET /health`.
-
-## Sample data
-
-Without a backend, run with local sample artworks (images in `assets/sample/`):
-
-```bash
-flutter run --dart-define=SAMPLE_DATA=true
-```
+The backend must be running (see the root `README.md`).
 
 ## Tests
 

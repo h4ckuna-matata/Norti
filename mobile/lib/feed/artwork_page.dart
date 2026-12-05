@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/theme.dart';
 import '../core/api/generated/api.dart';
-import '../core/dio.dart';
 import 'artwork_format.dart';
 import 'detail_sheet.dart';
 import 'dominant_color.dart';
+import 'feed_provider.dart';
 import 'zoomable_artwork.dart';
 
 // >------------------------------------------------------------------- Constants
@@ -49,8 +49,8 @@ class ArtworkPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.viewPaddingOf(context).top;
-    final image = imageOf(work, () => ref.read(dioProvider).options.baseUrl);
-    final background = ref.watch(dominantColorProvider(image)).value ?? paper;
+    final image = ref.watch(artworkImageProvider(work));
+    final background = image == null ? paper : ref.watch(dominantColorProvider(image)).value ?? paper;
     final dark = isDark(background);
     final _Ink colors = dark
         ? (main: paper, soft: paper.withValues(alpha: 0.75), accent: _accentOnDark)
@@ -66,12 +66,14 @@ class ArtworkPage extends ConsumerWidget {
             duration: _grow,
             curve: Curves.easeOut,
             padding: chromeHidden ? EdgeInsets.zero : EdgeInsets.only(top: top + headerHeight, bottom: footerHeight),
-            child: ZoomableArtwork(
-              image: image,
-              label: titleOf(work),
-              onTap: onToggleChrome,
-              onZoomChanged: onZoomChanged,
-            ),
+            child: image == null
+                ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggleChrome)
+                : ZoomableArtwork(
+                    image: image,
+                    label: titleOf(work),
+                    onTap: onToggleChrome,
+                    onZoomChanged: onZoomChanged,
+                  ),
           ),
           _Chrome(hidden: hidden, child: _Header(work: work, index: index, count: count, top: top, ink: colors)),
           Positioned(left: 0, right: 0, bottom: 0, child: _Chrome(hidden: hidden, child: _Footer(work: work, ink: colors))),
