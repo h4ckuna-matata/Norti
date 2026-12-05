@@ -33,7 +33,7 @@ def test_artwork_flow(client):
     assert client.get("/profiles/by-username/ola").json()["id"] == profile["id"]
 
     body = {
-        "city_id": 1, "image_url": "a.jpg",
+        "city_id": 1,
         "description": "Studium #Akt #węgiel", "width_cm": 50, "height_cm": 70,
     }
     art = client.post("/artworks", json=body).json()
@@ -47,7 +47,7 @@ def test_artwork_flow(client):
 
     art = client.patch(f"/artworks/{art['id']}", json={"description": "#olej", "price": 300}).json()
     assert art["tags"] == ["olej"] and art["price"] == 300
-    assert client.patch(f"/artworks/{art['id']}", json={"image_url": None}).status_code == 422
+    assert client.patch(f"/artworks/{art['id']}", json={"description": None}).status_code == 422
 
     token = client.headers.pop("Authorization")
     assert client.post("/artworks", json=body).status_code == 401

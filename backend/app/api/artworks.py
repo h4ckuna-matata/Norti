@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -9,6 +9,7 @@ from app.core.db import get_db
 from app.models import Artwork, ArtworkStatus, City, Profile, Tag
 from app.schemas.artwork import ArtworkCreate, ArtworkOut, ArtworkUpdate
 from app.services.hashtags import set_artwork_tags
+from app.services.images import MAX_UPLOAD_BYTES, InvalidImage, delete_artwork_files, save_artwork_image
 
 router = APIRouter(prefix="/artworks", tags=["artworks"])
 
@@ -94,8 +95,29 @@ def update_artwork(
     return artwork
 
 
+@router.post("/{artwork_id}/image", operation_id="uploadArtworkImage")
+def upload_artwork_image(
+    file: UploadFile, artwork: Artwork = Depends(get_own_artwork), db: Session = Depends(get_db)
+) -> ArtworkOut:
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image too large")
+    try:
+        image_path, thumb_path, width, height = save_artwork_image(data)
+    except InvalidImage as e:
+        raise HTTPException(400, str(e))
+    old_files = (artwork.image_url, artwork.thumbnail_url)
+    artwork.image_url, artwork.thumbnail_url = image_path, thumb_path
+    artwork.image_width_px, artwork.image_height_px = width, height
+    db.commit()
+    delete_artwork_files(*old_files)
+    return artwork
+
+
 @router.delete("/{artwork_id}", operation_id="deleteArtwork", status_code=204)
 def delete_artwork(artwork: Artwork = Depends(get_own_artwork), db: Session = Depends(get_db)) -> Response:
+    files = (artwork.image_url, artwork.thumbnail_url)
     db.delete(artwork)
     db.commit()
+    delete_artwork_files(*files)
     return Response(status_code=204)

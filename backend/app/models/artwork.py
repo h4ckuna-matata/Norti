@@ -23,7 +23,7 @@ class Artwork(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     artist_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     city_id: Mapped[int] = mapped_column(ForeignKey("cities.id"), index=True)
-    image_url: Mapped[str]
+    image_url: Mapped[str | None]
     thumbnail_url: Mapped[str | None]
     image_width_px: Mapped[int | None]
     image_height_px: Mapped[int | None]
