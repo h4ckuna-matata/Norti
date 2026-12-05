@@ -27,10 +27,17 @@ def start_session(db: Session, profile: Profile) -> str:
     return token
 
 
+def profile_for_token(db: Session, token: str | None) -> Profile | None:
+    session = db.get(AuthSession, token) if token else None
+    if session is None or session.expires_at < utcnow():
+        return None
+    return db.get(Profile, session.profile_id)
+
+
 def get_current_profile(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
 ) -> Profile:
-    session = db.get(AuthSession, creds.credentials) if creds else None
-    if session is None or session.expires_at < utcnow():
+    profile = profile_for_token(db, creds.credentials if creds else None)
+    if profile is None:
         raise HTTPException(401, "Not signed in")
-    return db.get(Profile, session.profile_id)
+    return profile
