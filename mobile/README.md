@@ -15,6 +15,23 @@ The app won't build without `.env` (it's listed as an asset in `pubspec.yaml`).
 
 The backend must be running (see the root `README.md`). The start screen shows the result of `GET /health`.
 
+## Sample data
+
+Without a backend, run with local sample artworks (images in `assets/sample/`):
+
+```bash
+flutter run --dart-define=SAMPLE_DATA=true
+```
+
+Regenerate the images with `uv run --project ../backend python tool/make_sample_images.py`.
+
+## Tests
+
+```bash
+flutter test                   # feed logic + screenshot comparison
+flutter test --update-goldens  # after an intended UI change, rewrites test/goldens/*.png
+```
+
 ## Generated files
 
 `*.g.dart` and `*.freezed.dart` files are not in the repo (`.gitignore`). Everyone generates them locally:
