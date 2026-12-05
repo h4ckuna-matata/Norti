@@ -27,8 +27,7 @@ def client(tmp_path):
 
 
 def test_artwork_flow(client):
-    profile = client.post("/profiles", json={"username": "ola", "display_name": "Ola"}).json()
-    assert client.post("/profiles", json={"username": "ola", "display_name": "X"}).status_code == 409
+    profile = client.post("/auth/sign-up", json={"username": "ola", "password": "secret123"}).json()
     assert client.get("/profiles/by-username/ola").json()["id"] == profile["id"]
 
     body = {

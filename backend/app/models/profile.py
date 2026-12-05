@@ -16,6 +16,7 @@ class Profile(Base):
     avatar_url: Mapped[str | None]
     bio: Mapped[str | None]
     link: Mapped[str | None]
+    password_hash: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC), index=True)
 
     artworks: Mapped[list["Artwork"]] = relationship(  # noqa: F821

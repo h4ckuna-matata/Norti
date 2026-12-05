@@ -26,18 +26,18 @@
         }
       }
     },
-    "/profiles": {
+    "/auth/sign-up": {
       "post": {
         "tags": [
-          "profiles"
+          "auth"
         ],
-        "summary": "Create Profile",
-        "operationId": "createProfile",
+        "summary": "Sign Up",
+        "operationId": "signUp",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProfileCreate"
+                "$ref": "#/components/schemas/Credentials"
               }
             }
           },
@@ -45,6 +45,47 @@
         },
         "responses": {
           "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/sign-in": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sign In",
+        "operationId": "signIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -157,6 +198,11 @@
         ],
         "summary": "Update Profile",
         "operationId": "updateProfile",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "profile_id",
@@ -208,6 +254,11 @@
         ],
         "summary": "Delete Profile",
         "operationId": "deleteProfile",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
         "parameters": [
           {
             "name": "profile_id",
@@ -1028,6 +1079,27 @@
         ],
         "title": "CityOut"
       },
+      "Credentials": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.]{3,30}$",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Credentials"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1053,60 +1125,6 @@
           "status"
         ],
         "title": "HealthOut"
-      },
-      "ProfileCreate": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "pattern": "^[a-zA-Z0-9_.]{3,30}$",
-            "title": "Username"
-          },
-          "display_name": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Display Name"
-          },
-          "avatar_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Avatar Url"
-          },
-          "bio": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bio"
-          },
-          "link": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Link"
-          }
-        },
-        "type": "object",
-        "required": [
-          "username",
-          "display_name"
-        ],
-        "title": "ProfileCreate"
       },
       "ProfileOut": {
         "properties": {
@@ -1281,6 +1299,13 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
       }
     }
   }
