@@ -24,3 +24,6 @@ String priceLine(ArtworkOut work) {
 String descriptionOf(ArtworkOut work) => work.description.split('\n').skip(1).join('\n').trim();
 
 String tagsLine(Iterable<String> tags) => tags.map((t) => '#$t').join(' ');
+
+/// Chat route with the artist, this work pinned to the first message.
+String chatAboutWork(ArtworkOut work) => '/chats/${work.artist.id}?artwork=${work.id}';
