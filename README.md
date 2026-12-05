@@ -59,12 +59,11 @@ uv run fastapi dev app/main.py --host 0.0.0.0
 ```bash
 cd mobile
 flutter pub get
-cp .env.example .env              # Windows: copy .env.example .env
 dart run build_runner build       # generuje *.g.dart i *.freezed.dart
-flutter run
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
 
-`API_BASE_URL=http://10.0.2.2:8000` działa na emulatorze Androida; na fizycznym telefonie podaj IP komputera w tej samej sieci, np. `http://192.168.1.20:8000`.
+Bez `--dart-define` aplikacja łączy się z `http://10.0.2.2:8000` (backend na komputerze, widziany z emulatora Androida). Na fizycznym telefonie podaj IP komputera w tej samej sieci, jak wyżej. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
 
 ### Klient API (po zmianie endpointów lub schematów)
 

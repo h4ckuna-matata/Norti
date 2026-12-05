@@ -34,6 +34,10 @@ def profile_for_token(db: Session, token: str | None) -> Profile | None:
     return db.get(Profile, session.profile_id)
 
 
+def find_session(db: Session, creds: HTTPAuthorizationCredentials | None) -> AuthSession | None:
+    return db.get(AuthSession, creds.credentials) if creds else None
+
+
 def get_current_profile(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
 ) -> Profile:

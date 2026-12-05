@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/api/generated/api.dart';
+import '../ui/ui.dart';
+import 'artwork_format.dart';
+import 'detail_sheet.dart';
+
+// >------------------------------------------------------------------- Constants
+const headerHeight = 64.0;
+const footerHeight = 120.0;
+
+/// Artist name and page dots above the artwork.
+class ArtworkHeader extends StatelessWidget {
+  const ArtworkHeader({super.key, required this.work, required this.index, required this.count, required this.top, required this.on});
+
+  final ArtworkOut work;
+  final int index;
+  final int count;
+  final double top;
+  final OnColor on;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xl, 0),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
+          Text('@${work.artist.username}', style: mono(11, color: on.soft)),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: Space.s),
+        child: PageDots(count: count, index: index, color: on.main),
+      ),
+    ]),
+  );
+}
+
+/// Size, tags, title and price below the artwork; tap opens the details.
+class ArtworkFooter extends StatelessWidget {
+  const ArtworkFooter({super.key, required this.work, required this.on});
+
+  final ArtworkOut work;
+  final OnColor on;
+
+  @override
+  Widget build(BuildContext context) {
+    final tags = tagsLine(work.tags.take(2));
+    Widget action(IconData icon, String tooltip) =>
+        // AR, wallpaper and chat come later; the buttons only show the layout.
+        AppIconButton(icon: icon, tooltip: tooltip, onPressed: () {}, color: on.main);
+    return SizedBox(
+      height: footerHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, 10, Space.s, 14),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showDetailSheet(context, work),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
+                  Text('${sizeLine(work)}  $tags'.toUpperCase(),
+                      style: mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(titleOf(work), style: display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(priceLine(work), style: mono(12, color: on.soft)),
+                ]),
+              ),
+            ),
+          ),
+          action(Icons.view_in_ar_outlined, 'Zobacz na ścianie'),
+          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę'),
+          action(Icons.chat_bubble_outline, 'Napisz do autora'),
+        ]),
+      ),
+    );
+  }
+}

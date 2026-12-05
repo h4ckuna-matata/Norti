@@ -10,9 +10,9 @@ DATABASE_URL = f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env")
+    # Old .env files may still carry removed keys like BASE_URL.
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    base_url: str = "http://localhost:8000"
     session_ttl_hours: int = 720
 
 

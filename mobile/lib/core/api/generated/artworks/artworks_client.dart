@@ -3,7 +3,14 @@
 import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart'
-    show Dio, Options, ResponseType, CancelToken, RequestOptions;
+    show
+        Dio,
+        Options,
+        ResponseType,
+        CancelToken,
+        FormData,
+        MultipartFile,
+        RequestOptions;
 import 'package:retrofit/retrofit.dart'
     show
         RestApi,
@@ -16,6 +23,8 @@ import 'package:retrofit/retrofit.dart'
         ParseErrorLogger,
         Body,
         Headers,
+        MultiPart,
+        Part,
         Path;
 
 import 'models/artwork_create.dart' show ArtworkCreate;
@@ -244,6 +253,61 @@ abstract class ArtworksClient {
     @Path('artwork_id') required String artworkId,
     @Body() required ArtworkUpdate body,
   });
+  Future<ArtworkOut> _uploadArtworkImageWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+    required MultipartFile file,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "multipart/form-data",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final formData = FormData();
+    formData.files.add(MapEntry("file", file));
+    final response = await _transport.request<dynamic>(
+      "/artworks/" + artworkId.toString() + "/image",
+      options: _options,
+      data: formData,
+      cancelToken: cancelToken,
+    );
+    return ArtworkOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Upload Artwork Image
+  @POST('/artworks/{artwork_id}/image')
+  @MultiPart()
+  Future<ArtworkOut> uploadArtworkImage({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('artwork_id') required String artworkId,
+    @Part(name: 'file') required MultipartFile file,
+  });
 }
 
 class _ArtworksClientWithOptions extends _ArtworksClient {
@@ -358,6 +422,38 @@ class _ArtworksClientWithOptions extends _ArtworksClient {
             options: options,
             artworkId: artworkId,
             body: body,
+          );
+  }
+
+  @override
+  Future<ArtworkOut> uploadArtworkImage({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+    required MultipartFile file,
+  }) {
+    return options == null
+        ? super.uploadArtworkImage(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
+            file: file,
+          )
+        : _uploadArtworkImageWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
+            file: file,
           );
   }
 }
