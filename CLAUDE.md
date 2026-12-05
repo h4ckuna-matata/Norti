@@ -12,6 +12,7 @@ NEVER COMMIT ANYTHING YOURSELF, we do commits ourselves.
 
 Code style
     Short files, short functions, few comments (only for the non-obvious "why").
+    Code in English only: names, comments, strings, commit messages.
 
     # >------------------------------------------------------------------- Constants
 
