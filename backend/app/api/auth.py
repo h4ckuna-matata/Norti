@@ -5,10 +5,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.profiles import ensure_username_free
-from app.core.auth import bearer, find_session, hasher, start_session
+from app.core.auth import bearer, find_session, get_current_profile, hasher, start_session
 from app.core.db import get_db
 from app.models import Profile
 from app.schemas.auth import AuthOut, Credentials
+from app.schemas.profile import ProfileOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -43,3 +44,8 @@ def sign_out(
         db.delete(session)
         db.commit()
     return Response(status_code=204)
+
+
+@router.get("/me", operation_id="getMe")
+def get_me(me: Profile = Depends(get_current_profile)) -> ProfileOut:
+    return me

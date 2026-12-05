@@ -63,7 +63,30 @@ dart run build_runner build       # generuje *.g.dart i *.freezed.dart
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
 
-Bez `--dart-define` aplikacja łączy się z `http://10.0.2.2:8000` (backend na komputerze, widziany z emulatora Androida). Na fizycznym telefonie podaj IP komputera w tej samej sieci, jak wyżej. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
+Bez `--dart-define` aplikacja łączy się z `http://localhost:8000`: działa na Linuksie, a na Androidzie (emulator albo telefon na kablu USB) po `adb reverse`, opisanym niżej. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
+
+Telefon bez kabla, w tej samej sieci co komputer (np. komputer na hotspocie z telefonu): `./dev.sh wifi`. Telefon musi być podłączony przez USB tylko do instalacji; aplikacja dostaje adres IP komputera w tej sieci i potem można odłączyć kabel. Gdy komputer dostanie nowy adres (po ponownym połączeniu z siecią), uruchom `./dev.sh wifi` jeszcze raz.
+
+### Emulator Androida a czat na żywo (`adb reverse`)
+
+**Problem.** Przez `10.0.2.2` zwykłe zapytania działają, ale czat na żywo (WebSocket) nie: sieć emulatora po cichu zrywa długie połączenia. Nowe wiadomości widać wtedy dopiero po wyjściu i wejściu do czatu.
+
+**Rozwiązanie: `adb reverse`.** `adb` to oficjalne narzędzie z Android SDK, to samo, którego Flutter używa do instalowania aplikacji na emulatorze. `adb reverse tcp:8000 tcp:8000` robi tunel: gdy aplikacja w emulatorze łączy się z `localhost:8000`, adb przekazuje to połączenie do portu 8000 na Twoim komputerze, czyli do backendu. Nic nie otwiera na zewnątrz, działa tylko między Twoim komputerem a emulatorem i znika po restarcie emulatora.
+
+Krok po kroku (backend już działa na porcie 8000):
+
+```bash
+adb devices                              # lista emulatorów, np. emulator-5554
+adb -s emulator-5554 reverse tcp:8000 tcp:8000   # tunel; powtórz dla każdego emulatora
+adb -s emulator-5554 reverse --list      # sprawdzenie: powinno pokazać tcp:8000 tcp:8000
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Jeśli `adb` nie jest w PATH, jest w `~/Android/Sdk/platform-tools/adb`. Hot restart (R) nie zmienia adresu API, bo `--dart-define` ustawia się przy kompilacji: trzeba zatrzymać aplikację (q) i uruchomić ją ponownie z tą komendą.
+
+Usunięcie tunelu: `adb -s emulator-5554 reverse --remove tcp:8000`. Po restarcie emulatora tunel trzeba ustawić od nowa.
+
+`./dev.sh android` robi to wszystko sam, dla wszystkich podłączonych urządzeń (emulatorów i telefonów na USB). Telefon bez kabla: `./dev.sh wifi`, jak wyżej.
 
 ### Klient API (po zmianie endpointów lub schematów)
 

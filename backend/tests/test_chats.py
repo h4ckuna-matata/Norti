@@ -47,6 +47,7 @@ def test_chat_flow(client):
 
     first = send(client, ola_auth, ewa, "  Is it for sale?  ", artwork_id=art["id"]).json()
     assert first["body"] == "Is it for sale?" and first["artwork"]["id"] == art["id"]
+    assert first["created_at"].endswith("Z")
     send(client, ewa_auth, ola, "Yes")
     send(client, jan_auth, ola, "Hi")
 

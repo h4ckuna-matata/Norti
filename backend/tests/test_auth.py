@@ -36,3 +36,10 @@ def test_sign_out(client):
     assert client.post("/auth/sign-out").status_code == 204
     assert client.patch(f"/profiles/{me['id']}", json={"bio": "x"}).status_code == 401
     assert client.post("/auth/sign-out").status_code == 204
+
+
+def test_me(client):
+    me = sign_up(client, "ola")
+    assert client.get("/auth/me").json()["id"] == me["id"]
+    del client.headers["Authorization"]
+    assert client.get("/auth/me").status_code == 401
