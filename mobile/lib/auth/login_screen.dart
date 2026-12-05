@@ -48,11 +48,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final result = _isRegistering
           ? await auth.signUp(body: credentials)
           : await auth.signIn(body: credentials);
-      await ref
-          .read(secureStorageProvider)
-          .write(key: authTokenKey, value: result.token);
-      ref.read(dioProvider).options.headers['Authorization'] =
-          'Bearer ${result.token}';
+      await ref.read(tokenProvider.notifier).set(result.token);
       if (mounted) context.go('/');
     } on DioException catch (error) {
       if (!mounted) return;

@@ -13,13 +13,15 @@ void main() {
     tester,
   ) async {
     final adapter = _RecordingAdapter();
-    final dio = createDio(token: 'session-token')..httpClientAdapter = adapter;
     final storage = _MemorySecureStorage();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          dioProvider.overrideWithValue(dio),
+          tokenProvider.overrideWith(() => TokenNotifier('session-token')),
+          dioProvider.overrideWith(
+            (ref) => createDio(token: ref.watch(tokenProvider))..httpClientAdapter = adapter,
+          ),
           secureStorageProvider.overrideWithValue(storage),
           feedProvider.overrideWith((ref) async => []),
         ],
@@ -36,8 +38,8 @@ void main() {
     expect(adapter.request?.method, 'POST');
     expect(adapter.request?.headers['Authorization'], 'Bearer session-token');
     expect(storage.deletedKey, authTokenKey);
-    expect(dio.options.headers.containsKey('Authorization'), isFalse);
-    dio.close();
+    final container = ProviderScope.containerOf(tester.element(find.byType(App)));
+    expect(container.read(tokenProvider), isNull);
   });
 }
 

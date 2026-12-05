@@ -15,17 +15,17 @@ Future<void> main() async {
     dotenvValue: dotenv.env['API_BASE_URL'],
   );
   const secureStorage = FlutterSecureStorage();
-  final token = await secureStorage.read(key: authTokenKey);
-  final hasToken = token != null && token.isNotEmpty;
-  final dio = createDio(baseUrl: baseUrl, token: hasToken ? token : null);
+  final saved = await secureStorage.read(key: authTokenKey);
+  final token = saved != null && saved.isNotEmpty ? saved : null;
 
   runApp(
     ProviderScope(
       overrides: [
-        dioProvider.overrideWithValue(dio),
+        baseUrlProvider.overrideWithValue(baseUrl),
         secureStorageProvider.overrideWithValue(secureStorage),
+        tokenProvider.overrideWith(() => TokenNotifier(token)),
       ],
-      child: App(initialLocation: hasToken ? '/' : '/login'),
+      child: App(initialLocation: token != null ? '/' : '/login'),
     ),
   );
 }

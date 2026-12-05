@@ -19,7 +19,7 @@ void main() {
     );
   });
 
-  test('falls back to the emulator address when neither is set', () {
+  test('falls back to localhost when neither is set', () {
     expect(resolveApiBaseUrl(dartDefine: ''), apiBaseUrl);
   });
 }

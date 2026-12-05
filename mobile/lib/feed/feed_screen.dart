@@ -28,8 +28,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   Future<void> _signOut() async {
     setState(() => _isSigningOut = true);
     final auth = ref.read(apiProvider).auth;
-    final storage = ref.read(secureStorageProvider);
-    final dio = ref.read(dioProvider);
     var serverSignOutFailed = false;
 
     try {
@@ -39,7 +37,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     }
 
     try {
-      await storage.delete(key: authTokenKey);
+      await ref.read(tokenProvider.notifier).set(null);
     } on PlatformException {
       if (!mounted) return;
       setState(() => _isSigningOut = false);
@@ -49,7 +47,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       return;
     }
 
-    dio.options.headers.remove('Authorization');
     if (!mounted) return;
     if (serverSignOutFailed) {
       ScaffoldMessenger.of(context).showSnackBar(
