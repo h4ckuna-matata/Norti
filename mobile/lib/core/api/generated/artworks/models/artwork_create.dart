@@ -14,9 +14,6 @@ part 'artwork_create.g.dart';
   disallowUnrecognizedKeys: false,
 )
 class const ArtworkCreate({
-  @JsonKey(name: "artist_id", required: true, disallowNullValue: true)
-  required final String artistId,
-
   @JsonKey(
     name: "city_id",
     required: true,
@@ -87,7 +84,6 @@ class const ArtworkCreate({
   final Map<String, Object?> additionalProperties = const {},
 }) with _$ArtworkCreate {
   static const _knownKeys = <String>{
-    "artist_id",
     "city_id",
     "image_url",
     "thumbnail_url",

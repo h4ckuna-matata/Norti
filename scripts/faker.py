@@ -15,6 +15,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.core.auth import hasher
 from app.core.config import MEDIA_DIR
 from app.core.db import SessionLocal
 from app.models import Artwork, ArtworkStatus, City, Profile
@@ -22,6 +23,7 @@ from app.services.hashtags import set_artwork_tags
 
 # >------------------------------------------------------------------- Constants
 DEFAULT_USER_COUNT = 5
+FAKE_PASSWORD = "password123"  # every fake profile, local dev only
 SUPPORTED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 IMAGE_FORMAT_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 PROFILE_NAMES = ("Alex Morgan", "Taylor Kim", "Jordan Lee", "Casey Patel", "Riley Chen")
@@ -84,7 +86,7 @@ def read_photos(images_dir: Path) -> list[Photo]:
     return photos
 
 
-def create_profile(randomizer: random.Random) -> Profile:
+def create_profile(randomizer: random.Random, password_hash: str) -> Profile:
     profile_id = uuid.uuid4()
     return Profile(
         id=profile_id,
@@ -93,6 +95,7 @@ def create_profile(randomizer: random.Random) -> Profile:
         avatar_url=None,
         bio=randomizer.choice(PROFILE_BIOS),
         link=None,
+        password_hash=password_hash,
     )
 
 
@@ -123,7 +126,8 @@ def seed_data(
         raise RuntimeError("No cities are present. Run the database migrations first.")
 
     randomizer = random.Random()
-    profiles = [create_profile(randomizer) for _ in range(user_count)]
+    password_hash = hasher.hash(FAKE_PASSWORD)
+    profiles = [create_profile(randomizer, password_hash) for _ in range(user_count)]
     db.add_all(profiles)
 
     photo_dir = media_dir / "faker"

@@ -4,7 +4,13 @@ import 'package:dio/dio.dart' as transport;
 
 import 'exports.dart'
     as clients
-    show ArtworksClient, CitiesClient, HealthClient, ProfilesClient, TagsClient;
+    show
+        ArtworksClient,
+        AuthClient,
+        CitiesClient,
+        HealthClient,
+        ProfilesClient,
+        TagsClient;
 
 export 'exports.dart';
 
@@ -22,6 +28,7 @@ final class Api {
   final transport.Dio _client;
 
   late final clients.ArtworksClient artworks = clients.ArtworksClient(_client);
+  late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.CitiesClient cities = clients.CitiesClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.ProfilesClient profiles = clients.ProfilesClient(_client);

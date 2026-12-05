@@ -2,8 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'profile_create.freezed.dart';
-part 'profile_create.g.dart';
+part 'credentials.freezed.dart';
+part 'credentials.g.dart';
 
 @Freezed(fromJson: false, toJson: false)
 @JsonSerializable(
@@ -11,36 +11,24 @@ part 'profile_create.g.dart';
   includeIfNull: true,
   disallowUnrecognizedKeys: false,
 )
-class const ProfileCreate({
+class const Credentials({
   @JsonKey(required: true, disallowNullValue: true)
   required final String username,
 
-  @JsonKey(name: "display_name", required: true, disallowNullValue: true)
-  required final String displayName,
-
-  @JsonKey(name: "avatar_url", includeIfNull: false) final String? avatarUrl,
-
-  @JsonKey(includeIfNull: false) final String? bio,
-
-  @JsonKey(includeIfNull: false) final String? link,
+  @JsonKey(required: true, disallowNullValue: true)
+  required final String password,
 
   @JsonKey(
-    readValue: ProfileCreate._extras,
-    fromJson: ProfileCreate._readExtras,
+    readValue: Credentials._extras,
+    fromJson: Credentials._readExtras,
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties = const {},
-}) with _$ProfileCreate {
-  static const _knownKeys = <String>{
-    "username",
-    "display_name",
-    "avatar_url",
-    "bio",
-    "link",
-  };
+}) with _$Credentials {
+  static const _knownKeys = <String>{"username", "password"};
 
-  factory ProfileCreate.fromJson(Map<String, Object?> json) =>
-      _$ProfileCreateFromJson(json);
+  factory Credentials.fromJson(Map<String, Object?> json) =>
+      _$CredentialsFromJson(json);
 
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
@@ -51,6 +39,6 @@ class const ProfileCreate({
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    ..._$ProfileCreateToJson(this),
+    ..._$CredentialsToJson(this),
   };
 }

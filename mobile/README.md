@@ -23,8 +23,6 @@ Without a backend, run with local sample artworks (images in `assets/sample/`):
 flutter run --dart-define=SAMPLE_DATA=true
 ```
 
-Regenerate the images with `uv run --project ../backend python tool/make_sample_images.py`.
-
 ## Tests
 
 ```bash

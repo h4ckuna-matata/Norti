@@ -71,7 +71,14 @@ abstract class ArtworksClient {
   }
 
   Future<ArtworkOut> _createArtworkWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required ArtworkCreate body,
@@ -101,7 +108,15 @@ abstract class ArtworksClient {
   @POST('/artworks')
   @Headers({'Content-Type': 'application/json'})
   Future<ArtworkOut> createArtwork({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Body() required ArtworkCreate body,
@@ -135,7 +150,14 @@ abstract class ArtworksClient {
     @Path('artwork_id') required String artworkId,
   });
   Future<void> _deleteArtworkWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String artworkId,
@@ -156,13 +178,28 @@ abstract class ArtworksClient {
   /// Delete Artwork
   @DELETE('/artworks/{artwork_id}')
   Future<void> deleteArtwork({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('artwork_id') required String artworkId,
   });
   Future<ArtworkOut> _updateArtworkWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String artworkId,
@@ -193,7 +230,15 @@ abstract class ArtworksClient {
   @PATCH('/artworks/{artwork_id}')
   @Headers({'Content-Type': 'application/json'})
   Future<ArtworkOut> updateArtwork({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('artwork_id') required String artworkId,
@@ -206,7 +251,14 @@ class _ArtworksClientWithOptions extends _ArtworksClient {
 
   @override
   Future<ArtworkOut> createArtwork({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required ArtworkCreate body,
@@ -250,7 +302,14 @@ class _ArtworksClientWithOptions extends _ArtworksClient {
 
   @override
   Future<void> deleteArtwork({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String artworkId,
@@ -272,7 +331,14 @@ class _ArtworksClientWithOptions extends _ArtworksClient {
 
   @override
   Future<ArtworkOut> updateArtwork({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String artworkId,

@@ -9,7 +9,6 @@ import 'package:retrofit/retrofit.dart'
         RestApi,
         Extras,
         CancelRequest,
-        POST,
         GET,
         DELETE,
         PATCH,
@@ -18,8 +17,7 @@ import 'package:retrofit/retrofit.dart'
         Headers,
         Path;
 
-import 'models/profile_create.dart' show ProfileCreate;
-import 'models/profile_out.dart' show ProfileOut;
+import '../auth/models/profile_out.dart' show ProfileOut;
 import 'models/profile_update.dart' show ProfileUpdate;
 
 part 'profiles_client.g.dart';
@@ -32,42 +30,6 @@ abstract class ProfilesClient {
 
   final Dio _transport;
 
-  Future<ProfileOut> _createProfileWithOptions({
-    Map<String, Object?> extra = const {},
-    CancelToken? cancelToken,
-    Options? options,
-    required ProfileCreate body,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "POST",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-    );
-    final response = await _transport.request<dynamic>(
-      "/profiles",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return ProfileOut.fromJson(response.data as Map<String, Object?>);
-  }
-
-  /// Create Profile
-  @POST('/profiles')
-  @Headers({'Content-Type': 'application/json'})
-  Future<ProfileOut> createProfile({
-    @Extras() Map<String, Object?> extra = const {},
-    @CancelRequest() CancelToken? cancelToken,
-    Options? options,
-    @Body() required ProfileCreate body,
-  });
   Future<ProfileOut> _getProfileByUsernameWithOptions({
     Map<String, Object?> extra = const {},
     CancelToken? cancelToken,
@@ -125,7 +87,14 @@ abstract class ProfilesClient {
     @Path('profile_id') required String profileId,
   });
   Future<void> _deleteProfileWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,
@@ -146,13 +115,28 @@ abstract class ProfilesClient {
   /// Delete Profile
   @DELETE('/profiles/{profile_id}')
   Future<void> deleteProfile({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('profile_id') required String profileId,
   });
   Future<ProfileOut> _updateProfileWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,
@@ -183,7 +167,15 @@ abstract class ProfilesClient {
   @PATCH('/profiles/{profile_id}')
   @Headers({'Content-Type': 'application/json'})
   Future<ProfileOut> updateProfile({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('profile_id') required String profileId,
@@ -193,28 +185,6 @@ abstract class ProfilesClient {
 
 class _ProfilesClientWithOptions extends _ProfilesClient {
   _ProfilesClientWithOptions(Dio dio) : super._(dio, dio);
-
-  @override
-  Future<ProfileOut> createProfile({
-    Map<String, Object?> extra = const {},
-    CancelToken? cancelToken,
-    Options? options,
-    required ProfileCreate body,
-  }) {
-    return options == null
-        ? super.createProfile(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
-            body: body,
-          )
-        : _createProfileWithOptions(
-            extra: extra,
-            cancelToken: cancelToken,
-            options: options,
-            body: body,
-          );
-  }
 
   @override
   Future<ProfileOut> getProfileByUsername({
@@ -262,7 +232,14 @@ class _ProfilesClientWithOptions extends _ProfilesClient {
 
   @override
   Future<void> deleteProfile({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,
@@ -284,7 +261,14 @@ class _ProfilesClientWithOptions extends _ProfilesClient {
 
   @override
   Future<ProfileOut> updateProfile({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,

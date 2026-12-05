@@ -6,16 +6,17 @@ Run from mobile/: uv run --project ../backend python tool/seed_backend.py
 import json
 import shutil
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from PIL import Image
 
-from make_sample_images import blurhash_1x1
-
 # >------------------------------------------------------------------- Constants
 API = "http://localhost:8000"
+PASSWORD = "password123"  # every sample artist, local dev only
 SAMPLE_DIR = Path(__file__).parent.parent / "assets" / "sample"
 MEDIA_DIR = Path(__file__).parent.parent.parent / "backend" / "media" / "sample"
+B83 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~"
 
 ARTISTS = {
     "ola.wrona": "Ola Wrona",
@@ -38,19 +39,34 @@ WORKS = [
 ]
 
 
-def call(method: str, path: str, body: dict | None = None):
-    """In: HTTP method, API path, JSON body. Out: decoded JSON response."""
+def blurhash_1x1(img: Image.Image) -> str:
+    """In: image. Out: blurhash with a single (average color) component."""
+    r, g, b = img.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    value = (r << 16) + (g << 8) + b
+    dc = "".join(B83[(value // 83**i) % 83] for i in (3, 2, 1, 0))
+    return "00" + dc
+
+
+def call(method: str, path: str, body: dict | None = None, token: str | None = None):
+    """In: HTTP method, API path, JSON body, optional bearer token. Out: decoded JSON response."""
     data = json.dumps(body).encode() if body is not None else None
-    req = Request(API + path, data=data, method=method, headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = Request(API + path, data=data, method=method, headers=headers)
     with urlopen(req) as res:
         return json.load(res)
 
 
-def profile_id(username: str) -> str:
+def sign_in(username: str) -> str:
+    """In: sample username. Out: session token; signs up first and sets the display name if needed."""
+    creds = {"username": username, "password": PASSWORD}
     try:
-        return call("GET", f"/profiles/by-username/{username}")["id"]
-    except Exception:
-        return call("POST", "/profiles", {"username": username, "display_name": ARTISTS[username]})["id"]
+        return call("POST", "/auth/sign-in", creds)["token"]
+    except HTTPError:
+        auth = call("POST", "/auth/sign-up", creds)
+        call("PATCH", f"/profiles/{auth['profile']['id']}", {"display_name": ARTISTS[username]}, auth["token"])
+        return auth["token"]
 
 
 def main() -> None:
@@ -59,16 +75,16 @@ def main() -> None:
         return
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     city_id = call("GET", "/cities")[0]["id"]
-    ids = {username: profile_id(username) for username in ARTISTS}
+    tokens = {username: sign_in(username) for username in ARTISTS}
     for username, file, description, wcm, hcm, price, status in WORKS:
         src = SAMPLE_DIR / f"{file}.png"
         shutil.copy(src, MEDIA_DIR / src.name)
         img = Image.open(src).convert("RGB")
         call("POST", "/artworks", {
-            "artist_id": ids[username], "city_id": city_id, "image_url": f"sample/{src.name}",
+            "city_id": city_id, "image_url": f"sample/{src.name}",
             "image_width_px": img.width, "image_height_px": img.height, "blurhash": blurhash_1x1(img),
             "description": description, "width_cm": wcm, "height_cm": hcm, "price": price, "status": status,
-        })
+        }, tokens[username])
     print(f"Seeded {len(WORKS)} artworks.")
 
 

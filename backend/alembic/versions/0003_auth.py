@@ -15,7 +15,8 @@ depends_on = None
 
 def upgrade() -> None:
     with op.batch_alter_table("profiles") as batch:
-        batch.add_column(sa.Column("password_hash", sa.String(), nullable=False))
+        # Existing profiles get an empty hash: they exist but cannot sign in.
+        batch.add_column(sa.Column("password_hash", sa.String(), nullable=False, server_default=""))
 
     op.create_table(
         "sessions",
