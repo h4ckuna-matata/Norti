@@ -22,7 +22,7 @@ class ArtworkHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xl, 0),
+    padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xs, 0),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: GestureDetector(
@@ -38,6 +38,10 @@ class ArtworkHeader extends StatelessWidget {
         padding: const EdgeInsets.only(top: Space.s),
         child: PageDots(count: count, index: index, color: on.main),
       ),
+      Transform.translate(
+        offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
+        child: AppIconButton(icon: Icons.forum_outlined, tooltip: 'Wiadomości', onPressed: () => context.push('/chats'), color: on.main),
+      ),
     ]),
   );
 }
@@ -52,9 +56,9 @@ class ArtworkFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tags = tagsLine(work.tags.take(2));
-    Widget action(IconData icon, String tooltip) =>
-        // AR, wallpaper and chat come later; the buttons only show the layout.
-        AppIconButton(icon: icon, tooltip: tooltip, onPressed: () {}, color: on.main);
+    Widget action(IconData icon, String tooltip, [VoidCallback? onPressed]) =>
+        // AR and wallpaper come later; their buttons only show the layout.
+        AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed ?? () {}, color: on.main);
     return SizedBox(
       height: footerHeight,
       child: Padding(
@@ -77,7 +81,7 @@ class ArtworkFooter extends StatelessWidget {
           ),
           action(Icons.view_in_ar_outlined, 'Zobacz na ścianie'),
           action(Icons.wallpaper_outlined, 'Ustaw jako tapetę'),
-          action(Icons.chat_bubble_outline, 'Napisz do autora'),
+          action(Icons.chat_bubble_outline, 'Napisz do autora', () => context.push(chatAboutWork(work))),
         ]),
       ),
     );

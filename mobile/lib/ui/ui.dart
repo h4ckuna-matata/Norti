@@ -1,3 +1,4 @@
+export 'avatar.dart';
 export 'app_button.dart';
 export 'app_icon_button.dart';
 export 'app_sheet.dart';

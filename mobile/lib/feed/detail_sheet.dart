@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api/generated/api.dart';
@@ -34,7 +35,11 @@ class DetailSheet extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(right: Space.m),
-          child: AppButton(label: 'Napisz do autora', onPressed: () {}), // Chat comes later.
+          child: AppButton(label: 'Napisz do autora', onPressed: () {
+            final router = GoRouter.of(context);
+            Navigator.pop(context);
+            router.push(chatAboutWork(work));
+          }),
         ),
       ]),
     );

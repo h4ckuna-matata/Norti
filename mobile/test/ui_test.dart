@@ -33,6 +33,8 @@ class _Catalog extends StatelessWidget {
         const InfoRow(label: 'wymiary', value: '40 × 50 cm'),
         const SizedBox(height: 6),
         const InfoRow(label: 'opis', value: 'Olej na płótnie, 1889. Dłuższy tekst zawija się pod wartością.'),
+        _title('Avatar'),
+        const Row(spacing: Space.m, children: [Avatar(name: 'Ola'), Avatar(name: 'jan', size: 36)]),
         _title('OnColor + PageDots'),
         const Row(spacing: Space.s, children: [
           Expanded(child: _OnColorSample(paper)),

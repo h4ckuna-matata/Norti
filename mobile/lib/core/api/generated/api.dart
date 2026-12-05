@@ -7,6 +7,7 @@ import 'exports.dart'
     show
         ArtworksClient,
         AuthClient,
+        ChatsClient,
         CitiesClient,
         HealthClient,
         ProfilesClient,
@@ -29,6 +30,7 @@ final class Api {
 
   late final clients.ArtworksClient artworks = clients.ArtworksClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.ChatsClient chats = clients.ChatsClient(_client);
   late final clients.CitiesClient cities = clients.CitiesClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.ProfilesClient profiles = clients.ProfilesClient(_client);

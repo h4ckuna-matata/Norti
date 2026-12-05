@@ -1,0 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/api.dart';
+import '../core/api/generated/api.dart';
+import '../ui/ui.dart';
+import 'chat_format.dart';
+import 'conversations_provider.dart';
+
+/// All conversations, newest first; pull down to refresh.
+class InboxScreen extends ConsumerWidget {
+  const InboxScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meId = ref.watch(meProvider).value?.id ?? '';
+    return Scaffold(
+      body: SafeArea(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: ink),
+            Text('Wiadomości', style: display(24, weight: 600)),
+          ]),
+          Expanded(
+            child: AsyncView(
+              value: ref.watch(conversationsProvider),
+              isEmpty: (list) => list.isEmpty,
+              emptyText: 'Nie masz jeszcze rozmów.',
+              data: (list) => RefreshIndicator(
+                color: ink,
+                onRefresh: () => ref.refresh(conversationsProvider.future),
+                child: ListView.builder(
+                  itemCount: list.length,
+                  itemBuilder: (context, i) => _ConversationTile(conversation: list[i], meId: meId),
+                ),
+              ),
+              onRetry: () => ref.invalidate(conversationsProvider),
+              errorText: 'Nie udało się pobrać rozmów. Spróbuj ponownie.',
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _ConversationTile extends StatelessWidget {
+  const _ConversationTile({required this.conversation, required this.meId});
+
+  final ConversationOut conversation;
+  final String meId;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = conversation.profile;
+    final last = conversation.lastMessage;
+    return InkWell(
+      onTap: () => context.push('/chats/${profile.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.m),
+        child: Row(spacing: Space.m, children: [
+          Avatar(name: profile.displayName),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
+              Row(spacing: Space.s, children: [
+                Expanded(
+                  child: Text(profile.displayName, style: display(16, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                Text(shortTime(last.createdAt, DateTime.now()), style: mono(11)),
+              ]),
+              Text(previewOf(last, meId), style: mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}

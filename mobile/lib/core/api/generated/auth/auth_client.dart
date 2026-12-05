@@ -5,10 +5,19 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, POST, ParseErrorLogger, Body, Headers;
+    show
+        RestApi,
+        Extras,
+        CancelRequest,
+        POST,
+        GET,
+        ParseErrorLogger,
+        Body,
+        Headers;
 
 import 'models/auth_out.dart' show AuthOut;
 import 'models/credentials.dart' show Credentials;
+import 'models/profile_out.dart' show ProfileOut;
 
 part 'auth_client.g.dart';
 
@@ -132,6 +141,47 @@ abstract class AuthClient {
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
   });
+  Future<ProfileOut> _getMeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/auth/me",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Get Me
+  @GET('/auth/me')
+  Future<ProfileOut> getMe({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+  });
 }
 
 class _AuthClientWithOptions extends _AuthClient {
@@ -201,6 +251,28 @@ class _AuthClientWithOptions extends _AuthClient {
             options: options,
           )
         : _signOutWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+          );
+  }
+
+  @override
+  Future<ProfileOut> getMe({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) {
+    return options == null
+        ? super.getMe(extra: extra, cancelToken: cancelToken, options: options)
+        : _getMeWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

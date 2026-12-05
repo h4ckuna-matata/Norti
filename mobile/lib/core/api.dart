@@ -29,3 +29,12 @@ final dioProvider = Provider((ref) {
 });
 
 final apiProvider = Provider<Api>((ref) => Api(ref.watch(dioProvider)));
+
+/// The signed-in profile; fails (401) when signed out.
+final meProvider = FutureProvider<ProfileOut>((ref) {
+  ref.watch(tokenProvider);
+  return ref.watch(apiProvider).auth.getMe();
+});
+
+/// Full URL of a file the API stores under /media.
+String mediaUrl(String path) => '$apiBaseUrl/media/$path';

@@ -28,3 +28,8 @@ List<ArtistFeed> groupByArtist(List<ArtworkOut> works) {
   }
   return byId.values.toList();
 }
+
+/// One artwork by id, e.g. one pinned in a chat.
+final artworkProvider = FutureProvider.family<ArtworkOut, String>(
+  (ref, id) => ref.watch(apiProvider).artworks.getArtwork(artworkId: id),
+);
