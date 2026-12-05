@@ -1,7 +1,3 @@
 # Backend
 
-Start backend with
-
-```bash
-uv run fastapi dev
-```
+Instrukcja uruchomienia jest w głównym [README.md](../README.md#backend).
