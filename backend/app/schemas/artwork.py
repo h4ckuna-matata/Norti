@@ -16,11 +16,8 @@ class ArtistSummary(BaseModel):
 
 
 class ArtworkCreate(BaseModel):
+    # Image fields are set only by POST /artworks/{id}/image.
     city_id: int
-    image_url: str
-    thumbnail_url: str | None = None
-    image_width_px: int | None = Field(default=None, gt=0)
-    image_height_px: int | None = Field(default=None, gt=0)
     blurhash: str | None = None
     description: str = ""
     width_cm: float = Field(gt=0)
@@ -32,10 +29,6 @@ class ArtworkCreate(BaseModel):
 class ArtworkUpdate(BaseModel):
     # Non-nullable columns: omitted means "keep", explicit null is rejected (422).
     city_id: int = None
-    image_url: str = None
-    thumbnail_url: str | None = None
-    image_width_px: int | None = Field(default=None, gt=0)
-    image_height_px: int | None = Field(default=None, gt=0)
     blurhash: str | None = None
     description: str = None
     width_cm: float = Field(default=None, gt=0)
@@ -50,7 +43,7 @@ class ArtworkOut(BaseModel):
     id: uuid.UUID
     artist: ArtistSummary
     city_id: int
-    image_url: str
+    image_url: str | None
     thumbnail_url: str | None
     image_width_px: int | None
     image_height_px: int | None

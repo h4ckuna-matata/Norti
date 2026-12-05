@@ -639,6 +639,64 @@
         }
       }
     },
+    "/artworks/{artwork_id}/image": {
+      "post": {
+        "tags": [
+          "artworks"
+        ],
+        "summary": "Upload Artwork Image",
+        "operationId": "uploadArtworkImage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artwork_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artwork Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadArtworkImage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tags": {
       "get": {
         "tags": [
@@ -749,45 +807,6 @@
             "type": "integer",
             "title": "City Id"
           },
-          "image_url": {
-            "type": "string",
-            "title": "Image Url"
-          },
-          "thumbnail_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Thumbnail Url"
-          },
-          "image_width_px": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Width Px"
-          },
-          "image_height_px": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Height Px"
-          },
           "blurhash": {
             "anyOf": [
               {
@@ -834,7 +853,6 @@
         "type": "object",
         "required": [
           "city_id",
-          "image_url",
           "width_cm",
           "height_cm"
         ],
@@ -855,7 +873,14 @@
             "title": "City Id"
           },
           "image_url": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Image Url"
           },
           "thumbnail_url": {
@@ -977,45 +1002,6 @@
             "type": "integer",
             "title": "City Id"
           },
-          "image_url": {
-            "type": "string",
-            "title": "Image Url"
-          },
-          "thumbnail_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Thumbnail Url"
-          },
-          "image_width_px": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Width Px"
-          },
-          "image_height_px": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Height Px"
-          },
           "blurhash": {
             "anyOf": [
               {
@@ -1076,6 +1062,21 @@
           "profile"
         ],
         "title": "AuthOut"
+      },
+      "Body_uploadArtworkImage": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadArtworkImage"
       },
       "CityOut": {
         "properties": {
