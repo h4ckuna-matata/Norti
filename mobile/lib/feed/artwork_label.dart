@@ -28,7 +28,7 @@ class ArtworkHeader extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => context.push('/profile/${work.artist.id}'),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
             Text('@${work.artist.username}', style: mono(11, color: on.soft)),
           ]),

@@ -71,5 +71,7 @@ if [[ "$target" == android ]]; then
 fi
 
 prepare_backend
+# .env is a bundled asset: the build fails without it, even though --dart-define wins over its value.
+[[ -f .env ]] || cp .env.example .env
 echo "API: $api"
 flutter run -d "$device" "${extra[@]}" --dart-define=API_BASE_URL="$api"

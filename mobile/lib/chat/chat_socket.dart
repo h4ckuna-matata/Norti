@@ -7,7 +7,6 @@ import 'package:web_socket_channel/io.dart';
 
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
-import '../main.dart';
 
 // >------------------------------------------------------------------- Constants
 const _firstRetry = Duration(seconds: 1);
@@ -19,6 +18,7 @@ const _ping = Duration(seconds: 15);
 /// A null event means the socket came back after a drop: messages may have been missed, refetch.
 final chatSocketProvider = Provider<Stream<MessageOut?>>((ref) {
   final token = ref.watch(tokenProvider);
+  final baseUrl = ref.watch(baseUrlProvider);
   final events = StreamController<MessageOut?>.broadcast();
   if (token == null) return events.stream;
   var closed = false;
@@ -35,7 +35,7 @@ final chatSocketProvider = Provider<Stream<MessageOut?>>((ref) {
     var dropped = false;
     while (!closed) {
       try {
-        channel = IOWebSocketChannel.connect(socketUri(token), pingInterval: _ping);
+        channel = IOWebSocketChannel.connect(socketUri(baseUrl, token), pingInterval: _ping);
         await channel!.ready;
         debugPrint('chat socket: connected');
         if (dropped) emit(null);
@@ -59,7 +59,7 @@ final chatSocketProvider = Provider<Stream<MessageOut?>>((ref) {
 });
 
 /// ws(s)://host/chats/ws?token=… for the configured API.
-Uri socketUri(String token) {
-  final base = Uri.parse(apiBaseUrl);
+Uri socketUri(String baseUrl, String token) {
+  final base = Uri.parse(baseUrl);
   return base.replace(scheme: base.scheme == 'https' ? 'wss' : 'ws', path: '/chats/ws', queryParameters: {'token': token});
 }

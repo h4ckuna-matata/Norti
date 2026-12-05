@@ -1,5 +1,4 @@
 import 'package:artapp/app/app.dart';
-import 'package:artapp/app/router.dart';
 import 'package:artapp/chat/chat_format.dart';
 import 'package:artapp/chat/chat_provider.dart';
 import 'package:artapp/chat/conversations_provider.dart';
@@ -58,8 +57,7 @@ Dio _fakeDio() => Dio()
 
 Future<void> _pumpAt(WidgetTester tester, String location) async {
   usePhoneScreen(tester);
-  await tester.pumpWidget(ProviderScope(overrides: [dioProvider.overrideWithValue(_fakeDio())], child: const App()));
-  router.go(location);
+  await tester.pumpWidget(ProviderScope(overrides: [dioProvider.overrideWithValue(_fakeDio())], child: App(initialLocation: location)));
   await tester.pumpAndSettle();
 }
 

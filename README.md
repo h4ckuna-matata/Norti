@@ -11,7 +11,7 @@ Mobilna sieć społecznościowa i mały rynek dla młodych, niezależnych artyst
 **Dla kogo:** studenci, amatorzy, artyści indie, doświadczeni artyści, odbiorcy i kolekcjonerzy.
 
 **MVP:**
-- logowanie nazwą użytkownika i hasłem,
+- rejestracja i logowanie nazwą użytkownika i hasłem,
 - personalizacja profilu artysty (układ galerii, paleta, fonty, praca na okładce),
 - typy prac: skończona, szkic, studium, zadanie (ASP), training piece, w toku,
 - ustawianie pracy jako tapety i widżet ekranu głównego (Android),
@@ -58,12 +58,13 @@ uv run fastapi dev app/main.py --host 0.0.0.0
 
 ```bash
 cd mobile
+cp .env.example .env              # Windows: copy .env.example .env
 flutter pub get
 dart run build_runner build       # generuje *.g.dart i *.freezed.dart
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+flutter run
 ```
 
-Bez `--dart-define` aplikacja łączy się z `http://localhost:8000`: działa na Linuksie, a na Androidzie (emulator albo telefon na kablu USB) po `adb reverse`, opisanym niżej. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
+Adres API ustawiasz w `mobile/.env` (`API_BASE_URL`); `--dart-define=API_BASE_URL=...` nadpisuje `.env`. Domyślnie (i w `.env.example`) aplikacja łączy się z `http://localhost:8000`: działa na Linuksie, a na Androidzie (emulator albo telefon na kablu USB) po `adb reverse`, opisanym niżej. Jeśli masz starszy `.env` z `http://10.0.2.2:8000`, zmień go na `localhost` (czat na żywo przez `10.0.2.2` nie działa, patrz niżej). Na fizycznym telefonie bez kabla użyj lokalnego IP komputera; backend musi nasłuchiwać na `0.0.0.0:8000`. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
 
 Telefon bez kabla, w tej samej sieci co komputer (np. komputer na hotspocie z telefonu): `./dev.sh wifi`. Telefon musi być podłączony przez USB tylko do instalacji; aplikacja dostaje adres IP komputera w tej sieci i potem można odłączyć kabel. Gdy komputer dostanie nowy adres (po ponownym połączeniu z siecią), uruchom `./dev.sh wifi` jeszcze raz.
 

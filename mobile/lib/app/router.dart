@@ -6,8 +6,8 @@ import '../chat/inbox_screen.dart';
 import '../feed/feed_screen.dart';
 import '../profile/profile_screen.dart';
 
-final router = GoRouter(
-  initialLocation: '/login',
+GoRouter createRouter(String initialLocation) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/', builder: (context, state) => const FeedScreen()),
