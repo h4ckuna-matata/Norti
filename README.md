@@ -11,7 +11,7 @@ Mobilna sieć społecznościowa i mały rynek dla młodych, niezależnych artyst
 **Dla kogo:** studenci, amatorzy, artyści indie, doświadczeni artyści, odbiorcy i kolekcjonerzy.
 
 **MVP:**
-- logowanie e-mailem i hasłem,
+- logowanie nazwą użytkownika i hasłem,
 - personalizacja profilu artysty (układ galerii, paleta, fonty, praca na okładce),
 - typy prac: skończona, szkic, studium, zadanie (ASP), training piece, w toku,
 - ustawianie pracy jako tapety i widżet ekranu głównego (Android),
@@ -30,7 +30,7 @@ Mobilna sieć społecznościowa i mały rynek dla młodych, niezależnych artyst
 | Sieć | dio + retrofit; klient i modele generowane z OpenAPI przez swagger_parser + build_runner |
 | Backend | Python 3.12, FastAPI, uv |
 | Baza danych | SQLite (`backend/data/app.db`), SQLAlchemy 2.0, Alembic, Pydantic v2 |
-| Autoryzacja | e-mail + hasło (Argon2), token Bearer, sesje w SQLite |
+| Autoryzacja | nazwa użytkownika + hasło (Argon2), token w nagłówku `Authorization: Bearer`, sesje w SQLite |
 | Czat | REST + WebSocket do wypychania nowych wiadomości |
 | Pliki | `backend/media/` serwowany przez FastAPI; miniatury i kolory przez Pillow |
 | Natywnie | Kotlin: widżet ekranu głównego, tapeta |

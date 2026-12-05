@@ -22,3 +22,9 @@ class Profile(Base):
     artworks: Mapped[list["Artwork"]] = relationship(  # noqa: F821
         back_populates="artist", cascade="all, delete-orphan"
     )
+    sent_messages: Mapped[list["Message"]] = relationship(  # noqa: F821
+        back_populates="sender", foreign_keys="Message.sender_id", cascade="all, delete-orphan"
+    )
+    received_messages: Mapped[list["Message"]] = relationship(  # noqa: F821
+        back_populates="recipient", foreign_keys="Message.recipient_id", cascade="all, delete-orphan"
+    )
