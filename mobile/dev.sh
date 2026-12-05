@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Run the app in one step.
+#   ./dev.sh linux | android        sample data, no backend needed
+#   ./dev.sh linux | android api    local backend: migrated, started and seeded if needed
+#   ./dev.sh backend                only prepare the local backend
+set -euo pipefail
+
+# >------------------------------------------------------------------- Constants
+EMULATOR="Medium_Phone_API_37.0"
+ADB="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb"
+BACKEND_LOG="/tmp/artapp-backend.log"
+
+cd "$(dirname "$0")"
+target="${1:-}"
+mode="${2:-sample}"
+
+backend_current() { curl -sf -m 2 localhost:8000/openapi.json | grep -q '"/artworks"'; }
+
+# Migrates the DB, (re)starts an outdated or missing backend with auto-reload, seeds it if empty.
+prepare_backend() {
+  (cd ../backend && uv run alembic upgrade head)
+  if ! backend_current; then
+    local pid
+    pid="$(ss -ltnpH 'sport = :8000' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2 || true)"
+    if [[ -n "$pid" ]]; then
+      echo "Stopping outdated backend (pid $pid)..."
+      kill "$pid"
+      while ss -ltnH 'sport = :8000' | grep -q .; do sleep 0.5; done
+    fi
+    echo "Starting backend, log: $BACKEND_LOG"
+    nohup uv run --directory ../backend fastapi dev app/main.py --host 0.0.0.0 >"$BACKEND_LOG" 2>&1 </dev/null &
+    disown
+    until backend_current; do sleep 0.5; done
+  fi
+  uv run --project ../backend python tool/seed_backend.py
+}
+
+case "$target" in
+  linux)   device="linux";   api="http://localhost:8000"; extra=() ;;
+  # Impeller draws a black screen on the emulator's emulated GPU.
+  android) device="emulator"; api="http://10.0.2.2:8000"; extra=(--no-enable-impeller) ;;
+  backend) prepare_backend; exit 0 ;;
+  *) echo "usage: ./dev.sh linux|android [api] | ./dev.sh backend"; exit 1 ;;
+esac
+
+if [[ "$target" == android ]] && ! "$ADB" devices | grep -q "emulator-"; then
+  echo "Starting emulator $EMULATOR..."
+  flutter emulators --launch "$EMULATOR"
+  "$ADB" wait-for-device
+  until [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do sleep 2; done
+fi
+
+if [[ "$mode" == api ]]; then
+  prepare_backend
+  flutter run -d "$device" "${extra[@]}" --dart-define=API_BASE_URL="$api"
+else
+  flutter run -d "$device" "${extra[@]}" --dart-define=SAMPLE_DATA=true
+fi
