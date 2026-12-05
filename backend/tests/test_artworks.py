@@ -27,11 +27,13 @@ def client(tmp_path):
 
 
 def test_artwork_flow(client):
-    profile = client.post("/auth/sign-up", json={"username": "ola", "password": "secret123"}).json()
+    res = client.post("/auth/sign-up", json={"username": "ola", "password": "secret123"}).json()
+    profile = res["profile"]
+    client.headers["Authorization"] = f"Bearer {res['token']}"
     assert client.get("/profiles/by-username/ola").json()["id"] == profile["id"]
 
     body = {
-        "artist_id": profile["id"], "city_id": 1, "image_url": "a.jpg",
+        "city_id": 1, "image_url": "a.jpg",
         "description": "Studium #Akt #węgiel", "width_cm": 50, "height_cm": 70,
     }
     art = client.post("/artworks", json=body).json()
@@ -47,5 +49,13 @@ def test_artwork_flow(client):
     assert art["tags"] == ["olej"] and art["price"] == 300
     assert client.patch(f"/artworks/{art['id']}", json={"image_url": None}).status_code == 422
 
+    token = client.headers.pop("Authorization")
+    assert client.post("/artworks", json=body).status_code == 401
+    other = client.post("/auth/sign-up", json={"username": "ewa", "password": "secret123"}).json()
+    client.headers["Authorization"] = f"Bearer {other['token']}"
+    assert client.patch(f"/artworks/{art['id']}", json={"price": 1}).status_code == 403
+    assert client.delete(f"/artworks/{art['id']}").status_code == 403
+
+    client.headers["Authorization"] = token
     assert client.delete(f"/profiles/{profile['id']}").status_code == 204
     assert client.get(f"/artworks/{art['id']}").status_code == 404

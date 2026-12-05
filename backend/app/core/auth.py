@@ -2,19 +2,16 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
-from fastapi import Depends, HTTPException, Response
-from fastapi.security import APIKeyCookie
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import get_db
 from app.models import AuthSession, Profile
 
-# >------------------------------------------------------------------- Constants
-COOKIE_NAME = "session"
-
 hasher = PasswordHasher()
-session_cookie = APIKeyCookie(name=COOKIE_NAME, auto_error=False)
+bearer = HTTPBearer(auto_error=False)
 
 
 def utcnow() -> datetime:
@@ -22,18 +19,18 @@ def utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
-def start_session(db: Session, response: Response, profile: Profile) -> None:
+def start_session(db: Session, profile: Profile) -> str:
     token = secrets.token_urlsafe(32)
     ttl = timedelta(hours=settings.session_ttl_hours)
     db.add(AuthSession(token=token, profile_id=profile.id, expires_at=utcnow() + ttl))
     db.commit()
-    response.set_cookie(
-        COOKIE_NAME, token, max_age=int(ttl.total_seconds()), httponly=True, samesite="lax"
-    )
+    return token
 
 
-def get_current_profile(token: str | None = Depends(session_cookie), db: Session = Depends(get_db)) -> Profile:
-    session = db.get(AuthSession, token) if token else None
+def get_current_profile(
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
+) -> Profile:
+    session = db.get(AuthSession, creds.credentials) if creds else None
     if session is None or session.expires_at < utcnow():
         raise HTTPException(401, "Not signed in")
     return db.get(Profile, session.profile_id)
