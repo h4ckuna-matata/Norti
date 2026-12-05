@@ -1,0 +1,76 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:artapp/app/app.dart';
+import 'package:artapp/core/api.dart';
+import 'package:artapp/feed/feed_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('sign out revokes the bearer session and clears local auth', (
+    tester,
+  ) async {
+    final adapter = _RecordingAdapter();
+    final dio = createDio(token: 'session-token')..httpClientAdapter = adapter;
+    final storage = _MemorySecureStorage();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dioProvider.overrideWithValue(dio),
+          secureStorageProvider.overrideWithValue(storage),
+          feedProvider.overrideWith((ref) async => []),
+        ],
+        child: const App(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(adapter.request?.path, '/auth/sign-out');
+    expect(adapter.request?.method, 'POST');
+    expect(adapter.request?.headers['Authorization'], 'Bearer session-token');
+    expect(storage.deletedKey, authTokenKey);
+    expect(dio.options.headers.containsKey('Authorization'), isFalse);
+    dio.close();
+  });
+}
+
+class _RecordingAdapter implements HttpClientAdapter {
+  RequestOptions? request;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    request = options;
+    return ResponseBody.fromString('', 204);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _MemorySecureStorage extends FlutterSecureStorage {
+  String? deletedKey;
+
+  @override
+  Future<void> delete({
+    required String key,
+    IOSOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    MacOsOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    deletedKey = key;
+  }
+}

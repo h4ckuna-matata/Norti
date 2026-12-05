@@ -11,7 +11,7 @@ Mobilna sieć społecznościowa i mały rynek dla młodych, niezależnych artyst
 **Dla kogo:** studenci, amatorzy, artyści indie, doświadczeni artyści, odbiorcy i kolekcjonerzy.
 
 **MVP:**
-- logowanie nazwą użytkownika i hasłem,
+- rejestracja i logowanie nazwą użytkownika i hasłem,
 - personalizacja profilu artysty (układ galerii, paleta, fonty, praca na okładce),
 - typy prac: skończona, szkic, studium, zadanie (ASP), training piece, w toku,
 - ustawianie pracy jako tapety i widżet ekranu głównego (Android),
@@ -58,12 +58,13 @@ uv run fastapi dev app/main.py --host 0.0.0.0
 
 ```bash
 cd mobile
+cp .env.example .env              # Windows: copy .env.example .env
 flutter pub get
 dart run build_runner build       # generuje *.g.dart i *.freezed.dart
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+flutter run
 ```
 
-Bez `--dart-define` aplikacja łączy się z `http://10.0.2.2:8000` (backend na komputerze, widziany z emulatora Androida). Na fizycznym telefonie podaj IP komputera w tej samej sieci, jak wyżej. `./dev.sh linux` albo `./dev.sh android` robi to wszystko sam.
+Ustaw `API_BASE_URL` w `mobile/.env`. Domyślne `http://10.0.2.2:8000` działa na emulatorze Androida; na fizycznym telefonie użyj lokalnego adresu IP komputera (np. `http://192.168.1.20:8000`). `--dart-define=API_BASE_URL=...` nadpisuje `.env`. Backend musi nasłuchiwać na `0.0.0.0:8000`, a telefon i komputer muszą być w tej samej sieci. `./dev.sh linux` albo `./dev.sh android` robi to automatycznie.
 
 ### Klient API (po zmianie endpointów lub schematów)
 

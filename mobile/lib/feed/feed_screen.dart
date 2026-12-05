@@ -1,7 +1,11 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api/generated/api.dart';
+import '../core/api.dart';
 import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_provider.dart';
@@ -11,19 +15,85 @@ import 'feed_provider.dart';
 const _pagePhysics = PageScrollPhysics(parent: BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()));
 const _locked = NeverScrollableScrollPhysics();
 
-class FeedScreen extends ConsumerWidget {
+class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends ConsumerState<FeedScreen> {
+  var _isSigningOut = false;
+
+  Future<void> _signOut() async {
+    setState(() => _isSigningOut = true);
+    final auth = ref.read(apiProvider).auth;
+    final storage = ref.read(secureStorageProvider);
+    final dio = ref.read(dioProvider);
+    var serverSignOutFailed = false;
+
+    try {
+      await auth.signOut();
+    } on DioException {
+      serverSignOutFailed = true;
+    }
+
+    try {
+      await storage.delete(key: authTokenKey);
+    } on PlatformException {
+      if (!mounted) return;
+      setState(() => _isSigningOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not clear the saved sign-in.')),
+      );
+      return;
+    }
+
+    dio.options.headers.remove('Authorization');
+    if (!mounted) return;
+    if (serverSignOutFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Signed out on this device, but server sign-out could not be confirmed.',
+          ),
+        ),
+      );
+    }
+    context.go('/login');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final feed = ref.watch(feedProvider);
     return Scaffold(
-      body: AsyncView(
-        value: feed,
-        isEmpty: (artists) => artists.isEmpty,
-        data: (artists) => FeedView(artists: artists),
-        onRetry: () => ref.invalidate(feedProvider),
-        errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: AsyncView(
+              value: feed,
+              isEmpty: (artists) => artists.isEmpty,
+              data: (artists) => FeedView(artists: artists),
+              onRetry: () => ref.invalidate(feedProvider),
+              errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SafeArea(
+              child: Material(
+                color: paper,
+                shape: const CircleBorder(),
+                child: AppIconButton(
+                  icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
+                  tooltip: _isSigningOut ? 'Signing out' : 'Sign out',
+                  onPressed: _isSigningOut ? null : _signOut,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

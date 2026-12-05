@@ -12,12 +12,24 @@ final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
 });
 
 /// Full image of an artwork, or null when it has none yet. The API stores paths under /media.
-final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, work) {
+final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((
+  ref,
+  work,
+) {
   final url = work.imageUrl;
   if (url == null) return null;
   final base = ref.read(dioProvider).options.baseUrl;
-  return NetworkImage('$base/media/$url');
+  return NetworkImage(artworkImageUrl(base, url));
 });
+
+String artworkImageUrl(String baseUrl, String imagePath) {
+  final path = imagePath.startsWith('/media/')
+      ? imagePath
+      : imagePath.startsWith('media/')
+      ? '/$imagePath'
+      : '/media/${imagePath.replaceFirst(RegExp(r'^/'), '')}';
+  return Uri.parse(baseUrl).resolve(path).toString();
+}
 
 /// Keeps the API order: artists by their first work, works in order.
 List<ArtistFeed> groupByArtist(List<ArtworkOut> works) {

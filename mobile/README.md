@@ -4,14 +4,16 @@
 
 ```bash
 cd mobile
+cp .env.example .env          # Windows: copy .env.example .env
 flutter pub get
 dart run build_runner build   # generates *.g.dart and *.freezed.dart
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+flutter run
 ```
 
-Without `--dart-define` the app uses `http://10.0.2.2:8000`, which works on the Android emulator. On a physical phone pass your computer's IP on the same network, as above. `./dev.sh linux | android` does all of this for you.
+Set `API_BASE_URL` in `.env`. The default `http://10.0.2.2:8000` works on the Android emulator; on a physical phone, use your computer's LAN IP (for example, `http://192.168.1.20:8000`). `--dart-define=API_BASE_URL=...` overrides `.env`. The backend must listen on `0.0.0.0:8000`, and the phone and computer must be on the same network. `./dev.sh linux | android` does this for you.
 
 The backend must be running (see the root `README.md`).
+Sign in with an existing username and password or create an account; the app stores the returned bearer token securely for authenticated API requests.
 
 ## Tests
 
