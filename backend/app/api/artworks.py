@@ -1,0 +1,89 @@
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.core.db import get_db
+from app.models import Artwork, ArtworkStatus, City, Profile, Tag
+from app.schemas.artwork import ArtworkCreate, ArtworkOut, ArtworkUpdate
+from app.services.hashtags import set_artwork_tags
+
+router = APIRouter(prefix="/artworks", tags=["artworks"])
+
+
+def get_artwork_or_404(db: Session, artwork_id: uuid.UUID) -> Artwork:
+    artwork = db.get(Artwork, artwork_id)
+    if artwork is None:
+        raise HTTPException(404, "Artwork not found")
+    return artwork
+
+
+def ensure_exists(db: Session, model, obj_id, name: str) -> None:
+    if db.get(model, obj_id) is None:
+        raise HTTPException(404, f"{name} not found")
+
+
+@router.post("", operation_id="createArtwork", status_code=201)
+def create_artwork(body: ArtworkCreate, db: Session = Depends(get_db)) -> ArtworkOut:
+    ensure_exists(db, Profile, body.artist_id, "Artist")
+    ensure_exists(db, City, body.city_id, "City")
+    artwork = Artwork(**body.model_dump())
+    set_artwork_tags(db, artwork)
+    db.add(artwork)
+    db.commit()
+    return artwork
+
+
+@router.get("", operation_id="listArtworks")
+def list_artworks(
+    city: str | None = None,
+    tag: str | None = None,
+    status: ArtworkStatus | None = None,
+    artist_id: uuid.UUID | None = None,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+) -> list[ArtworkOut]:
+    query = (
+        select(Artwork)
+        .options(selectinload(Artwork.artist), selectinload(Artwork.tags))
+        .order_by(Artwork.created_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    if city:
+        query = query.join(City).where(City.slug == city)
+    if tag:
+        query = query.where(Artwork.tags.any(Tag.name == tag.lower().lstrip("#")))
+    if status:
+        query = query.where(Artwork.status == status)
+    if artist_id:
+        query = query.where(Artwork.artist_id == artist_id)
+    return db.scalars(query).all()
+
+
+@router.get("/{artwork_id}", operation_id="getArtwork")
+def get_artwork(artwork_id: uuid.UUID, db: Session = Depends(get_db)) -> ArtworkOut:
+    return get_artwork_or_404(db, artwork_id)
+
+
+@router.patch("/{artwork_id}", operation_id="updateArtwork")
+def update_artwork(artwork_id: uuid.UUID, body: ArtworkUpdate, db: Session = Depends(get_db)) -> ArtworkOut:
+    artwork = get_artwork_or_404(db, artwork_id)
+    data = body.model_dump(exclude_unset=True)
+    if "city_id" in data:
+        ensure_exists(db, City, data["city_id"], "City")
+    for key, value in data.items():
+        setattr(artwork, key, value)
+    if "description" in data:
+        set_artwork_tags(db, artwork)
+    db.commit()
+    return artwork
+
+
+@router.delete("/{artwork_id}", operation_id="deleteArtwork", status_code=204)
+def delete_artwork(artwork_id: uuid.UUID, db: Session = Depends(get_db)) -> Response:
+    db.delete(get_artwork_or_404(db, artwork_id))
+    db.commit()
+    return Response(status_code=204)
