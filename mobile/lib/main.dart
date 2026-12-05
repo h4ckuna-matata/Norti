@@ -1,0 +1,16 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app/app.dart';
+import 'core/dio.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load();
+  final dio = await createDio(dotenv.env['API_BASE_URL']!);
+  runApp(ProviderScope(
+    overrides: [dioProvider.overrideWithValue(dio)],
+    child: const App(),
+  ));
+}

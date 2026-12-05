@@ -1,0 +1,7 @@
+swagger_parser:
+  schema_path: ../backend/openapi.json
+  output_directory: lib/core/api/generated
+  generation:
+    root_api_class_name: Api
+    http_client: retrofit
+    serializer: freezed
