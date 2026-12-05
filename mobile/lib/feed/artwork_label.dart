@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api/generated/api.dart';
@@ -24,10 +25,14 @@ class ArtworkHeader extends StatelessWidget {
     padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xl, 0),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
-          Text('@${work.artist.username}', style: mono(11, color: on.soft)),
-        ]),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.push('/profile/${work.artist.id}'),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
+            Text('@${work.artist.username}', style: mono(11, color: on.soft)),
+          ]),
+        ),
       ),
       Padding(
         padding: const EdgeInsets.only(top: Space.s),
