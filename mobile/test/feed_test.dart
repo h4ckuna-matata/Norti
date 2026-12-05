@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:artapp/app/app.dart';
+import 'package:artapp/app/router.dart';
 import 'package:artapp/core/api/generated/api.dart';
 import 'package:artapp/feed/artwork_format.dart';
 import 'package:artapp/feed/dominant_color.dart';
@@ -32,6 +33,7 @@ Future<void> _pumpFeed(WidgetTester tester) async {
     ],
     child: const App(),
   ));
+  router.go('/');
   await _settle(tester);
 }
 
