@@ -7,14 +7,6 @@ from pydantic import BaseModel, ConfigDict, Field
 USERNAME_PATTERN = r"^[a-zA-Z0-9_.]{3,30}$"
 
 
-class ProfileCreate(BaseModel):
-    username: str = Field(pattern=USERNAME_PATTERN)
-    display_name: str = Field(min_length=1, max_length=60)
-    avatar_url: str | None = None
-    bio: str | None = None
-    link: str | None = None
-
-
 class ProfileUpdate(BaseModel):
     # Non-nullable columns: omitted means "keep", explicit null is rejected (422).
     username: str = Field(default=None, pattern=USERNAME_PATTERN)
