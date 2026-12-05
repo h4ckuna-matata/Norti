@@ -1,13 +1,16 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
 from app.schemas.artwork import ArtistSummary
 
 # >------------------------------------------------------------------- Constants
 MAX_BODY_CHARS = 2000
+
+# SQLite returns naive datetimes; they are UTC, and clients need to know it.
+UtcDatetime = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=UTC))]
 
 
 class MessageCreate(BaseModel):
@@ -31,7 +34,7 @@ class MessageOut(BaseModel):
     recipient_id: uuid.UUID
     body: str
     artwork: ArtworkSummary | None
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class ConversationOut(BaseModel):
