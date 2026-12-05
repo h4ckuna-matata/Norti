@@ -5,6 +5,7 @@ import 'package:artapp/core/api/generated/api.dart';
 import 'package:artapp/feed/artwork_format.dart';
 import 'package:artapp/feed/dominant_color.dart';
 import 'package:artapp/feed/feed_provider.dart';
+import 'package:artapp/ui/ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures.dart';
+import 'fonts.dart';
 
 // >------------------------------------------------------------------- Constants
 const _screen = Size(390, 844);
@@ -19,14 +21,6 @@ const _center = Offset(195, 400);
 
 // Image decoding never finishes inside a test's fake clock, so colors are computed up front.
 final _colors = <ImageProvider, Color>{};
-
-Future<void> _loadFont(String family, List<String> paths) async {
-  final loader = FontLoader(family);
-  for (final path in paths) {
-    loader.addFont(File(path).readAsBytes().then((b) => ByteData.sublistView(b)));
-  }
-  await loader.load();
-}
 
 /// Shows the app on a phone-sized screen with fixture data and decoded images.
 Future<void> _pumpFeed(WidgetTester tester) async {
@@ -87,10 +81,7 @@ double _chromeOpacity(WidgetTester tester) =>
 
 void main() {
   setUpAll(() async {
-    await _loadFont('Bricolage', ['assets/fonts/BricolageGrotesque.ttf']);
-    await _loadFont('PlexMono', ['assets/fonts/IBMPlexMono-Regular.ttf', 'assets/fonts/IBMPlexMono-Medium.ttf']);
-    final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
-    await _loadFont('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+    await loadAppFonts();
     for (final work in fixtureArtworks) {
       final image = _imageOf(work);
       _colors[image] = await dominantColorOf(image);

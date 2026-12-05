@@ -32,8 +32,6 @@ Color dominantOf(Uint8List rgba) {
   return Color.fromARGB(255, top[1] ~/ top[0], top[2] ~/ top[0], top[3] ~/ top[0]);
 }
 
-bool isDark(Color color) => color.computeLuminance() < 0.35;
-
 Color _muted(Color color) => Color.lerp(color, _grey, _mute)!;
 
 // Non-uniform resize keeps area proportions, which is all the color count needs.

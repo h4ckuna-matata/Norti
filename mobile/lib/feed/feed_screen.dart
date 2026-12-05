@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../app/theme.dart';
+import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_provider.dart';
 
@@ -18,17 +18,12 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(feedProvider);
     return Scaffold(
-      body: feed.when(
-        data: (artists) => artists.isEmpty
-            ? Center(child: Text('Jeszcze nic tu nie ma.', style: mono(13)))
-            : FeedView(artists: artists),
-        loading: () => const Center(child: CircularProgressIndicator(color: ink)),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(feedProvider),
-            child: Text('Nie udało się pobrać prac. Spróbuj ponownie.', style: mono(13)),
-          ),
-        ),
+      body: AsyncView(
+        value: feed,
+        isEmpty: (artists) => artists.isEmpty,
+        data: (artists) => FeedView(artists: artists),
+        onRetry: () => ref.invalidate(feedProvider),
+        errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
       ),
     );
   }

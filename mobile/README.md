@@ -22,6 +22,14 @@ flutter test                   # feed logic + screenshot comparison
 flutter test --update-goldens  # after an intended UI change, rewrites test/goldens/*.png
 ```
 
+## UI
+
+Shared colors, spacing, text styles and widgets live in `lib/ui/`. `test/goldens/ui_catalog.png` shows them all on one screen.
+
+- Import `ui/ui.dart`; it exports everything (`AppButton`, `AppIconButton`, `InfoRow`, `PageDots`, `onColor`, `showAppSheet`, `AsyncView`, …).
+- No `Color(0x…)`, `TextStyle(...)` or `*Button.styleFrom` inside features: use the tokens and widgets from `lib/ui/`.
+- A new piece that a second screen could use goes to `lib/ui/`, and into the catalog in `test/ui_test.dart`.
+
 ## Generated files
 
 `*.g.dart` and `*.freezed.dart` files are not in the repo (`.gitignore`). Everyone generates them locally:
