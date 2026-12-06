@@ -23,6 +23,8 @@ class ArtworkWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        const val EXTRA_ARTWORK_ID = "artwork_id"
+
         internal fun updateWidgets(
             context: Context,
             appWidgetIds: IntArray,
@@ -44,6 +46,9 @@ class ArtworkWidgetProvider : AppWidgetProvider() {
 
                 val launchIntent = Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    if (artwork != null && artwork.id.isNotBlank()) {
+                        putExtra(EXTRA_ARTWORK_ID, artwork.id)
+                    }
                 }
                 val pendingIntent = PendingIntent.getActivity(
                     context,

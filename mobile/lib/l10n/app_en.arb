@@ -171,6 +171,7 @@
   "wallLoadFailed": "Couldn't load the artwork. Please try again.",
   "wallpaperSettingsTitle": "Settings",
   "wallpaperTitle": "Wallpaper",
+  "wallpaperCurrent": "Current wallpaper",
   "wallpaperAutoTitle": "Change wallpaper automatically",
   "wallpaperAutoSubtitle": "A random artwork from the feed.",
   "wallpaperUnitMinutes": "Minutes",

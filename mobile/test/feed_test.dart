@@ -141,7 +141,7 @@ void main() {
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-          calls.add(call);
+          if (call.method == 'setCurrent') calls.add(call);
           return null;
         });
 

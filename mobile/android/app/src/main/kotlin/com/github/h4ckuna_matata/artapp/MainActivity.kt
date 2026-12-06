@@ -13,6 +13,8 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val wallpaperExecutor = Executors.newSingleThreadExecutor()
+    private var wallpaperChannel: MethodChannel? = null
+    private var pendingArtworkId: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,16 +29,27 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
-        MethodChannel(messenger, "artapp/wallpaper")
+        pendingArtworkId = takeArtworkId(intent) ?: pendingArtworkId
+        val channel = MethodChannel(messenger, "artapp/wallpaper")
+        wallpaperChannel = channel
+        channel
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "takeLaunchArtwork" -> {
+                        result.success(pendingArtworkId)
+                        pendingArtworkId = null
+                    }
+                    "currentWallpaperArtworkId" -> result.success(
+                        RandomWallpaperWorker.currentWallpaperArtworkId(applicationContext),
+                    )
                     "setCurrent" -> {
                         val imageUrl = call.argument<String>("imageUrl")
+                        val artworkId = call.argument<String>("artworkId")
                         if (imageUrl.isNullOrBlank()) {
                             result.error("invalid_image", "An image URL is required.", null)
                         } else {
                             runWallpaperTask(result) {
-                                RandomWallpaperWorker.setWallpaper(applicationContext, imageUrl)
+                                RandomWallpaperWorker.setWallpaper(applicationContext, imageUrl, artworkId)
                             }
                         }
                     }
@@ -70,6 +83,25 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val artworkId = takeArtworkId(intent) ?: return
+        val channel = wallpaperChannel
+        if (channel == null) {
+            pendingArtworkId = artworkId
+        } else {
+            channel.invokeMethod("openArtwork", mapOf("artworkId" to artworkId))
+        }
+    }
+
+    // Removes the extra so a recreated activity does not open the artwork again.
+    private fun takeArtworkId(intent: Intent?): String? {
+        val artworkId = intent?.getStringExtra(ArtworkWidgetProvider.EXTRA_ARTWORK_ID)
+        intent?.removeExtra(ArtworkWidgetProvider.EXTRA_ARTWORK_ID)
+        return artworkId?.takeIf { it.isNotBlank() }
     }
 
     // The first availability check can be "still checking"; retry briefly before answering.

@@ -563,6 +563,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get wallpaperTitle => 'Tapeta';
 
   @override
+  String get wallpaperCurrent => 'Obecna tapeta';
+
+  @override
   String get wallpaperAutoTitle => 'Zmieniaj tapetę automatycznie';
 
   @override

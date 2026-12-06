@@ -54,7 +54,7 @@ class RandomWallpaperWorker(
                 Result.retry()
             } else {
                 val wallpaperArtwork = if (updateWallpaper) candidates.random() else null
-                wallpaperArtwork?.let { setWallpaper(applicationContext, it.imageUrl) }
+                wallpaperArtwork?.let { setWallpaper(applicationContext, it.imageUrl, it.id) }
 
                 val widgetIds = widgetIds(applicationContext)
                 if (widgetIds.isNotEmpty()) {
@@ -129,6 +129,8 @@ class RandomWallpaperWorker(
         private const val KEY_WALLPAPER_ENABLED = "wallpaper_enabled"
         private const val KEY_LAST_WALLPAPER_URL = "last_wallpaper_url"
         private const val KEY_UPDATE_WALLPAPER = "update_wallpaper"
+        private const val KEY_WALLPAPER_ARTWORK_ID = "wallpaper_artwork_id"
+        private const val KEY_WALLPAPER_SYSTEM_ID = "wallpaper_system_id"
         private const val KEY_WIDGET_ARTWORK_ID = "widget_artwork_id"
         private const val KEY_WIDGET_IMAGE_URL = "widget_image_url"
         private const val KEY_WIDGET_TITLE = "widget_title"
@@ -326,16 +328,34 @@ class RandomWallpaperWorker(
             }
         }
 
-        fun setWallpaper(context: Context, imageUrl: String) {
+        fun setWallpaper(context: Context, imageUrl: String, artworkId: String?) {
             val bitmap = downloadBitmap(imageUrl)
             try {
-                WallpaperManager.getInstance(context).setBitmap(bitmap)
-                preferences(context).edit()
+                val manager = WallpaperManager.getInstance(context)
+                manager.setBitmap(bitmap)
+                val editor = preferences(context).edit()
                     .putString(KEY_LAST_WALLPAPER_URL, imageUrl)
-                    .apply()
+                    .putInt(KEY_WALLPAPER_SYSTEM_ID, manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM))
+                if (artworkId.isNullOrBlank()) {
+                    editor.remove(KEY_WALLPAPER_ARTWORK_ID)
+                } else {
+                    editor.putString(KEY_WALLPAPER_ARTWORK_ID, artworkId)
+                }
+                editor.apply()
             } finally {
                 bitmap.recycle()
             }
+        }
+
+        // The user may have picked another wallpaper since; the system id tells us.
+        fun currentWallpaperArtworkId(context: Context): String? {
+            val preferences = preferences(context)
+            val artworkId = preferences.getString(KEY_WALLPAPER_ARTWORK_ID, null)
+            if (artworkId.isNullOrBlank()) return null
+            val savedId = preferences.getInt(KEY_WALLPAPER_SYSTEM_ID, -1)
+            val systemId = WallpaperManager.getInstance(context)
+                .getWallpaperId(WallpaperManager.FLAG_SYSTEM)
+            return if (savedId == systemId) artworkId else null
         }
 
         private fun resolveImageUrl(apiBaseUrl: String, imagePath: String): String {

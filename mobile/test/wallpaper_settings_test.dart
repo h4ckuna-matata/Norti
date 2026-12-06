@@ -17,7 +17,7 @@ void main() {
     calls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_wallpaperChannel, (call) async {
-          calls.add(call);
+          if (call.method == 'setRandomSchedule') calls.add(call);
           return null;
         });
   });
