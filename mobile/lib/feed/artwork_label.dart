@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_drawer.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_format.dart';
@@ -22,8 +23,12 @@ class ArtworkHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xs, 0),
+    padding: EdgeInsets.fromLTRB(Space.xs, top + Space.l, Space.xs, 0),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Transform.translate(
+        offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
+        child: MenuButton(color: on.main),
+      ),
       Expanded(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -35,12 +40,8 @@ class ArtworkHeader extends StatelessWidget {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.only(top: Space.s),
+        padding: const EdgeInsets.only(top: Space.s, right: Space.l),
         child: PageDots(count: count, index: index, color: on.main),
-      ),
-      Transform.translate(
-        offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
-        child: AppIconButton(icon: Icons.forum_outlined, tooltip: 'Wiadomości', onPressed: () => context.push('/chats'), color: on.main),
       ),
     ]),
   );

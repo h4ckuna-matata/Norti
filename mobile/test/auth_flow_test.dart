@@ -30,13 +30,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.tap(find.byTooltip('Menu').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(adapter.request?.path, '/auth/sign-out');
-    expect(adapter.request?.method, 'POST');
-    expect(adapter.request?.headers['Authorization'], 'Bearer session-token');
+    final signOut = adapter.requests.singleWhere((r) => r.path == '/auth/sign-out');
+    expect(signOut.method, 'POST');
+    expect(signOut.headers['Authorization'], 'Bearer session-token');
     expect(storage.deletedKey, authTokenKey);
     final container = ProviderScope.containerOf(tester.element(find.byType(App)));
     expect(container.read(tokenProvider), isNull);
@@ -44,7 +46,7 @@ void main() {
 }
 
 class _RecordingAdapter implements HttpClientAdapter {
-  RequestOptions? request;
+  final requests = <RequestOptions>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -52,7 +54,7 @@ class _RecordingAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    request = options;
+    requests.add(options);
     return ResponseBody.fromString('', 204);
   }
 
