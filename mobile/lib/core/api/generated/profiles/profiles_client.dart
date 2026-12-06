@@ -3,7 +3,14 @@
 import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart'
-    show Dio, Options, ResponseType, CancelToken, RequestOptions;
+    show
+        Dio,
+        Options,
+        ResponseType,
+        CancelToken,
+        FormData,
+        MultipartFile,
+        RequestOptions;
 import 'package:retrofit/retrofit.dart'
     show
         RestApi,
@@ -12,12 +19,17 @@ import 'package:retrofit/retrofit.dart'
         GET,
         DELETE,
         PATCH,
+        POST,
         ParseErrorLogger,
         Body,
         Headers,
+        MultiPart,
+        Part,
         Path;
 
 import '../auth/models/profile_out.dart' show ProfileOut;
+import 'models/artwork_out.dart' as models show ArtworkOut;
+import 'models/pinned_update.dart' as models show PinnedUpdate;
 import 'models/profile_update.dart' show ProfileUpdate;
 
 part 'profiles_client.g.dart';
@@ -181,6 +193,294 @@ abstract class ProfilesClient {
     @Path('profile_id') required String profileId,
     @Body() required ProfileUpdate body,
   });
+  Future<ProfileOut> _uploadAvatarWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+    required MultipartFile file,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "multipart/form-data",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final formData = FormData();
+    formData.files.add(MapEntry("file", file));
+    final response = await _transport.request<dynamic>(
+      "/profiles/" + profileId.toString() + "/avatar",
+      options: _options,
+      data: formData,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Upload Avatar
+  @POST('/profiles/{profile_id}/avatar')
+  @MultiPart()
+  Future<ProfileOut> uploadAvatar({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('profile_id') required String profileId,
+    @Part(name: 'file') required MultipartFile file,
+  });
+  Future<ProfileOut> _deleteAvatarWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/profiles/" + profileId.toString() + "/avatar",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Delete Avatar
+  @DELETE('/profiles/{profile_id}/avatar')
+  Future<ProfileOut> deleteAvatar({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('profile_id') required String profileId,
+  });
+  Future<ProfileOut> _uploadBannerWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+    required MultipartFile file,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "multipart/form-data",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final formData = FormData();
+    formData.files.add(MapEntry("file", file));
+    final response = await _transport.request<dynamic>(
+      "/profiles/" + profileId.toString() + "/banner",
+      options: _options,
+      data: formData,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Upload Banner
+  @POST('/profiles/{profile_id}/banner')
+  @MultiPart()
+  Future<ProfileOut> uploadBanner({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('profile_id') required String profileId,
+    @Part(name: 'file') required MultipartFile file,
+  });
+  Future<ProfileOut> _deleteBannerWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/profiles/" + profileId.toString() + "/banner",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Delete Banner
+  @DELETE('/profiles/{profile_id}/banner')
+  Future<ProfileOut> deleteBanner({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('profile_id') required String profileId,
+  });
+  Future<ProfileOut> _setBannerFromArtworkWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+    required String profileId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/profiles/" +
+          profileId.toString() +
+          "/banner/from-artwork/" +
+          artworkId.toString(),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return ProfileOut.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Set Banner From Artwork
+  @POST('/profiles/{profile_id}/banner/from-artwork/{artwork_id}')
+  Future<ProfileOut> setBannerFromArtwork({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('artwork_id') required String artworkId,
+    @Path('profile_id') required String profileId,
+  });
+
+  /// Set Pinned Artworks
+  ///
+  /// In: ordered artwork ids (own, up to 6). Out: the pinned artworks in that order.
+  Future<List<models.ArtworkOut>> setPinnedArtworks({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+    required models.PinnedUpdate body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(profileId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/profiles/" + Uri.encodeComponent(profileId) + "/pinned",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map((item) => models.ArtworkOut.fromJson(item as Map<String, Object?>))
+        .toList();
+  }
 }
 
 class _ProfilesClientWithOptions extends _ProfilesClient {
@@ -288,6 +588,160 @@ class _ProfilesClientWithOptions extends _ProfilesClient {
             options: options,
             profileId: profileId,
             body: body,
+          );
+  }
+
+  @override
+  Future<ProfileOut> uploadAvatar({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+    required MultipartFile file,
+  }) {
+    return options == null
+        ? super.uploadAvatar(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+            file: file,
+          )
+        : _uploadAvatarWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+            file: file,
+          );
+  }
+
+  @override
+  Future<ProfileOut> deleteAvatar({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+  }) {
+    return options == null
+        ? super.deleteAvatar(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+          )
+        : _deleteAvatarWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+          );
+  }
+
+  @override
+  Future<ProfileOut> uploadBanner({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+    required MultipartFile file,
+  }) {
+    return options == null
+        ? super.uploadBanner(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+            file: file,
+          )
+        : _uploadBannerWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+            file: file,
+          );
+  }
+
+  @override
+  Future<ProfileOut> deleteBanner({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String profileId,
+  }) {
+    return options == null
+        ? super.deleteBanner(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+          )
+        : _deleteBannerWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            profileId: profileId,
+          );
+  }
+
+  @override
+  Future<ProfileOut> setBannerFromArtwork({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+    required String profileId,
+  }) {
+    return options == null
+        ? super.setBannerFromArtwork(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
+            profileId: profileId,
+          )
+        : _setBannerFromArtworkWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
+            profileId: profileId,
           );
   }
 }

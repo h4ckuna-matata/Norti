@@ -1,0 +1,376 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api.dart';
+import '../../core/api/generated/api.dart';
+import '../../ui/ui.dart';
+import '../profile_provider.dart';
+import '../profile_view.dart';
+import 'edit_gallery_tab.dart';
+import 'edit_preview.dart';
+import 'edit_sections_tab.dart';
+import 'edit_shapes_tab.dart';
+import 'edit_style_tab.dart';
+import 'edit_text_tab.dart';
+import 'picture_actions.dart';
+import 'presets.dart';
+
+// >------------------------------------------------------------------- Constants
+// Preview scroll offset where the body sections start, roughly below the header.
+const _sectionsOffset = 430.0;
+const _tabLabels = [
+  (Icons.edit_note_rounded, 'Tekst'),
+  (Icons.palette_outlined, 'Styl'),
+  (Icons.interests_outlined, 'Kształty'),
+  (Icons.grid_view_rounded, 'Galeria'),
+  (Icons.reorder_rounded, 'Sekcje'),
+];
+
+/// Loads the signed-in profile once (later refreshes must not reset the draft), then edits it.
+class ProfileEditScreen extends ConsumerStatefulWidget {
+  const ProfileEditScreen({super.key});
+
+  @override
+  ConsumerState<ProfileEditScreen> createState() => _ProfileEditScreenState();
+}
+
+class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
+  late var _page = _load();
+
+  Future<ProfilePage> _load() async {
+    final me = await ref.read(meProvider.future);
+    return ref.read(profilePageProvider(me.id).future);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: paper,
+    body: SafeArea(
+      child: FutureBuilder(
+        future: _page,
+        builder: (context, snap) => AsyncView(
+          value: snap.hasError
+              ? AsyncError<ProfilePage>(snap.error!, snap.stackTrace ?? StackTrace.current)
+              : snap.hasData
+              ? AsyncData(snap.data!)
+              : const AsyncLoading<ProfilePage>(),
+          data: (page) => ProfileEditor(page: page),
+          onRetry: () => setState(() => _page = _load()),
+          errorText: 'Nie udało się wczytać profilu. Spróbuj ponownie.',
+        ),
+      ),
+    ),
+  );
+}
+
+/// Edits a draft of the profile; texts and look are sent on "Zapisz", pictures and pins at once.
+class ProfileEditor extends ConsumerStatefulWidget {
+  const ProfileEditor({super.key, required this.page});
+
+  final ProfilePage page;
+
+  @override
+  ConsumerState<ProfileEditor> createState() => _ProfileEditorState();
+}
+
+class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: _tabLabels.length, vsync: this)..addListener(_followTab);
+  final _preview = ScrollController();
+  late var _saved = widget.page.profile;
+  late var _draft = widget.page.profile;
+  late var _works = widget.page.works;
+  var _saving = false;
+
+  bool get _dirty => _draft != _saved;
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    _preview.dispose();
+    super.dispose();
+  }
+
+  /// Gallery and section changes happen below the header: scroll the preview to where they show.
+  void _followTab() {
+    if (_tabs.indexIsChanging || !_preview.hasClients) return;
+    final target = _tabs.index >= 3 ? _sectionsOffset : 0.0;
+    _preview.animateTo(
+      target.clamp(0, _preview.position.maxScrollExtent),
+      duration: Motion.grow,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _edit(ProfileOut profile) => setState(() => _draft = profile);
+
+  void _editTheme(ProfileTheme theme) => _edit(_draft.copyWith(theme: theme));
+
+  /// Pictures are saved on the server already: take them into both the saved copy and the draft.
+  void _pictureSaved(ProfileOut fromServer) {
+    setState(() {
+      _saved = _saved.copyWith(avatarUrl: fromServer.avatarUrl, bannerUrl: fromServer.bannerUrl);
+      _draft = _draft.copyWith(avatarUrl: fromServer.avatarUrl, bannerUrl: fromServer.bannerUrl);
+    });
+    _refreshProfile();
+  }
+
+  void _refreshProfile() {
+    ref.invalidate(profileProvider(_saved.id));
+    ref.invalidate(profileWorksProvider(_saved.id));
+    ref.invalidate(meProvider);
+  }
+
+  void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      final saved = await ref.read(apiProvider).profiles.updateProfile(profileId: _draft.id, body: _updateOf(_draft));
+      if (!mounted) return;
+      setState(() => _saved = _draft = saved);
+      _refreshProfile();
+      _toast('Zapisano. Wygląda świetnie!');
+    } on DioException catch (e) {
+      _toast(switch (e.response?.statusCode) {
+        409 => 'Ta nazwa użytkownika jest już zajęta.',
+        422 => 'Sprawdź pola: nazwa użytkownika to 3–30 liter, cyfr, _ lub . a linki zaczynają się od https://',
+        _ => 'Nie udało się zapisać. Sprawdź połączenie.',
+      });
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _editPinned() async {
+    final ids = await pickWorks(
+      context,
+      works: _works,
+      initial: pinnedOf(_works).map((w) => w.id).toList(),
+      title: 'Wyróżnione prace',
+    );
+    if (ids == null) return;
+    try {
+      await ref
+          .read(apiProvider)
+          .profiles
+          .setPinnedArtworks(
+            profileId: _draft.id,
+            body: PinnedUpdate(artworkIds: ids),
+          );
+      setState(
+        () => _works = [for (final w in _works) w.copyWith(pinOrder: ids.contains(w.id) ? ids.indexOf(w.id) : null)],
+      );
+      _refreshProfile();
+    } on DioException {
+      _toast('Nie udało się zapisać wyróżnionych prac.');
+    }
+  }
+
+  Future<bool> _confirmLeave() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Wyjść bez zapisywania?'),
+          content: const Text('Zmiany wyglądu i tekstów przepadną.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Zostań')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Wyjdź')),
+          ],
+        ),
+      ) ??
+      false;
+
+  void _openFullPreview() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        body: Stack(
+          children: [
+            HeroMode(
+              enabled: false,
+              child: ProfileView(profile: _draft, works: _works),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.s),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(color: scrim, shape: BoxShape.circle),
+                  child: Builder(
+                    builder: (context) => AppIconButton(
+                      icon: Icons.close,
+                      tooltip: 'Zamknij podgląd',
+                      onPressed: () => Navigator.pop(context),
+                      color: paper,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_dirty,
+    onPopInvokedWithResult: (didPop, _) async {
+      if (didPop) return;
+      final navigator = Navigator.of(context);
+      if (await _confirmLeave()) navigator.pop();
+    },
+    child: Column(
+      children: [
+        _TopBar(dirty: _dirty, saving: _saving, onClose: () => Navigator.maybePop(context), onSave: _save),
+        Expanded(
+          flex: 9,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: EditPreview(profile: _draft, works: _works, controller: _preview),
+              ),
+              Positioned(
+                right: Space.m,
+                top: Space.l,
+                child: Column(
+                  spacing: Space.s,
+                  children: [
+                    _RoundAction(
+                      icon: Icons.casino_outlined,
+                      tooltip: 'Losuj wygląd',
+                      onTap: () => _editTheme(randomTheme(_draft.theme)),
+                    ),
+                    _RoundAction(icon: Icons.fullscreen_rounded, tooltip: 'Pełny podgląd', onTap: _openFullPreview),
+                    if (_dirty)
+                      _RoundAction(icon: Icons.undo_rounded, tooltip: 'Cofnij zmiany', onTap: () => _edit(_saved)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          decoration: const BoxDecoration(
+            color: paper,
+            border: Border(top: BorderSide(color: ink)),
+          ),
+          child: TabBar(
+            controller: _tabs,
+            labelColor: ink,
+            unselectedLabelColor: inkSoft,
+            indicatorColor: accent,
+            indicatorWeight: 3,
+            labelPadding: EdgeInsets.zero,
+            labelStyle: display(12.5, weight: 600),
+            unselectedLabelStyle: display(12.5, weight: 500),
+            tabs: [
+              for (final (icon, label) in _tabLabels)
+                Tab(height: 58, icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
+            ],
+          ),
+        ),
+        Expanded(
+          flex: 11,
+          child: ColoredBox(
+            color: paper,
+            child: TabBarView(
+              controller: _tabs,
+              children: [
+                EditTextTab(
+                  profile: _draft,
+                  onChanged: _edit,
+                  onAvatarTap: () => changeAvatar(context, ref, _draft, onSaved: _pictureSaved, onError: _toast),
+                  onBannerTap: () =>
+                      changeBanner(context, ref, _draft, works: _works, onSaved: _pictureSaved, onError: _toast),
+                ),
+                EditStyleTab(theme: _draft.theme, onChanged: _editTheme),
+                EditShapesTab(profile: _draft, sample: _works.firstOrNull, onChanged: _editTheme),
+                EditGalleryTab(theme: _draft.theme, works: _works, onChanged: _editTheme, onEditPinned: _editPinned),
+                EditSectionsTab(theme: _draft.theme, onChanged: _editTheme),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Body of PATCH /profiles/{id}; links get https:// when the artist left it out.
+ProfileUpdate _updateOf(ProfileOut p) => ProfileUpdate(
+  username: p.username,
+  displayName: p.displayName.trim(),
+  headline: p.headline ?? '',
+  affiliation: p.affiliation ?? '',
+  bio: p.bio ?? '',
+  openForCommissions: p.openForCommissions,
+  links: [for (final l in p.links) l.startsWith(RegExp('https?://')) ? l : 'https://$l'],
+  theme: p.theme,
+);
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.dirty, required this.saving, required this.onClose, required this.onSave});
+
+  final bool dirty;
+  final bool saving;
+  final VoidCallback onClose;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.l, Space.xs),
+    child: Row(
+      children: [
+        AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: onClose, color: ink),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Twój profil', style: display(20, weight: 700)),
+              AnimatedSwitcher(
+                duration: Motion.fade,
+                child: Text(
+                  dirty ? 'Niezapisane zmiany' : 'Wszystko zapisane',
+                  key: ValueKey(dirty),
+                  style: mono(11, color: dirty ? accent : inkSoft),
+                ),
+              ),
+            ],
+          ),
+        ),
+        AnimatedScale(
+          scale: dirty ? 1 : 0.92,
+          duration: Motion.fade,
+          child: FilledButton.icon(
+            onPressed: dirty && !saving ? onSave : null,
+            style: FilledButton.styleFrom(backgroundColor: accent, shape: const StadiumBorder()),
+            icon: saving
+                ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: paper))
+                : const Icon(Icons.check_rounded, size: 18),
+            label: Text('Zapisz', style: display(15, weight: 600).copyWith(color: paper)),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RoundAction extends StatelessWidget {
+  const _RoundAction({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: paper,
+    shape: const CircleBorder(side: BorderSide(color: ink)),
+    child: IconButton(
+      icon: Icon(icon, color: ink),
+      tooltip: tooltip,
+      onPressed: onTap,
+    ),
+  );
+}

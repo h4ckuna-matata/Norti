@@ -36,7 +36,13 @@ class _ComposerState extends ConsumerState<Composer> {
     if (body.isEmpty) return;
     final pinned = _pinned;
     // Sent with just the id if the artwork has not loaded yet.
-    widget.onSend(body, pinned == null ? null : ArtworkSummary(id: pinned, thumbnailUrl: work?.thumbnailUrl, blurhash: work?.blurhash));
+    widget.onSend(body, pinned == null ? null : ArtworkSummary(
+      id: pinned,
+      thumbnailUrl: work?.thumbnailUrl,
+      blurhash: work?.blurhash,
+      price: work?.price,
+      status: work?.status ?? ArtworkStatus.available,
+    ));
     _text.clear();
     setState(() => _pinned = null);
   }

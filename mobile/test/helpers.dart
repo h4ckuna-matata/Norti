@@ -15,6 +15,12 @@ Future<void> _loadFont(String family, List<String> paths) async {
 Future<void> loadAppFonts() async {
   await _loadFont('Bricolage', ['assets/fonts/BricolageGrotesque.ttf']);
   await _loadFont('PlexMono', ['assets/fonts/IBMPlexMono-Regular.ttf', 'assets/fonts/IBMPlexMono-Medium.ttf']);
+  await _loadFont('Fraunces', ['assets/fonts/Fraunces.ttf']);
+  await _loadFont('InstrumentSerif', ['assets/fonts/InstrumentSerif-Regular.ttf', 'assets/fonts/InstrumentSerif-Italic.ttf']);
+  await _loadFont('Caveat', ['assets/fonts/Caveat.ttf']);
+  await _loadFont('Unbounded', ['assets/fonts/Unbounded.ttf']);
+  await _loadFont('Syne', ['assets/fonts/Syne.ttf']);
+  await _loadFont('Pixelify', ['assets/fonts/PixelifySans.ttf']);
   final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
   await _loadFont('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
 }

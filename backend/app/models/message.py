@@ -1,12 +1,18 @@
+import enum
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import ForeignKey, Text
+from sqlalchemy import Enum, ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 from app.models.artwork import Artwork
 from app.models.profile import Profile
+
+
+class MessageKind(enum.StrEnum):
+    text = "text"
+    buy_request = "buy_request"
 
 
 class Message(Base):
@@ -16,6 +22,9 @@ class Message(Base):
     sender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     recipient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"), index=True)
     body: Mapped[str] = mapped_column(Text)
+    kind: Mapped[MessageKind] = mapped_column(
+        Enum(MessageKind, native_enum=False, length=20), default=MessageKind.text
+    )
     artwork_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("artworks.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(UTC))
 

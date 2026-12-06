@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'tokens.dart';
+
 // >------------------------------------------------------------------- Constants
 const _dot = 5.0;
+const _maxDots = 9;
 
 /// A row of dots with the current one solid, read out as "2 z 5".
 class PageDots extends StatelessWidget {
@@ -14,14 +17,16 @@ class PageDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: '${index + 1} z $count',
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      for (var i = 0; i < count; i++)
-        Container(
-          width: _dot,
-          height: _dot,
-          margin: const EdgeInsets.only(left: _dot),
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: i == index ? 1 : 0.25)),
-        ),
-    ]),
+    child: count > _maxDots
+        ? Text('${index + 1}/$count', style: mono(11, color: color))
+        : Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < count; i++)
+              Container(
+                width: _dot,
+                height: _dot,
+                margin: const EdgeInsets.only(left: _dot),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: i == index ? 1 : 0.25)),
+              ),
+          ]),
   );
 }

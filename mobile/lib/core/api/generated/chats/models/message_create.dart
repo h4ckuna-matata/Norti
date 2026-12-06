@@ -2,6 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'message_kind.dart';
+
 part 'message_create.freezed.dart';
 part 'message_create.g.dart';
 
@@ -12,7 +14,15 @@ part 'message_create.g.dart';
   disallowUnrecognizedKeys: false,
 )
 class const MessageCreate({
-  @JsonKey(required: true, disallowNullValue: true) required final String body,
+  @JsonKey(includeIfNull: false) final String? body,
+
+  @JsonKey(
+    disallowNullValue: true,
+    readValue: MessageCreate._presentValue,
+    fromJson: MessageCreate._read_kind,
+    toJson: MessageCreate._write_kind,
+  )
+  final MessageKind kind = MessageKind.text,
 
   @JsonKey(name: "artwork_id", includeIfNull: false) final String? artworkId,
 
@@ -23,11 +33,19 @@ class const MessageCreate({
   )
   final Map<String, Object?> additionalProperties = const {},
 }) with _$MessageCreate {
-  static const _knownKeys = <String>{"body", "artwork_id"};
+  static const _knownKeys = <String>{"body", "kind", "artwork_id"};
 
   factory MessageCreate.fromJson(Map<String, Object?> json) =>
       _$MessageCreateFromJson(json);
 
+  static MessageKind _read_kind(Object value) {
+    final data = (value as ({Object? value})).value;
+    return MessageKind.fromJson(data);
+  }
+
+  static Object? _write_kind(MessageKind value) => value.toJson();
+  static Object? _presentValue(Map json, String key) =>
+      json.containsKey(key) ? (value: json[key]) : null;
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,

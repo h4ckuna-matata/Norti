@@ -18,23 +18,34 @@ class MessageBubble extends StatelessWidget {
     required this.showTime,
     required this.onArtworkTap,
     required this.onRetry,
+    required this.onSetArtworkStatus,
   });
 
   final ChatLine line;
   final bool showTime;
   final ValueChanged<ArtworkSummary> onArtworkTap;
   final VoidCallback onRetry;
+  final void Function(ArtworkSummary artwork, ArtworkStatus status) onSetArtworkStatus;
 
   @override
   Widget build(BuildContext context) {
     final failed = line.pending?.failed ?? false;
     final sending = line.pending != null && !failed;
     final artwork = line.artwork;
+    final purchaseRequest = line.kind == MessageKind.buyRequest;
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _maxWidthShare),
-      decoration: BoxDecoration(color: line.mine ? ink : paper, border: Border.all(color: ink)),
+      decoration: BoxDecoration(
+        color: line.mine ? ink : paper,
+        border: Border.all(color: purchaseRequest ? accent : ink, width: purchaseRequest ? 2 : 1),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.s, children: [
+        if (purchaseRequest)
+          Row(spacing: Space.xs, children: [
+            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? accentOnDark : accent),
+            Text('PURCHASE INQUIRY', style: mono(10, color: line.mine ? accentOnDark : accent)),
+          ]),
         if (artwork != null)
           GestureDetector(
             onTap: () => onArtworkTap(artwork),
@@ -50,6 +61,25 @@ class MessageBubble extends StatelessWidget {
         crossAxisAlignment: line.mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           Opacity(opacity: sending ? 0.5 : 1, child: bubble),
+          if (!line.mine &&
+              purchaseRequest &&
+              artwork != null &&
+              artwork.status == ArtworkStatus.available)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                AppButton(
+                  label: 'Reserve',
+                  kind: AppButtonKind.quiet,
+                  onPressed: () => onSetArtworkStatus(artwork, ArtworkStatus.reserved),
+                ),
+                AppButton(
+                  label: 'Mark sold',
+                  kind: AppButtonKind.quiet,
+                  onPressed: () => onSetArtworkStatus(artwork, ArtworkStatus.sold),
+                ),
+              ]),
+            ),
           if (failed)
             GestureDetector(
               onTap: onRetry,

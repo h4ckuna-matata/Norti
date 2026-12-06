@@ -2,6 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../auth/models/profile_theme.dart';
+
 part 'profile_update.freezed.dart';
 part 'profile_update.g.dart';
 
@@ -18,11 +20,25 @@ class const ProfileUpdate({
   @JsonKey(name: "display_name", disallowNullValue: true, includeIfNull: false)
   final String? displayName,
 
-  @JsonKey(name: "avatar_url", includeIfNull: false) final String? avatarUrl,
-
   @JsonKey(includeIfNull: false) final String? bio,
 
-  @JsonKey(includeIfNull: false) final String? link,
+  @JsonKey(includeIfNull: false) final String? headline,
+
+  @JsonKey(includeIfNull: false) final String? affiliation,
+
+  @JsonKey(
+    name: "open_for_commissions",
+    disallowNullValue: true,
+    includeIfNull: false,
+  )
+  final bool? openForCommissions,
+
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final List<String>? links,
+
+  /// Look of a profile page; every field has a default, so a stored {} is a valid theme.
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final ProfileTheme? theme,
 
   @JsonKey(
     readValue: ProfileUpdate._extras,
@@ -34,9 +50,12 @@ class const ProfileUpdate({
   static const _knownKeys = <String>{
     "username",
     "display_name",
-    "avatar_url",
     "bio",
-    "link",
+    "headline",
+    "affiliation",
+    "open_for_commissions",
+    "links",
+    "theme",
   };
 
   factory ProfileUpdate.fromJson(Map<String, Object?> json) =>

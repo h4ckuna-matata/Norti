@@ -1,0 +1,230 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api/generated/api.dart';
+import '../../ui/ui.dart';
+import '../profile_provider.dart';
+import '../profile_shapes.dart';
+import '../profile_style.dart';
+import 'edit_widgets.dart';
+
+// >------------------------------------------------------------------- Constants
+const maxLinks = 3;
+
+/// Pictures, name, texts, commissions and links.
+class EditTextTab extends StatefulWidget {
+  const EditTextTab({
+    super.key,
+    required this.profile,
+    required this.onChanged,
+    required this.onAvatarTap,
+    required this.onBannerTap,
+  });
+
+  final ProfileOut profile;
+  final ValueChanged<ProfileOut> onChanged;
+  final VoidCallback onAvatarTap;
+  final VoidCallback onBannerTap;
+
+  @override
+  State<EditTextTab> createState() => _EditTextTabState();
+}
+
+class _EditTextTabState extends State<EditTextTab> {
+  late final p = widget.profile;
+  late final _name = TextEditingController(text: p.displayName);
+  late final _username = TextEditingController(text: p.username);
+  late final _headline = TextEditingController(text: p.headline ?? '');
+  late final _affiliation = TextEditingController(text: p.affiliation ?? '');
+  late final _bio = TextEditingController(text: p.bio ?? '');
+  late final _links = [
+    for (var i = 0; i < maxLinks; i++) TextEditingController(text: i < p.links.length ? p.links[i] : ''),
+  ];
+
+  @override
+  void dispose() {
+    for (final c in [_name, _username, _headline, _affiliation, _bio, ..._links]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _emit() => widget.onChanged(
+    widget.profile.copyWith(
+      displayName: _name.text,
+      username: _username.text.trim(),
+      headline: _headline.text,
+      affiliation: _affiliation.text,
+      bio: _bio.text,
+      links: [
+        for (final c in _links)
+          if (c.text.trim().isNotEmpty) c.text.trim(),
+      ],
+    ),
+  );
+
+  Widget _field(TextEditingController c, String label, {int? max, String? hint, int lines = 1, String? prefix}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: Space.m),
+        child: TextField(
+          controller: c,
+          onChanged: (_) => _emit(),
+          maxLength: max,
+          minLines: lines,
+          maxLines: lines == 1 ? 1 : lines + 3,
+          style: display(16),
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            prefixText: prefix,
+            labelStyle: mono(13),
+            hintStyle: mono(13, color: inkSoft.withValues(alpha: 0.5)),
+            counterStyle: mono(10),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.only(bottom: Space.xl * 2),
+    children: [
+      EditGroup(
+        title: 'Zdjęcia',
+        hint: 'Zmieniają się od razu, bez zapisywania.',
+        child: _Pictures(profile: widget.profile, onAvatarTap: widget.onAvatarTap, onBannerTap: widget.onBannerTap),
+      ),
+      EditGroup(
+        title: 'O tobie',
+        child: Column(
+          children: [
+            _field(_name, 'Imię lub pseudonim', max: 60),
+            _field(_username, 'Nazwa użytkownika', prefix: '@', hint: 'litery, cyfry, _ i .'),
+            _field(_headline, 'Hasło przewodnie', max: 80, hint: 'np. Olej, kurz i powolne popołudnia'),
+            _field(_affiliation, 'Uczelnia, pracownia lub miasto', max: 80, hint: 'np. ASP Kraków · II rok'),
+            _field(_bio, 'O mnie', max: 500, lines: 3),
+          ],
+        ),
+      ),
+      EditGroup(
+        title: 'Zlecenia',
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: widget.profile.openForCommissions,
+          activeTrackColor: accent,
+          onChanged: (v) => widget.onChanged(widget.profile.copyWith(openForCommissions: v)),
+          title: Text('Przyjmuję zlecenia', style: display(16, weight: 500)),
+          subtitle: Text('Pulsująca plakietka przy twoim zdjęciu', style: mono(11)),
+        ),
+      ),
+      EditGroup(
+        title: 'Linki',
+        hint: 'Portfolio, Instagram, sklep. Do $maxLinks.',
+        child: Column(children: [for (final (i, c) in _links.indexed) _field(c, 'Link ${i + 1}', hint: 'https://')]),
+      ),
+    ],
+  );
+}
+
+/// Banner with the avatar over its edge, like on the profile; each opens its own options.
+class _Pictures extends ConsumerWidget {
+  const _Pictures({required this.profile, required this.onAvatarTap, required this.onBannerTap});
+
+  final ProfileOut profile;
+  final VoidCallback onAvatarTap;
+  final VoidCallback onBannerTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ProfileStyle.of(profile.theme);
+    final banner = ref.watch(mediaImageProvider(profile.bannerUrl));
+    final avatar = ref.watch(mediaImageProvider(profile.avatarUrl));
+    return SizedBox(
+      height: 170,
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTap: onBannerTap,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                height: 120,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [style.accent, Color.lerp(style.accent, style.bg, 0.55)!]),
+                  image: banner == null ? null : DecorationImage(image: banner, fit: BoxFit.cover),
+                ),
+                alignment: Alignment.topRight,
+                padding: const EdgeInsets.all(Space.s),
+                child: const _Badge(icon: Icons.panorama_outlined, label: 'Baner'),
+              ),
+            ),
+          ),
+          Positioned(
+            left: Space.l,
+            bottom: 0,
+            child: GestureDetector(
+              onTap: onAvatarTap,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SizedBox.square(
+                    dimension: 96,
+                    child: CustomPaint(
+                      painter: _Outline(profile.theme.avatarShape),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: PathClip(
+                          path: (s) => avatarPath(profile.theme.avatarShape, s),
+                          child: avatar == null
+                              ? ColoredBox(
+                                  color: style.accent,
+                                  child: Icon(Icons.person, size: 44, color: style.onAccent),
+                                )
+                              : Image(image: avatar, fit: BoxFit.cover, width: 96, height: 96),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Positioned(right: -4, bottom: 2, child: _Badge(icon: Icons.photo_camera_outlined)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Outline extends CustomPainter {
+  _Outline(this.shape);
+
+  final ProfileThemeAvatarShape shape;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(avatarPath(shape, size), Paint()..color = paper);
+
+  @override
+  bool shouldRepaint(_Outline old) => old.shape != shape;
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, this.label});
+
+  final IconData icon;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.symmetric(horizontal: label == null ? 7 : 10, vertical: 6),
+    decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(100)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Icon(icon, size: 16, color: paper),
+        if (label != null) Text(label!, style: mono(11, color: paper)),
+      ],
+    ),
+  );
+}
