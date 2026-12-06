@@ -132,6 +132,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     ),
                     _Item(icon: Icons.search, label: t.drawerSearchPeople, onTap: () => _push('/search')),
                     _Item(icon: Icons.person_outline, label: t.drawerMyProfile, onTap: myProfile),
+                    _Item(icon: Icons.wallpaper_outlined, label: t.drawerWallpaper, onTap: () => _push('/settings')),
                     const Spacer(),
                     _toolbar(),
                   ],
