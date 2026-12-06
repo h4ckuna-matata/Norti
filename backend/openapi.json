@@ -1282,6 +1282,54 @@
           }
         }
       }
+    },
+    "/chats/buy-requests/{artwork_id}": {
+      "get": {
+        "tags": [
+          "chats"
+        ],
+        "summary": "Get Buy Request Status",
+        "operationId": "getBuyRequestStatus",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artwork_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artwork Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyRequestStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1557,13 +1605,29 @@
               }
             ],
             "title": "Blurhash"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtworkStatus"
           }
         },
         "type": "object",
         "required": [
           "id",
           "thumbnail_url",
-          "blurhash"
+          "blurhash",
+          "price",
+          "status"
         ],
         "title": "ArtworkSummary"
       },
@@ -1679,6 +1743,19 @@
         ],
         "title": "Body_uploadBanner"
       },
+      "BuyRequestStatus": {
+        "properties": {
+          "sent": {
+            "type": "boolean",
+            "title": "Sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent"
+        ],
+        "title": "BuyRequestStatus"
+      },
       "CityOut": {
         "properties": {
           "id": {
@@ -1792,10 +1869,21 @@
       "MessageCreate": {
         "properties": {
           "body": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Body"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind",
+            "default": "text"
           },
           "artwork_id": {
             "anyOf": [
@@ -1811,10 +1899,15 @@
           }
         },
         "type": "object",
-        "required": [
-          "body"
-        ],
         "title": "MessageCreate"
+      },
+      "MessageKind": {
+        "type": "string",
+        "enum": [
+          "text",
+          "buy_request"
+        ],
+        "title": "MessageKind"
       },
       "MessageOut": {
         "properties": {
@@ -1835,6 +1928,9 @@
           "body": {
             "type": "string",
             "title": "Body"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind"
           },
           "artwork": {
             "anyOf": [
@@ -1858,6 +1954,7 @@
           "sender_id",
           "recipient_id",
           "body",
+          "kind",
           "artwork",
           "created_at"
         ],

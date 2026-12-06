@@ -7,6 +7,7 @@ import 'package:artapp/core/api/generated/api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 
@@ -20,7 +21,14 @@ MessageOut _msg(int id, String from, String body, DateTime at, {String? artworkI
   senderId: from,
   recipientId: from == _me ? _ola : _me,
   body: body,
-  artwork: artworkId == null ? null : ArtworkSummary(id: artworkId, thumbnailUrl: null, blurhash: null),
+  kind: MessageKind.text,
+  artwork: artworkId == null ? null : ArtworkSummary(
+    id: artworkId,
+    thumbnailUrl: null,
+    blurhash: null,
+    price: null,
+    status: ArtworkStatus.available,
+  ),
   createdAt: at,
 );
 
@@ -56,9 +64,63 @@ Dio _fakeDio() => Dio()
     handler.resolve(Response(requestOptions: options, data: data, statusCode: 200));
   }));
 
-Future<void> _pumpAt(WidgetTester tester, String location) async {
+Map<String, Object?> _buyRequest(String status) => {
+  'id': 42,
+  'sender_id': _ola,
+  'recipient_id': _me,
+  'body': 'Would you consider selling this piece for 180 zł?',
+  'kind': 'buy_request',
+  'artwork': {
+    'id': 'w1',
+    'thumbnail_url': null,
+    'blurhash': null,
+    'price': 180,
+    'status': status,
+  },
+  'created_at': '2026-12-05T18:00:00Z',
+};
+
+Dio _buyRequestDio(List<String> updates) {
+  var status = 'available';
+  return Dio()..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+    final data = switch ((options.method, options.path)) {
+      ('GET', '/auth/me') => _profile(_me, 'Ja'),
+      ('GET', '/profiles/$_ola') => _profile(_ola, 'Ola Nowak'),
+      ('GET', '/chats/$_ola/messages') => [_buyRequest(status)],
+      ('PATCH', '/artworks/w1') => (() {
+        status = (options.data as Map<String, dynamic>)['status'] as String;
+        updates.add(status);
+        return {
+          'id': 'w1',
+          'artist': _profile(_me, 'Ja'),
+          'city_id': 1,
+          'image_url': null,
+          'thumbnail_url': null,
+          'image_width_px': null,
+          'image_height_px': null,
+          'blurhash': null,
+          'description': 'Artwork',
+          'width_cm': 20,
+          'height_cm': 30,
+          'price': 180,
+          'status': status,
+          'pin_order': null,
+          'created_at': '2026-12-01T00:00:00Z',
+          'tags': [],
+        };
+      })(),
+      _ => throw StateError('unexpected ${options.method} ${options.path}'),
+    };
+    handler.resolve(Response(requestOptions: options, data: data, statusCode: 200));
+  }));
+}
+
+Future<void> _pumpAt(WidgetTester tester, String location, {Dio? dio}) async {
   usePhoneScreen(tester);
-  await tester.pumpWidget(ProviderScope(overrides: [dioProvider.overrideWithValue(_fakeDio())], child: App(initialLocation: location)));
+  await tester.pumpWidget(ProviderScope(
+    overrides: [dioProvider.overrideWithValue(dio ?? _fakeDio())],
+    child: App(initialLocation: location),
+  ));
   await tester.pumpAndSettle();
 }
 
@@ -115,6 +177,39 @@ void main() {
   testWidgets('inbox', (tester) async {
     await _pumpAt(tester, '/chats');
     await expectLater(find.byType(App), matchesGoldenFile('goldens/6_inbox.png'));
+  });
+
+  testWidgets('seller can reserve a requested artwork', (tester) async {
+    final updates = <String>[];
+    await _pumpAt(tester, '/chats/$_ola', dio: _buyRequestDio(updates));
+
+    expect(find.text('PURCHASE INQUIRY'), findsOneWidget);
+    expect(find.text('Would you consider selling this piece for 180 zł?'), findsOneWidget);
+    expect(find.text('Reserve'), findsOneWidget);
+    expect(find.text('Mark sold'), findsOneWidget);
+
+    await tester.tap(find.text('Reserve'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Reserve')));
+    await tester.pumpAndSettle();
+
+    expect(updates, ['reserved']);
+    expect(find.text('Reserve'), findsNothing);
+    expect(find.text('Mark sold'), findsNothing);
+  });
+
+  testWidgets('seller can mark a requested artwork as sold', (tester) async {
+    final updates = <String>[];
+    await _pumpAt(tester, '/chats/$_ola', dio: _buyRequestDio(updates));
+
+    await tester.tap(find.text('Mark sold'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Mark sold')));
+    await tester.pumpAndSettle();
+
+    expect(updates, ['sold']);
+    expect(find.text('Reserve'), findsNothing);
+    expect(find.text('Mark sold'), findsNothing);
   });
 
   testWidgets('drawer switches from the inbox to the feed', (tester) async {

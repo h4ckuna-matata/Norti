@@ -92,3 +92,40 @@ def test_profile_delete_removes_messages(client):
     send(client, ola_auth, ewa, "Hello")
     assert client.delete(f"/profiles/{ola}", headers=ola_auth).status_code == 204
     assert client.get("/chats", headers=ewa_auth).json() == []
+
+
+def test_buy_request(client):
+    ola, ola_auth = sign_up(client, "ola")
+    ewa, ewa_auth = sign_up(client, "ewa")
+    art = client.post(
+        "/artworks", json={"city_id": 1, "width_cm": 30, "height_cm": 40, "price": 500}, headers=ewa_auth
+    ).json()
+
+    status_url = f"/chats/buy-requests/{art['id']}"
+    assert client.get(status_url, headers=ola_auth).json() == {"sent": False}
+    msg = client.post(
+        f"/chats/{ewa}/messages", json={"kind": "buy_request", "artwork_id": art["id"]}, headers=ola_auth
+    ).json()
+    assert client.get(status_url, headers=ola_auth).json() == {"sent": True}
+    assert client.get(status_url, headers=ewa_auth).json() == {"sent": False}
+    assert client.get(status_url).status_code == 401
+    assert msg["kind"] == "buy_request" and msg["body"] == "I would like to buy this artwork."
+    assert msg["artwork"]["price"] == 500 and msg["artwork"]["status"] == "available"
+    again = send(client, ola_auth, ewa, "Pick up Friday?", kind="buy_request", artwork_id=art["id"])
+    assert again.status_code == 409
+    jan, jan_auth = sign_up(client, "jan")
+    custom = send(client, jan_auth, ewa, "Pick up Friday?", kind="buy_request", artwork_id=art["id"]).json()
+    assert custom["body"] == "Pick up Friday?"
+    assert send(client, ola_auth, ewa, "Hi").json()["kind"] == "text"
+
+
+def test_buy_request_errors(client):
+    ola, ola_auth = sign_up(client, "ola")
+    ewa, ewa_auth = sign_up(client, "ewa")
+    art = client.post(
+        "/artworks", json={"city_id": 1, "width_cm": 30, "height_cm": 40, "status": "sold"}, headers=ewa_auth
+    ).json()
+    assert send(client, ola_auth, ewa, "x", kind="buy_request").status_code == 422
+    assert client.post(f"/chats/{ewa}/messages", json={}, headers=ola_auth).status_code == 422
+    assert send(client, ewa_auth, ola, "x", kind="buy_request", artwork_id=art["id"]).status_code == 400
+    assert send(client, ola_auth, ewa, "x", kind="buy_request", artwork_id=art["id"]).status_code == 400

@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.auth import get_current_profile, profile_for_token
 from app.core.db import get_db
-from app.models import Artwork, Message, Profile
-from app.schemas.message import ConversationOut, MessageCreate, MessageOut
+from app.models import Artwork, ArtworkStatus, Message, MessageKind, Profile
+from app.schemas.message import BuyRequestStatus, ConversationOut, MessageCreate, MessageOut
 from app.services import chat_hub
 
 router = APIRouter(prefix="/chats", tags=["chats"])
@@ -74,8 +74,11 @@ def send_message(
         raise HTTPException(400, "Cannot message yourself")
     if db.get(Profile, profile_id) is None:
         raise HTTPException(404, "Profile not found")
-    if body.artwork_id and db.get(Artwork, body.artwork_id) is None:
+    artwork = db.get(Artwork, body.artwork_id) if body.artwork_id else None
+    if body.artwork_id and artwork is None:
         raise HTTPException(404, "Artwork not found")
+    if body.kind == MessageKind.buy_request:
+        check_buy_request(db, artwork, me.id, profile_id)
     message = Message(sender_id=me.id, recipient_id=profile_id, **body.model_dump())
     db.add(message)
     db.commit()
@@ -83,6 +86,29 @@ def send_message(
     # Sender too: their other devices should see the message.
     background.add_task(chat_hub.push, [profile_id, me.id], out.model_dump(mode="json"))
     return out
+
+
+def check_buy_request(db: Session, artwork: Artwork, buyer_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
+    if artwork.artist_id != recipient_id:
+        raise HTTPException(400, "Buy requests go to the artwork's artist")
+    if artwork.status != ArtworkStatus.available:
+        raise HTTPException(400, "Artwork is not available")
+    if buy_request_sent(db, buyer_id, artwork.id):
+        raise HTTPException(409, "Buy request already sent")
+
+
+def buy_request_sent(db: Session, buyer_id: uuid.UUID, artwork_id: uuid.UUID) -> bool:
+    query = select(Message.id).where(
+        Message.kind == MessageKind.buy_request, Message.sender_id == buyer_id, Message.artwork_id == artwork_id
+    )
+    return db.scalar(query.limit(1)) is not None
+
+
+@router.get("/buy-requests/{artwork_id}", operation_id="getBuyRequestStatus")
+def get_buy_request_status(
+    artwork_id: uuid.UUID, me: Profile = Depends(get_current_profile), db: Session = Depends(get_db)
+) -> BuyRequestStatus:
+    return BuyRequestStatus(sent=buy_request_sent(db, me.id, artwork_id))
 
 
 @router.websocket("/ws")

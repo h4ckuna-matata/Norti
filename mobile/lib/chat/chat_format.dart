@@ -9,13 +9,21 @@ const _months = [
 const _groupGap = Duration(minutes: 5);
 
 /// One bubble as the chat screen shows it; [pending] is set until the server confirms it.
-typedef ChatLine = ({bool mine, String body, ArtworkSummary? artwork, DateTime at, Outgoing? pending});
+typedef ChatLine = ({
+  bool mine,
+  String body,
+  MessageKind kind,
+  ArtworkSummary? artwork,
+  DateTime at,
+  Outgoing? pending,
+});
 
 /// Pending lines first, then sent ones: newest first, like the reversed list on screen.
 List<ChatLine> chatLines(Chat chat, String meId, DateTime now) => [
-  for (final o in chat.outgoing.reversed) (mine: true, body: o.body, artwork: o.artwork, at: now, pending: o),
+  for (final o in chat.outgoing.reversed)
+    (mine: true, body: o.body, kind: MessageKind.text, artwork: o.artwork, at: now, pending: o),
   for (final m in chat.sent)
-    (mine: m.senderId == meId, body: m.body, artwork: m.artwork, at: m.createdAt, pending: null),
+    (mine: m.senderId == meId, body: m.body, kind: m.kind, artwork: m.artwork, at: m.createdAt, pending: null),
 ];
 
 /// Same sender within a few minutes: drawn as one group, the time only under the last.

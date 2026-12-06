@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../feed/detail_sheet.dart';
 import '../feed/feed_provider.dart';
@@ -51,6 +53,46 @@ class _MessageListState extends ConsumerState<MessageList> {
     }
   }
 
+  Future<void> _setArtworkStatus(ArtworkSummary artwork, ArtworkStatus status) async {
+    final sold = status == ArtworkStatus.sold;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(sold ? 'Mark this artwork as sold?' : 'Reserve this artwork?'),
+        content: Text(sold
+            ? 'The artwork will no longer be shown as available.'
+            : 'The artwork will be marked as reserved.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(sold ? 'Mark sold' : 'Reserve')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    try {
+      await ref.read(apiProvider).artworks.updateArtwork(
+        artworkId: artwork.id,
+        body: ArtworkUpdate(status: status),
+      );
+      ref.invalidate(chatProvider(widget.profileId));
+      ref.invalidate(feedProvider);
+      ref.invalidate(artworkProvider(artwork.id));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(sold ? 'Artwork marked as sold.' : 'Artwork reserved.')),
+      );
+    } on DioException catch (error) {
+      if (!mounted) return;
+      final message = switch (error.response?.statusCode) {
+        403 => 'Only the artwork owner can change its status.',
+        404 => 'This artwork no longer exists.',
+        _ => 'Could not update the artwork status. Please try again.',
+      };
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -80,6 +122,7 @@ class _MessageListState extends ConsumerState<MessageList> {
               showTime: showTime,
               onArtworkTap: _openArtwork,
               onRetry: () => notifier.retry(line.pending!),
+              onSetArtworkStatus: _setArtworkStatus,
             ),
           ),
         ]);
