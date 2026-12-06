@@ -12,14 +12,24 @@ final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
 });
 
 /// Full image of an artwork, or null when it has none yet. The API stores paths under /media.
-final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, work) {
+final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((
+  ref,
+  work,
+) {
   final url = work.imageUrl;
   if (url == null) return null;
-  return NetworkImage(mediaUrl(ref.read(dioProvider).options.baseUrl, url));
+  final base = ref.read(dioProvider).options.baseUrl;
+  return NetworkImage(artworkImageUrl(base, url));
 });
 
-/// Full URL of a file the API serves under /media.
-String mediaUrl(String baseUrl, String path) => '$baseUrl/media/$path';
+String artworkImageUrl(String baseUrl, String imagePath) {
+  final path = imagePath.startsWith('/media/')
+      ? imagePath
+      : imagePath.startsWith('media/')
+      ? '/$imagePath'
+      : '/media/${imagePath.replaceFirst(RegExp(r'^/'), '')}';
+  return Uri.parse(baseUrl).resolve(path).toString();
+}
 
 /// Keeps the API order: artists by their first work, works in order.
 List<ArtistFeed> groupByArtist(List<ArtworkOut> works) {
@@ -30,3 +40,8 @@ List<ArtistFeed> groupByArtist(List<ArtworkOut> works) {
   }
   return byId.values.toList();
 }
+
+/// One artwork by id, e.g. one pinned in a chat.
+final artworkProvider = FutureProvider.family<ArtworkOut, String>(
+  (ref, id) => ref.watch(apiProvider).artworks.getArtwork(artworkId: id),
+);

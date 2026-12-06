@@ -4,14 +4,18 @@
 
 ```bash
 cd mobile
+cp .env.example .env          # Windows: copy .env.example .env
 flutter pub get
 dart run build_runner build   # generates *.g.dart and *.freezed.dart
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+flutter run
 ```
 
-Without `--dart-define` the app uses `http://10.0.2.2:8000`, which works on the Android emulator. On a physical phone pass your computer's IP on the same network, as above. `./dev.sh linux | android [serial]` does all of this for you; on Android (phone or emulator) it tunnels the backend over adb with `adb reverse`, so no IP or shared Wi-Fi is needed.
+Set `API_BASE_URL` in `.env` (`--dart-define=API_BASE_URL=...` overrides it). The default, also in `.env.example`, is `http://localhost:8000`: it works on Linux, and on Android (emulator or USB phone) after `adb reverse tcp:8000 tcp:8000`. If your old `.env` says `http://10.0.2.2:8000`, switch it to `localhost`. `./dev.sh linux | android [serial]` does all of this for you. For a phone without the cable on the same network (e.g. the laptop on the phone's hotspot) use `./dev.sh wifi`: USB is needed only for the install, the app gets the laptop's current IP.
+
+The live chat (WebSocket) does not work through `10.0.2.2`: the emulator's network drops long-lived connections. Use `adb reverse` instead; the steps and what it does are in the root `README.md`, section "Emulator Androida a czat na żywo".
 
 The backend must be running (see the root `README.md`).
+Sign in with an existing username and password or create an account; the app stores the returned bearer token securely for authenticated API requests.
 
 ## Tests
 

@@ -2,8 +2,9 @@
 # Run the app in one step. Backend is migrated, started and seeded if needed.
 #   ./dev.sh linux                 desktop build
 #   ./dev.sh android [serial]      phone (USB or wireless adb) or emulator; starts one if nothing is connected
+#   ./dev.sh wifi [serial]         USB phone, then unplug it: API at this laptop's Wi-Fi address
 #   ./dev.sh backend               only prepare the local backend
-# Android devices reach the backend through `adb reverse`, so Wi-Fi, IPs and firewalls don't matter.
+# `android` reaches the backend through `adb reverse`, so Wi-Fi, IPs and firewalls don't matter.
 set -euo pipefail
 
 # >------------------------------------------------------------------- Constants
@@ -35,6 +36,8 @@ find_adb() {
 
 backend_current() { curl -sf -m 2 "$API/openapi.json" | grep -q '"/artworks"'; }
 port_free() { ! lsof -ti "tcp:$PORT" -sTCP:LISTEN >/dev/null; }
+# This laptop's address on the network its default route uses, e.g. the phone's hotspot.
+lan_ip() { ip -4 route get 1.1.1.1 | grep -o 'src [0-9.]*' | cut -d' ' -f2; }
 
 # Migrates the DB, (re)starts an outdated or missing backend with auto-reload, seeds it if empty.
 prepare_backend() {
@@ -48,7 +51,7 @@ prepare_backend() {
       wait_for "port $PORT to free up" port_free
     fi
     echo "Starting backend, log: $BACKEND_LOG"
-    nohup uv run --directory ../backend fastapi dev app/main.py --port "$PORT" >"$BACKEND_LOG" 2>&1 </dev/null &
+    nohup uv run --directory ../backend fastapi dev app/main.py --host 0.0.0.0 --port "$PORT" >"$BACKEND_LOG" 2>&1 </dev/null &
     disown
     backend_current || wait_for "backend (see $BACKEND_LOG)" backend_current
   fi
@@ -85,6 +88,14 @@ pick_device() {
   echo "$devices"
 }
 
+# Runs the app on a device; .env is a bundled asset, so the build fails without it even though --dart-define wins.
+flutter_run() {
+  local device="$1" api="$2"; shift 2
+  [[ -f .env ]] || cp .env.example .env
+  echo "API: $api"
+  flutter run -d "$device" "$@" --dart-define=API_BASE_URL="$api"
+}
+
 run_android() {
   adb="$(find_adb)"
   local serial extra=()
@@ -93,12 +104,25 @@ run_android() {
   [[ "$serial" == emulator-* ]] && extra=(--no-enable-impeller)
   prepare_backend
   "$adb" -s "$serial" reverse "tcp:$PORT" "tcp:$PORT" >/dev/null
-  flutter run -d "$serial" "${extra[@]}" --dart-define=API_BASE_URL="$API"
+  flutter_run "$serial" "$API" "${extra[@]}"
+}
+
+# The phone needs USB (or wireless adb) only for the install; afterwards it talks to the backend over Wi-Fi.
+run_wifi() {
+  adb="$(find_adb)"
+  local serial ip
+  [[ -n "$(online_devices)" ]] || die "connect the phone by USB for the install, it can be unplugged afterwards"
+  serial="$(pick_device "${1:-}")"
+  ip="$(lan_ip)"
+  [[ -n "$ip" ]] || die "no network address found: connect this laptop to the phone's network"
+  prepare_backend
+  flutter_run "$serial" "http://$ip:$PORT"
 }
 
 case "${1:-}" in
-  linux)         prepare_backend; flutter run -d linux --dart-define=API_BASE_URL="$API" ;;
+  linux)         prepare_backend; flutter_run linux "$API" ;;
   android|phone) run_android "${2:-}" ;;
+  wifi)          run_wifi "${2:-}" ;;
   backend)       prepare_backend ;;
-  *)             echo "usage: ./dev.sh linux | android [serial] | backend"; exit 1 ;;
+  *)             echo "usage: ./dev.sh linux | android [serial] | wifi [serial] | backend"; exit 1 ;;
 esac

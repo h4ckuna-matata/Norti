@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_drawer.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_page.dart';
@@ -17,14 +18,20 @@ class FeedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(feedProvider);
+    // Artwork headers carry the menu button; without artworks it needs its own.
+    final hasWorks = feed.value?.isNotEmpty ?? false;
     return Scaffold(
-      body: AsyncView(
-        value: feed,
-        isEmpty: (artists) => artists.isEmpty,
-        data: (artists) => FeedView(artists: artists),
-        onRetry: () => ref.invalidate(feedProvider),
-        errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
-      ),
+      drawer: const AppDrawer(current: '/'),
+      body: Stack(children: [
+        AsyncView(
+          value: feed,
+          isEmpty: (artists) => artists.isEmpty,
+          data: (artists) => FeedView(artists: artists),
+          onRetry: () => ref.invalidate(feedProvider),
+          errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
+        ),
+        if (!hasWorks) const SafeArea(child: MenuButton(color: ink)),
+      ]),
     );
   }
 }

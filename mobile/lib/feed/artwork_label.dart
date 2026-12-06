@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_drawer.dart';
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
@@ -24,16 +26,24 @@ class ArtworkHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(Space.xl, top + Space.l, Space.xl, 0),
+    padding: EdgeInsets.fromLTRB(Space.xs, top + Space.l, Space.xs, 0),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Transform.translate(
+        offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
+        child: MenuButton(color: on.main),
+      ),
       Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
-          Text('@${work.artist.username}', style: mono(11, color: on.soft)),
-        ]),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.push('/profile/${work.artist.id}'),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(work.artist.displayName, style: display(16, weight: 600).copyWith(color: on.main)),
+            Text('@${work.artist.username}', style: mono(11, color: on.soft)),
+          ]),
+        ),
       ),
       Padding(
-        padding: const EdgeInsets.only(top: Space.s),
+        padding: const EdgeInsets.only(top: Space.s, right: Space.l),
         child: PageDots(count: count, index: index, color: on.main),
       ),
     ]),
@@ -74,9 +84,9 @@ class ArtworkFooter extends ConsumerWidget {
           ),
           action(Icons.view_in_ar_outlined, 'Zobacz na ścianie',
               work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
-          // Wallpaper and chat come later; the buttons only show the layout.
+          // Wallpaper comes later; the button only shows the layout.
           action(Icons.wallpaper_outlined, 'Ustaw jako tapetę', () {}),
-          action(Icons.chat_bubble_outline, 'Napisz do autora', () {}),
+          action(Icons.chat_bubble_outline, 'Napisz do autora', () => context.push(chatAboutWork(work))),
         ]),
       ),
     );

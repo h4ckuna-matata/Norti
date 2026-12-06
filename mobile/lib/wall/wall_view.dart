@@ -21,7 +21,7 @@ Future<void> openWallView(BuildContext context, Dio dio, ArtworkOut work) async 
   final messenger = ScaffoldMessenger.of(context);
   try {
     final response = await dio.get<List<int>>(
-      mediaUrl(dio.options.baseUrl, path),
+      artworkImageUrl(dio.options.baseUrl, path),
       options: Options(responseType: ResponseType.bytes),
     );
     final image = Uint8List.fromList(response.data!);
