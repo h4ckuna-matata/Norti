@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
-import '../profile/profile_screen.dart';
+import '../profile/profile_provider.dart';
 import '../ui/ui.dart';
 import 'chat_provider.dart';
 import 'composer.dart';
@@ -22,26 +22,29 @@ class ChatScreen extends ConsumerWidget {
     final provider = chatProvider(profileId);
     return Scaffold(
       body: SafeArea(
-        child: Column(children: [
-          _ChatHeader(profileId: profileId),
-          Expanded(
-            child: self
-                ? Center(child: Text('To Twój profil. Nie możesz pisać do siebie.', style: mono(13)))
-                : AsyncView(
-                    value: ref.watch(provider),
-                    isEmpty: (chat) => chat.sent.isEmpty && chat.outgoing.isEmpty,
-                    emptyText: 'Napisz pierwszą wiadomość.',
-                    data: (chat) => MessageList(chat: chat, meId: ref.watch(meProvider).requireValue.id, profileId: profileId),
-                    onRetry: () => ref.invalidate(provider),
-                    errorText: 'Nie udało się pobrać wiadomości. Spróbuj ponownie.',
-                  ),
-          ),
-          if (!self)
-            Composer(
-              pinnedArtworkId: artworkId,
-              onSend: (body, artwork) => ref.read(provider.notifier).send(body, artwork: artwork),
+        child: Column(
+          children: [
+            _ChatHeader(profileId: profileId),
+            Expanded(
+              child: self
+                  ? Center(child: Text('To Twój profil. Nie możesz pisać do siebie.', style: mono(13)))
+                  : AsyncView(
+                      value: ref.watch(provider),
+                      isEmpty: (chat) => chat.sent.isEmpty && chat.outgoing.isEmpty,
+                      emptyText: 'Napisz pierwszą wiadomość.',
+                      data: (chat) =>
+                          MessageList(chat: chat, meId: ref.watch(meProvider).requireValue.id, profileId: profileId),
+                      onRetry: () => ref.invalidate(provider),
+                      errorText: 'Nie udało się pobrać wiadomości. Spróbuj ponownie.',
+                    ),
             ),
-        ]),
+            if (!self)
+              Composer(
+                pinnedArtworkId: artworkId,
+                onSend: (body, artwork) => ref.read(provider.notifier).send(body, artwork: artwork),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -57,27 +60,46 @@ class _ChatHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider(profileId)).value;
     return Container(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: ink))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: ink)),
+      ),
       padding: const EdgeInsets.only(right: Space.xl, bottom: Space.xs),
-      child: Row(children: [
-        AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: ink),
-        if (profile != null)
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => context.push('/profile/$profileId'),
-              child: Row(spacing: Space.m, children: [
-                Avatar(name: profile.displayName, size: 36),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(profile.displayName, style: display(16, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('@${profile.username}', style: mono(11)),
-                  ]),
+      child: Row(
+        children: [
+          AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: ink),
+          if (profile != null)
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.push('/profile/$profileId'),
+                child: Row(
+                  spacing: Space.m,
+                  children: [
+                    Avatar(
+                      name: profile.displayName,
+                      size: 36,
+                      image: ref.watch(mediaImageProvider(profile.avatarUrl)),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profile.displayName,
+                            style: display(16, weight: 600),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text('@${profile.username}', style: mono(11)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
+              ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }

@@ -9,7 +9,7 @@ from app.core.db import get_db, get_or_404
 from app.models import Artwork, ArtworkStatus, City, Profile, Tag
 from app.schemas.artwork import ArtworkCreate, ArtworkOut, ArtworkUpdate
 from app.services.hashtags import set_artwork_tags
-from app.services.images import MAX_UPLOAD_BYTES, InvalidImage, delete_artwork_files, save_artwork_image
+from app.services.images import MAX_UPLOAD_BYTES, InvalidImage, delete_media_files, save_artwork_image
 
 router = APIRouter(prefix="/artworks", tags=["artworks"])
 
@@ -98,7 +98,7 @@ def upload_artwork_image(
     artwork.image_url, artwork.thumbnail_url = image_path, thumb_path
     artwork.image_width_px, artwork.image_height_px = width, height
     db.commit()
-    delete_artwork_files(*old_files)
+    delete_media_files(*old_files)
     return artwork
 
 
@@ -107,5 +107,5 @@ def delete_artwork(artwork: Artwork = Depends(get_own_artwork), db: Session = De
     files = (artwork.image_url, artwork.thumbnail_url)
     db.delete(artwork)
     db.commit()
-    delete_artwork_files(*files)
+    delete_media_files(*files)
     return Response(status_code=204)

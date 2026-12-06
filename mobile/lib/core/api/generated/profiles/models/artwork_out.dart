@@ -77,6 +77,14 @@ class const ArtworkOut({
   required final ArtworkStatus status,
 
   @JsonKey(
+    name: "pin_order",
+    required: true,
+    fromJson: ArtworkOut._read_pinOrder,
+    toJson: ArtworkOut._write_pinOrder,
+  )
+  required final int? pinOrder,
+
+  @JsonKey(
     name: "created_at",
     required: true,
     disallowNullValue: true,
@@ -109,6 +117,7 @@ class const ArtworkOut({
     "height_cm",
     "price",
     "status",
+    "pin_order",
     "created_at",
     "tags",
   };
@@ -130,6 +139,9 @@ class const ArtworkOut({
   static ArtworkStatus _read_status(Object? value) =>
       ArtworkStatus.fromJson(value);
   static Object? _write_status(ArtworkStatus value) => value.toJson();
+  static int? _read_pinOrder(Object? value) =>
+      value == null ? null : _readJsonInteger(value);
+  static Object? _write_pinOrder(int? value) => value;
   static DateTime _read_createdAt(Object? value) =>
       DateTime.parse(value as String).toUtc();
   static Object? _write_createdAt(DateTime value) =>

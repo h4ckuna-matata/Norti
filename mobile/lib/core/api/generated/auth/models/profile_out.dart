@@ -2,6 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'profile_theme.dart';
+
 part 'profile_out.freezed.dart';
 part 'profile_out.g.dart';
 
@@ -22,9 +24,27 @@ class const ProfileOut({
 
   @JsonKey(name: "avatar_url", required: true) required final String? avatarUrl,
 
+  @JsonKey(name: "banner_url", required: true) required final String? bannerUrl,
+
   @JsonKey(required: true) required final String? bio,
 
-  @JsonKey(required: true) required final String? link,
+  @JsonKey(required: true) required final String? headline,
+
+  @JsonKey(required: true) required final String? affiliation,
+
+  @JsonKey(
+    name: "open_for_commissions",
+    required: true,
+    disallowNullValue: true,
+  )
+  required final bool openForCommissions,
+
+  @JsonKey(required: true, disallowNullValue: true)
+  required final List<String> links,
+
+  /// Look of a profile page; every field has a default, so a stored {} is a valid theme.
+  @JsonKey(required: true, disallowNullValue: true)
+  required final ProfileTheme theme,
 
   @JsonKey(
     name: "created_at",
@@ -47,8 +67,13 @@ class const ProfileOut({
     "username",
     "display_name",
     "avatar_url",
+    "banner_url",
     "bio",
-    "link",
+    "headline",
+    "affiliation",
+    "open_for_commissions",
+    "links",
+    "theme",
     "created_at",
   };
 
