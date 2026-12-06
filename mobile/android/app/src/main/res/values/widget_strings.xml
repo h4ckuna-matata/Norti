@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="artwork_widget_label">artapp artwork</string>
-    <string name="artwork_widget_description">Rotating artwork from artapp</string>
+    <string name="artwork_widget_label">Norti artwork</string>
+    <string name="artwork_widget_description">Rotating artwork from Norti</string>
 </resources>

@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('artapp', style: context.display(40, weight: 700)),
+                      Text('Norti', style: context.display(40, weight: 700)),
                       const SizedBox(height: Space.s),
                       Text(
                         l.authTagline,

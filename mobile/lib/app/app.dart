@@ -42,7 +42,7 @@ class _AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     final settings = ref.watch(a11yProvider);
     return MaterialApp.router(
-      title: 'artapp',
+      title: 'Norti',
       theme: appLight,
       darkTheme: appDark,
       themeMode: settings.themeMode,
