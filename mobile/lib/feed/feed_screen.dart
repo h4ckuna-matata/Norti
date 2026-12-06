@@ -26,7 +26,8 @@ class FeedScreen extends ConsumerWidget {
         AsyncView(
           value: feed,
           isEmpty: (artists) => artists.isEmpty,
-          data: (artists) => FeedView(artists: artists),
+          // A new city starts the feed from its first artist.
+          data: (artists) => FeedView(key: ValueKey(ref.watch(feedCityProvider)?.id), artists: artists),
           onRetry: () => ref.invalidate(feedProvider),
           errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
         ),

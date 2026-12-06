@@ -9,8 +9,6 @@ import '../ui/ui.dart';
 import 'corners.dart';
 import 'upload_artwork.dart';
 
-final citiesProvider = FutureProvider<List<CityOut>>((ref) => ref.watch(apiProvider).cities.listCities());
-
 /// Form for a scanned artwork; publishes it and goes back to the feed.
 class UploadForm extends ConsumerStatefulWidget {
   const UploadForm({super.key, required this.scan, required this.onBack, required this.onRescan});
@@ -82,7 +80,7 @@ class _UploadFormState extends ConsumerState<UploadForm> {
   @override
   Widget build(BuildContext context) {
     final cities = ref.watch(citiesProvider).value ?? const <CityOut>[];
-    final cityId = _cityId ?? (cities.isEmpty ? null : cities.first.id);
+    final cityId = _cityId ?? ref.watch(meProvider).value?.homeCityId ?? (cities.isEmpty ? null : cities.first.id);
     return PopScope(
       canPop: !_sending,
       child: Stack(children: [

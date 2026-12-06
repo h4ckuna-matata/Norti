@@ -41,6 +41,14 @@ class const ProfileUpdate({
   final ProfileTheme? theme,
 
   @JsonKey(
+    name: "home_city_id",
+    includeIfNull: false,
+    fromJson: ProfileUpdate._read_homeCityId,
+    toJson: ProfileUpdate._write_homeCityId,
+  )
+  final int? homeCityId,
+
+  @JsonKey(
     readValue: ProfileUpdate._extras,
     fromJson: ProfileUpdate._readExtras,
     includeToJson: false,
@@ -56,11 +64,15 @@ class const ProfileUpdate({
     "open_for_commissions",
     "links",
     "theme",
+    "home_city_id",
   };
 
   factory ProfileUpdate.fromJson(Map<String, Object?> json) =>
       _$ProfileUpdateFromJson(json);
 
+  static int? _read_homeCityId(Object? value) =>
+      value == null ? null : _readJsonInteger(value);
+  static Object? _write_homeCityId(int? value) => value;
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,
@@ -72,4 +84,14 @@ class const ProfileUpdate({
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     ..._$ProfileUpdateToJson(this),
   };
+}
+
+int _readJsonInteger(Object? value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is double && value.isFinite && value == value.toInt()) {
+    return value.toInt();
+  }
+  throw FormatException('Expected a JSON integer.', value);
 }

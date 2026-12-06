@@ -14,7 +14,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.core.auth import hasher
 from app.core.db import SessionLocal
-from app.models import Artwork, ArtworkStatus, City, Profile
+from app.models import Artwork, ArtworkStatus, City, Follow, Profile
 from app.services.hashtags import set_artwork_tags
 from app.services.images import save_artwork_image, save_profile_image
 
@@ -40,6 +40,7 @@ PROFILE_HEADLINES = (
 )
 PROFILE_AFFILIATIONS = ("ASP Kraków · II rok", "ASP Warszawa · IV rok", "Self-taught", "ASP Gdańsk · alumni", None)
 PINNED_COUNT = 3
+FOLLOWS_PER_PROFILE = 2
 # Hand-picked looks, so the demo shows how different profiles can be.
 PROFILE_THEMES = (
     {"font": "fraunces", "bg_color": "#F3EADB", "text_color": "#3B2416", "accent_color": "#C2522D",
@@ -105,6 +106,14 @@ def decorate_profile(profile: Profile, artworks: list[tuple[Artwork, Path]], ran
         artwork.pin_order = order
 
 
+def add_follows(db: Session, profiles: list[Profile], randomizer: random.Random) -> None:
+    """In: new profiles. Adds FOLLOWS_PER_PROFILE random follows per profile (never itself)."""
+    for profile in profiles:
+        others = [p for p in profiles if p.id != profile.id]
+        for followee in randomizer.sample(others, min(FOLLOWS_PER_PROFILE, len(others))):
+            db.add(Follow(follower_id=profile.id, followee_id=followee.id))
+
+
 def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> tuple[int, int]:
     """In: DB session, image folder, profile count. Out: (profiles, artworks) inserted; (0, 0) if already seeded."""
     if db.scalar(select(Artwork.id).limit(1)) is not None:
@@ -123,7 +132,10 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
     randomizer = random.Random()
     password_hash = hasher.hash(FAKE_PASSWORD)
     profiles = [create_profile(randomizer, password_hash, i) for i in range(user_count)]
+    for profile in profiles:
+        profile.home_city_id = randomizer.choice(cities).id
     db.add_all(profiles)
+    add_follows(db, profiles, randomizer)
     works_by_profile: dict[uuid.UUID, list[tuple[Artwork, Path]]] = {p.id: [] for p in profiles}
 
     for index, row in enumerate(rows):
@@ -136,7 +148,7 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
         artist = profiles[index % len(profiles)]
         artwork = Artwork(
             artist=artist,
-            city_id=randomizer.choice(cities).id,
+            city_id=artist.home_city_id,  # artists post where they live, so the local feed has clusters
             image_url=image_path,
             thumbnail_url=thumb_path,
             image_width_px=width,

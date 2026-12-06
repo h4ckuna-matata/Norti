@@ -67,5 +67,13 @@ final meProvider = FutureProvider<ProfileOut>((ref) {
   return ref.watch(apiProvider).auth.getMe();
 });
 
+final citiesProvider = FutureProvider<List<CityOut>>((ref) => ref.watch(apiProvider).cities.listCities());
+
+/// Name of a city by id; null while the cities load or when the id is null or unknown.
+final cityNameProvider = Provider.family<String?, int?>((ref, id) {
+  final cities = ref.watch(citiesProvider).value ?? const <CityOut>[];
+  return cities.where((c) => c.id == id).firstOrNull?.name;
+});
+
 /// Full URL of a file the API stores under /media.
 String mediaUrl(String baseUrl, String path) => '$baseUrl/media/$path';

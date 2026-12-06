@@ -9,6 +9,8 @@ import 'exports.dart'
         AuthClient,
         ChatsClient,
         CitiesClient,
+        FeedClient,
+        FollowsClient,
         HealthClient,
         ProfilesClient,
         TagsClient;
@@ -32,6 +34,8 @@ final class Api {
   late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.ChatsClient chats = clients.ChatsClient(_client);
   late final clients.CitiesClient cities = clients.CitiesClient(_client);
+  late final clients.FeedClient feed = clients.FeedClient(_client);
+  late final clients.FollowsClient follows = clients.FollowsClient(_client);
   late final clients.HealthClient health = clients.HealthClient(_client);
   late final clients.ProfilesClient profiles = clients.ProfilesClient(_client);
   late final clients.TagsClient tags = clients.TagsClient(_client);

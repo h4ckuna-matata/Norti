@@ -4,10 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
 
+// >------------------------------------------------------------------- Constants
+const _feedArtists = 100;
+
 typedef ArtistFeed = ({ArtistSummary artist, List<ArtworkOut> works});
 
+/// City the feed is centered on; null means the signed-in profile's home city.
+class FeedCityNotifier extends Notifier<CityOut?> {
+  @override
+  CityOut? build() => null;
+
+  void set(CityOut? city) => state = city;
+}
+
+final feedCityProvider = NotifierProvider<FeedCityNotifier, CityOut?>(FeedCityNotifier.new);
+
+/// Local artists first, followed artists mixed in; the order comes from the API.
 final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
-  final works = await ref.watch(apiProvider).artworks.listArtworks(limit: 100);
+  final city = ref.watch(feedCityProvider);
+  final works = await ref.watch(apiProvider).feed.getFeed(city: city?.slug, limit: _feedArtists);
   return groupByArtist(works);
 });
 

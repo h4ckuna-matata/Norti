@@ -28,6 +28,8 @@ export 'chats/models/message_kind.dart';
 export 'chats/models/message_out.dart';
 export 'cities/cities_client.dart';
 export 'cities/models/city_out.dart';
+export 'feed/feed_client.dart';
+export 'follows/follows_client.dart';
 export 'health/health_client.dart';
 export 'health/models/health_out.dart';
 export 'profiles/models/artist_summary.dart';

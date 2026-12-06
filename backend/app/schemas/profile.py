@@ -55,6 +55,7 @@ class ProfileUpdate(BaseModel):
     open_for_commissions: bool = None
     links: list[Link] = Field(default=None, max_length=MAX_LINKS)
     theme: ProfileTheme = None
+    home_city_id: int | None = None
 
 
 class PinnedUpdate(BaseModel):
@@ -75,4 +76,7 @@ class ProfileOut(BaseModel):
     open_for_commissions: bool
     links: list[str]
     theme: ProfileTheme
+    home_city_id: int | None
+    followers_count: int
+    is_followed: bool = False  # by the signed-in viewer; filled only by the profile GET endpoints
     created_at: datetime

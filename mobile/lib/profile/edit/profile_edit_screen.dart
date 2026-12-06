@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
 import '../../core/api/generated/api.dart';
+import '../../feed/feed_provider.dart';
 import '../../ui/ui.dart';
 import '../profile_provider.dart';
 import '../profile_view.dart';
@@ -130,6 +131,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
       if (!mounted) return;
       setState(() => _saved = _draft = saved);
       _refreshProfile();
+      ref.invalidate(feedProvider); // the home city may have changed
       _toast('Zapisano. Wygląda świetnie!');
     } on DioException catch (e) {
       _toast(switch (e.response?.statusCode) {
@@ -307,6 +309,7 @@ ProfileUpdate _updateOf(ProfileOut p) => ProfileUpdate(
   openForCommissions: p.openForCommissions,
   links: [for (final l in p.links) l.startsWith(RegExp('https?://')) ? l : 'https://$l'],
   theme: p.theme,
+  homeCityId: p.homeCityId,
 );
 
 class _TopBar extends StatelessWidget {

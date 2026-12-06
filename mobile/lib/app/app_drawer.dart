@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../feed/feed_city.dart';
 import '../profile/profile_provider.dart';
 import '../ui/ui.dart';
 
@@ -82,6 +83,11 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     Future.delayed(_drawerClose, () => router.push(path));
   }
 
+  /// After a pick, shows the re-centered feed.
+  Future<void> _pickCity() async {
+    if (await pickFeedCity(context, ref) && mounted) _open('/');
+  }
+
   Widget _section(IconData icon, String label, String path) =>
       _Item(icon: icon, label: label, selected: path == widget.current, onTap: () => _open(path));
 
@@ -123,6 +129,12 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               const Divider(color: inkSoft, thickness: 0.5, height: 1),
               const SizedBox(height: Space.s),
               _section(Icons.image_outlined, 'Artworks', '/'),
+              _Item(
+                icon: Icons.place_outlined,
+                label: 'Feed city',
+                detail: feedCityName(ref) ?? 'All of Poland',
+                onTap: _pickCity,
+              ),
               _section(Icons.forum_outlined, 'Chats', '/chats'),
               _Item(icon: Icons.add_a_photo_outlined, label: 'Add artwork', onTap: () => _push('/upload')),
               _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: () => _push('/settings')),
@@ -146,12 +158,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 }
 
 class _Item extends StatelessWidget {
-  const _Item({required this.icon, required this.label, required this.onTap, this.selected = false});
+  const _Item({required this.icon, required this.label, required this.onTap, this.selected = false, this.detail});
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool selected;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +176,7 @@ class _Item extends StatelessWidget {
         label,
         style: display(17, weight: selected ? 700 : 500).copyWith(color: color),
       ),
+      subtitle: detail == null ? null : Text(detail!, style: mono(12)),
       tileColor: selected ? ink.withValues(alpha: 0.06) : null,
       onTap: onTap,
     );

@@ -47,6 +47,32 @@ class const ProfileOut({
   required final ProfileTheme theme,
 
   @JsonKey(
+    name: "home_city_id",
+    required: true,
+    fromJson: ProfileOut._read_homeCityId,
+    toJson: ProfileOut._write_homeCityId,
+  )
+  required final int? homeCityId,
+
+  @JsonKey(
+    name: "followers_count",
+    required: true,
+    disallowNullValue: true,
+    fromJson: ProfileOut._read_followersCount,
+    toJson: ProfileOut._write_followersCount,
+  )
+  required final int followersCount,
+
+  @JsonKey(
+    name: "is_followed",
+    disallowNullValue: true,
+    readValue: ProfileOut._presentValue,
+    fromJson: ProfileOut._read_isFollowed,
+    toJson: ProfileOut._write_isFollowed,
+  )
+  final bool isFollowed = false,
+
+  @JsonKey(
     name: "created_at",
     required: true,
     disallowNullValue: true,
@@ -74,16 +100,32 @@ class const ProfileOut({
     "open_for_commissions",
     "links",
     "theme",
+    "home_city_id",
+    "followers_count",
+    "is_followed",
     "created_at",
   };
 
   factory ProfileOut.fromJson(Map<String, Object?> json) =>
       _$ProfileOutFromJson(json);
 
+  static int? _read_homeCityId(Object? value) =>
+      value == null ? null : _readJsonInteger(value);
+  static Object? _write_homeCityId(int? value) => value;
+  static int _read_followersCount(Object? value) => _readJsonInteger(value);
+  static Object? _write_followersCount(int value) => value;
+  static bool _read_isFollowed(Object value) {
+    final data = (value as ({Object? value})).value;
+    return data as bool;
+  }
+
+  static Object? _write_isFollowed(bool value) => value;
   static DateTime _read_createdAt(Object? value) =>
       DateTime.parse(value as String).toUtc();
   static Object? _write_createdAt(DateTime value) =>
       value.toUtc().toIso8601String();
+  static Object? _presentValue(Map json, String key) =>
+      json.containsKey(key) ? (value: json[key]) : null;
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,
@@ -95,4 +137,14 @@ class const ProfileOut({
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     ..._$ProfileOutToJson(this),
   };
+}
+
+int _readJsonInteger(Object? value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is double && value.isFinite && value == value.toInt()) {
+    return value.toInt();
+  }
+  throw FormatException('Expected a JSON integer.', value);
 }

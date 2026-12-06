@@ -46,7 +46,7 @@ class ArtworkHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text('@${work.artist.username}', style: mono(11, color: on.soft), maxLines: 1, overflow: TextOverflow.ellipsis),
+            _HandleAndCity(work: work, on: on),
           ]),
         ),
       ),
@@ -56,6 +56,29 @@ class ArtworkHeader extends StatelessWidget {
       ),
     ]),
   );
+}
+
+/// "@handle · ⌖ City" under the artist's name; the city is where the work is.
+class _HandleAndCity extends ConsumerWidget {
+  const _HandleAndCity({required this.work, required this.on});
+
+  final ArtworkOut work;
+  final OnColor on;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final city = ref.watch(cityNameProvider(work.cityId));
+    final style = mono(11, color: on.soft);
+    return Row(children: [
+      Flexible(child: Text('@${work.artist.username}', style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      if (city != null) ...[
+        const SizedBox(width: Space.s),
+        Icon(Icons.place_outlined, size: 12, color: on.soft),
+        const SizedBox(width: 2),
+        Text(city, style: style, maxLines: 1),
+      ],
+    ]);
+  }
 }
 
 /// Size, tags, title and price below the artwork; tap opens the details.

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api.dart';
 import '../../core/api/generated/api.dart';
 import '../../ui/ui.dart';
 import '../profile_provider.dart';
@@ -106,6 +107,11 @@ class _EditTextTabState extends State<EditTextTab> {
         ),
       ),
       EditGroup(
+        title: 'Twoje miasto',
+        hint: 'Feed pokazuje najpierw prace z okolicy.',
+        child: _HomeCity(profile: widget.profile, onChanged: widget.onChanged),
+      ),
+      EditGroup(
         title: 'Zlecenia',
         child: SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -123,6 +129,36 @@ class _EditTextTabState extends State<EditTextTab> {
       ),
     ],
   );
+}
+
+/// Home city picker; the feed is centered on it.
+class _HomeCity extends ConsumerWidget {
+  const _HomeCity({required this.profile, required this.onChanged});
+
+  final ProfileOut profile;
+  final ValueChanged<ProfileOut> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cities = ref.watch(citiesProvider).value ?? const <CityOut>[];
+    return DropdownButtonFormField<int>(
+      // Cities load after the tab opens; the key re-reads the initial value once they are in.
+      key: ValueKey(cities.length),
+      initialValue: cities.any((c) => c.id == profile.homeCityId) ? profile.homeCityId : null,
+      icon: const Icon(Icons.expand_more, color: ink),
+      dropdownColor: paper,
+      style: display(16),
+      decoration: InputDecoration(
+        labelText: 'Miasto',
+        hintText: 'wybierz z listy',
+        labelStyle: mono(13),
+        hintStyle: mono(13, color: inkSoft.withValues(alpha: 0.5)),
+        prefixIcon: const Icon(Icons.place_outlined, color: ink, size: 20),
+      ),
+      items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name))],
+      onChanged: (id) => onChanged(profile.copyWith(homeCityId: id)),
+    );
+  }
 }
 
 /// Banner with the avatar over its edge, like on the profile; each opens its own options.

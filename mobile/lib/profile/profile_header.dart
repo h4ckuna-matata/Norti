@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'profile_provider.dart';
@@ -126,8 +127,8 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.shape != shape || old.color != color;
 }
 
-/// Name, handle, headline, school line, commissions badge and counts.
-class ProfileIdentity extends StatelessWidget {
+/// Name, handle, headline, home city, school line and counts.
+class ProfileIdentity extends ConsumerWidget {
   const ProfileIdentity({super.key, required this.profile, required this.works, required this.style});
 
   final ProfileOut profile;
@@ -135,7 +136,8 @@ class ProfileIdentity extends StatelessWidget {
   final ProfileStyle style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final city = ref.watch(cityNameProvider(profile.homeCityId));
     final headline = filled(profile.headline);
     final affiliation = filled(profile.affiliation);
     final forSale = forSaleOf(works).length;
@@ -155,9 +157,12 @@ class ProfileIdentity extends StatelessWidget {
           runSpacing: Space.s,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (city != null) _Meta(icon: Icons.place_outlined, text: city, style: style),
             if (affiliation != null) _Meta(icon: Icons.school_outlined, text: affiliation, style: style),
             _Meta(icon: Icons.brush_outlined, text: '${works.length} ${_works(works.length)}', style: style),
             if (forSale > 0) _Meta(icon: Icons.sell_outlined, text: '$forSale na sprzedaż', style: style),
+            if (profile.followersCount > 0)
+              _Meta(icon: Icons.people_outline, text: _followers(profile.followersCount), style: style),
           ],
         ),
       ],
@@ -170,6 +175,8 @@ String _works(int n) => n == 1
     : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14))
     ? 'prace'
     : 'prac';
+
+String _followers(int n) => n == 1 ? '1 obserwujący' : '$n obserwujących';
 
 class _Meta extends StatelessWidget {
   const _Meta({required this.icon, required this.text, required this.style});

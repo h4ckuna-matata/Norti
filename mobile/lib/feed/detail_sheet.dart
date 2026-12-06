@@ -25,6 +25,7 @@ class DetailSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final rest = descriptionOf(work);
     final meId = ref.watch(meProvider).value?.id;
+    final city = ref.watch(cityNameProvider(work.cityId));
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.s, Space.s, Space.xl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
@@ -36,6 +37,7 @@ class DetailSheet extends ConsumerWidget {
           padding: const EdgeInsets.only(right: Space.m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
             InfoRow(label: 'autor', value: work.artist.displayName),
+            if (city != null) InfoRow(label: 'miasto', value: city),
             InfoRow(label: 'wymiary', value: sizeLine(work)),
             InfoRow(label: 'cena', value: priceLine(work)),
             if (work.tags.isNotEmpty) InfoRow(label: 'tagi', value: tagsLine(work.tags)),

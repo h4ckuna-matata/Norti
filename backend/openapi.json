@@ -160,6 +160,11 @@
         ],
         "summary": "Get Profile By Username",
         "operationId": "getProfileByUsername",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "username",
@@ -202,6 +207,11 @@
         ],
         "summary": "Get Profile",
         "operationId": "getProfile",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "profile_id",
@@ -645,6 +655,169 @@
                     "$ref": "#/components/schemas/ArtworkOut"
                   },
                   "title": "Response Setpinnedartworks"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{profile_id}/follow": {
+      "put": {
+        "tags": [
+          "follows"
+        ],
+        "summary": "Follow Profile",
+        "description": "Idempotent: following twice keeps one follow.",
+        "operationId": "followProfile",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "follows"
+        ],
+        "summary": "Unfollow Profile",
+        "operationId": "unfollowProfile",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "Get Feed",
+        "description": "In: city slug (default: viewer's home city), limit/offset counted in artists.\nOut: works of those artists, each artist's works side by side, in feed order.",
+        "operationId": "getFeed",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtworkOut"
+                  },
+                  "title": "Response Getfeed"
                 }
               }
             }
@@ -2062,6 +2235,26 @@
           "theme": {
             "$ref": "#/components/schemas/ProfileTheme"
           },
+          "home_city_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home City Id"
+          },
+          "followers_count": {
+            "type": "integer",
+            "title": "Followers Count"
+          },
+          "is_followed": {
+            "type": "boolean",
+            "title": "Is Followed",
+            "default": false
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2081,6 +2274,8 @@
           "open_for_commissions",
           "links",
           "theme",
+          "home_city_id",
+          "followers_count",
           "created_at"
         ],
         "title": "ProfileOut"
@@ -2270,6 +2465,17 @@
           },
           "theme": {
             "$ref": "#/components/schemas/ProfileTheme"
+          },
+          "home_city_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home City Id"
           }
         },
         "type": "object",

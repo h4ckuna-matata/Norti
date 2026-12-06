@@ -45,3 +45,9 @@ def get_current_profile(
     if profile is None:
         raise HTTPException(401, "Not signed in")
     return profile
+
+
+def get_optional_profile(
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
+) -> Profile | None:
+    return profile_for_token(db, creds.credentials if creds else None)

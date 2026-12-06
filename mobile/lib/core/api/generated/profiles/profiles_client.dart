@@ -43,7 +43,14 @@ abstract class ProfilesClient {
   final Dio _transport;
 
   Future<ProfileOut> _getProfileByUsernameWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String username,
@@ -65,13 +72,28 @@ abstract class ProfilesClient {
   /// Get Profile By Username
   @GET('/profiles/by-username/{username}')
   Future<ProfileOut> getProfileByUsername({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('username') required String username,
   });
   Future<ProfileOut> _getProfileWithOptions({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,
@@ -93,7 +115,15 @@ abstract class ProfilesClient {
   /// Get Profile
   @GET('/profiles/{profile_id}')
   Future<ProfileOut> getProfile({
-    @Extras() Map<String, Object?> extra = const {},
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('profile_id') required String profileId,
@@ -488,7 +518,14 @@ class _ProfilesClientWithOptions extends _ProfilesClient {
 
   @override
   Future<ProfileOut> getProfileByUsername({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String username,
@@ -510,7 +547,14 @@ class _ProfilesClientWithOptions extends _ProfilesClient {
 
   @override
   Future<ProfileOut> getProfile({
-    Map<String, Object?> extra = const {},
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
     CancelToken? cancelToken,
     Options? options,
     required String profileId,

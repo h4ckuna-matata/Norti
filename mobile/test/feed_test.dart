@@ -101,21 +101,25 @@ void main() {
 
   testWidgets('many artworks keep the artist name on one line', (tester) async {
     usePhoneScreen(tester);
-    await tester.pumpWidget(MaterialApp(
-      theme: appTheme,
-      home: Scaffold(
-        body: ArtworkHeader(
-          work: fixtureArtworks.first,
-          index: 0,
-          count: 100,
-          top: 0,
-          on: onColor(paper),
+    await tester.pumpWidget(ProviderScope(
+      overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
+      child: MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+          body: ArtworkHeader(
+            work: fixtureArtworks.first,
+            index: 0,
+            count: 100,
+            top: 0,
+            on: onColor(paper),
+          ),
         ),
       ),
     ));
 
     expect(find.text('1/100'), findsOneWidget);
     expect(tester.widget<Text>(find.text('Alex Morgan')).maxLines, 1);
+    expect(find.text('Kraków'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -255,6 +259,8 @@ void main() {
                 'open_for_commissions': false,
                 'links': <String>[],
                 'theme': <String, Object?>{},
+                'home_city_id': null,
+                'followers_count': 0,
                 'created_at': '2026-12-01T00:00:00Z',
               },
               _ => throw StateError(
@@ -279,6 +285,8 @@ void main() {
       openForCommissions: false,
       links: const [],
       theme: const ProfileTheme(),
+      homeCityId: null,
+      followersCount: 0,
       createdAt: DateTime.utc(2026, 12, 1),
     );
 

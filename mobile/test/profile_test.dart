@@ -31,6 +31,8 @@ ProfileOut profileWith(ProfileTheme theme, {String? avatar, String? banner}) => 
   openForCommissions: true,
   links: ['https://alex.art', 'https://instagram.com/alex'],
   theme: theme,
+  homeCityId: null,
+  followersCount: 0,
   createdAt: DateTime.utc(2026, 12, 1),
 );
 

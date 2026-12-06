@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../ui/ui.dart';
+import 'follow_button.dart';
 import 'profile_button.dart';
 import 'profile_provider.dart';
 import 'profile_view.dart';
@@ -32,11 +33,19 @@ class ProfileScreen extends ConsumerWidget {
                       label: 'Edytuj profil',
                       onPressed: () => context.push('/profile/edit'),
                     )
-                  : ProfileButton(
-                      style: style,
-                      icon: Icons.chat_bubble_outline,
-                      label: 'Napisz',
-                      onPressed: () => context.push('/chats/$profileId'),
+                  : Wrap(
+                      spacing: Space.s,
+                      runSpacing: Space.s,
+                      children: [
+                        FollowButton(profile: page.profile, style: style),
+                        ProfileButton(
+                          style: style,
+                          filled: false,
+                          icon: Icons.chat_bubble_outline,
+                          label: 'Napisz',
+                          onPressed: () => context.push('/chats/$profileId'),
+                        ),
+                      ],
                     ),
             ),
             onRetry: () {

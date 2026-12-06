@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.auth import get_current_profile
+from app.core.auth import get_current_profile, get_optional_profile
 from app.core.db import get_db, get_or_404
-from app.models import Artwork, Profile
+from app.models import Artwork, City, Follow, Profile
 from app.schemas.artwork import ArtworkOut
 from app.schemas.profile import PinnedUpdate, ProfileOut, ProfileUpdate
 from app.services.images import (
@@ -59,17 +59,27 @@ def clear_profile_image(db: Session, profile: Profile, field: str) -> Profile:
     return profile
 
 
+def profile_for_viewer(db: Session, profile: Profile, viewer: Profile | None) -> ProfileOut:
+    """In: profile and the signed-in viewer (or None). Out: ProfileOut with is_followed set."""
+    followed = viewer is not None and db.get(Follow, (viewer.id, profile.id)) is not None
+    return ProfileOut.model_validate(profile).model_copy(update={"is_followed": followed})
+
+
 @router.get("/by-username/{username}", operation_id="getProfileByUsername")
-def get_profile_by_username(username: str, db: Session = Depends(get_db)) -> ProfileOut:
+def get_profile_by_username(
+    username: str, viewer: Profile | None = Depends(get_optional_profile), db: Session = Depends(get_db)
+) -> ProfileOut:
     profile = db.scalar(select(Profile).where(Profile.username == username))
     if profile is None:
         raise HTTPException(404, "Profile not found")
-    return profile
+    return profile_for_viewer(db, profile, viewer)
 
 
 @router.get("/{profile_id}", operation_id="getProfile")
-def get_profile(profile_id: uuid.UUID, db: Session = Depends(get_db)) -> ProfileOut:
-    return get_or_404(db, Profile, profile_id, "Profile")
+def get_profile(
+    profile_id: uuid.UUID, viewer: Profile | None = Depends(get_optional_profile), db: Session = Depends(get_db)
+) -> ProfileOut:
+    return profile_for_viewer(db, get_or_404(db, Profile, profile_id, "Profile"), viewer)
 
 
 @router.patch("/{profile_id}", operation_id="updateProfile")
@@ -79,6 +89,8 @@ def update_profile(
     data = body.model_dump(exclude_unset=True)
     if "username" in data and data["username"] != profile.username:
         ensure_username_free(db, data["username"])
+    if data.get("home_city_id") is not None:
+        get_or_404(db, City, data["home_city_id"], "City")
     for key, value in data.items():
         setattr(profile, key, value)
     db.commit()
