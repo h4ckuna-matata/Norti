@@ -1032,4 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAllSaved => 'All saved';
+
+  @override
+  String get feedTipDetails => 'Tap the description to see the details';
 }
