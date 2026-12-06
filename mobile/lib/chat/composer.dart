@@ -65,14 +65,14 @@ class _ComposerState extends ConsumerState<Composer> {
               maxLength: _maxChars,
               textCapitalization: TextCapitalization.sentences,
               style: context.display(15).copyWith(height: 1.3),
-              decoration: const InputDecoration(hintText: 'Napisz wiadomość', counterText: '', border: InputBorder.none),
+              decoration: InputDecoration(hintText: context.l10n.chatInputHint, counterText: '', border: InputBorder.none),
             ),
           ),
           ValueListenableBuilder(
             valueListenable: _text,
             builder: (context, value, _) => AppIconButton(
               icon: Icons.arrow_upward,
-              tooltip: 'Wyślij',
+              tooltip: context.l10n.chatSend,
               onPressed: value.text.trim().isEmpty ? null : () => _send(work),
             ),
           ),
@@ -93,10 +93,10 @@ class _PinnedArtwork extends StatelessWidget {
     ArtworkThumb(path: work.thumbnailUrl, size: 44),
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('PRACA W WIADOMOŚCI', style: context.mono(10, color: context.colors.accent).copyWith(letterSpacing: 1)),
-        Text(titleOf(work), style: context.display(15, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(context.l10n.chatPinnedArtwork.toUpperCase(), style: context.mono(10, color: context.colors.ink).copyWith(letterSpacing: 1)),
+        Text(titleOf(context.l10n, work), style: context.display(15, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     ),
-    AppIconButton(icon: Icons.close, tooltip: 'Odepnij pracę', onPressed: onRemove, color: context.colors.ink),
+    AppIconButton(icon: Icons.close, tooltip: context.l10n.chatUnpinArtwork, onPressed: onRemove, color: context.colors.ink),
   ]);
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
+import '../core/api/generated/api.dart';
 import '../feed/feed_city.dart';
 import '../profile/profile_provider.dart';
 import '../ui/ui.dart';
@@ -22,7 +23,7 @@ class MenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppIconButton(
     icon: Icons.menu,
-    tooltip: 'Menu',
+    tooltip: context.l10n.drawerMenu,
     onPressed: () => Scaffold.of(context).openDrawer(),
     color: color,
   );
@@ -57,14 +58,15 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     } on PlatformException {
       if (!mounted) return;
       setState(() => _isSigningOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not clear the saved sign-in.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.drawerSignOutLocalFailed)));
       return;
     }
 
     if (!mounted) return;
     if (serverSignOutFailed) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Signed out on this device, but server sign-out could not be confirmed.')),
+        SnackBar(content: Text(context.l10n.drawerSignOutServerFailed)),
       );
     }
     context.go('/login');
@@ -89,83 +91,120 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   }
 
   Widget _section(IconData icon, String label, String path) =>
-      _Item(icon: icon, label: label, selected: path == widget.current, onTap: () => _open(path));
+      _Item(icon: icon, label: label, big: true, selected: path == widget.current, onTap: () => _open(path));
 
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider).value;
+    final t = context.l10n;
+    final myProfile = me == null ? null : () => _push('/profile/${me.id}');
     return Drawer(
       backgroundColor: context.colors.paper,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              InkWell(
-                onTap: me == null ? null : () => _push('/profile/${me.id}'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.s),
-                  child: Row(
-                    spacing: Space.m,
-                    children: [
-                      if (me != null)
-                        Avatar(name: me.displayName, size: 48, image: ref.watch(mediaImageProvider(me.avatarUrl))),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(me?.displayName ?? '', style: context.display(22, weight: 600)),
-                            Text(me == null ? '' : '@${me.username}', style: context.mono(12)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _header(me, myProfile),
+                    const SizedBox(height: Space.xl),
+                    _divider(),
+                    _section(Icons.image_outlined, t.drawerArtworks, '/'),
+                    _section(Icons.forum_outlined, t.drawerChats, '/chats'),
+                    _Item(
+                      icon: Icons.add_a_photo_outlined,
+                      label: t.drawerAddArtwork,
+                      big: true,
+                      onTap: () => _push('/upload'),
+                    ),
+                    _divider(),
+                    const SizedBox(height: Space.s),
+                    _Item(
+                      icon: Icons.place_outlined,
+                      label: t.drawerFeedCity,
+                      detail: feedCityName(ref) ?? t.drawerAllPoland,
+                      onTap: _pickCity,
+                    ),
+                    _Item(icon: Icons.search, label: t.drawerSearchPeople, onTap: () => _push('/search')),
+                    _Item(icon: Icons.person_outline, label: t.drawerMyProfile, onTap: myProfile),
+                    const Spacer(),
+                    _toolbar(),
+                  ],
                 ),
               ),
-              const SizedBox(height: Space.xl),
-              Divider(color: context.colors.inkSoft, thickness: 0.5, height: 1),
-              const SizedBox(height: Space.s),
-              _section(Icons.image_outlined, 'Artworks', '/'),
-              _Item(
-                icon: Icons.place_outlined,
-                label: 'Feed city',
-                detail: feedCityName(ref) ?? 'All of Poland',
-                onTap: _pickCity,
-              ),
-              _section(Icons.forum_outlined, 'Chats', '/chats'),
-              _Item(icon: Icons.search, label: 'Search people', onTap: () => _push('/search')),
-              _Item(icon: Icons.add_a_photo_outlined, label: 'Add artwork', onTap: () => _push('/upload')),
-              _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: () => _push('/settings')),
-              _Item(icon: Icons.accessibility_new, label: 'Accessibility', onTap: () => _push('/accessibility')),
-              _Item(
-                icon: Icons.person_outline,
-                label: 'My profile',
-                onTap: me == null ? null : () => _push('/profile/${me.id}'),
-              ),
-              _Item(icon: Icons.auto_awesome_outlined, label: 'Edit profile', onTap: () => _push('/profile/edit')),
-              _Item(
-                icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
-                label: _isSigningOut ? 'Signing out…' : 'Sign out',
-                onTap: _isSigningOut ? null : _signOut,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _divider() => Divider(color: context.colors.inkSoft, thickness: 0.5, height: 1);
+
+  Widget _header(ProfileOut? me, VoidCallback? onTap) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.s),
+      child: Row(
+        spacing: Space.m,
+        children: [
+          if (me != null) Avatar(name: me.displayName, size: 48, image: ref.watch(mediaImageProvider(me.avatarUrl))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(me?.displayName ?? '', style: context.display(22, weight: 600)),
+                Text(me == null ? '' : '@${me.username}', style: context.mono(12)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _toolbar() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.s),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        AppIconButton(icon: Icons.wallpaper_outlined, tooltip: context.l10n.drawerWallpaper, onPressed: () => _push('/settings')),
+        AppIconButton(icon: Icons.accessibility_new, tooltip: context.l10n.a11yTitle, onPressed: () => _push('/accessibility')),
+        AppIconButton(
+          icon: Icons.auto_awesome_outlined,
+          tooltip: context.l10n.drawerEditProfile,
+          onPressed: () => _push('/profile/edit'),
+        ),
+        AppIconButton(
+          icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
+          tooltip: _isSigningOut ? context.l10n.drawerSigningOut : context.l10n.drawerSignOut,
+          onPressed: _isSigningOut ? null : _signOut,
+        ),
+      ],
+    ),
+  );
 }
 
 class _Item extends StatelessWidget {
-  const _Item({required this.icon, required this.label, required this.onTap, this.selected = false, this.detail});
+  const _Item({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+    this.big = false,
+    this.detail,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool selected;
+  final bool big;
   final String? detail;
 
   @override
@@ -173,10 +212,11 @@ class _Item extends StatelessWidget {
     final color = onTap == null ? context.colors.ink.withValues(alpha: 0.35) : context.colors.ink;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
-      leading: Icon(icon, color: color),
+      minTileHeight: big ? 72 : null,
+      leading: Icon(icon, color: color, size: big ? 28 : null),
       title: Text(
         label,
-        style: context.display(17, weight: selected ? 700 : 500).copyWith(color: color),
+        style: context.display(big ? 20 : 17, weight: selected ? 700 : 500).copyWith(color: color),
       ),
       subtitle: detail == null ? null : Text(detail!, style: context.mono(12)),
       tileColor: selected ? context.colors.ink.withValues(alpha: 0.06) : null,

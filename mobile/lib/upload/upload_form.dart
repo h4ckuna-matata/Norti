@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
@@ -45,13 +46,13 @@ class _UploadFormState extends ConsumerState<UploadForm> {
     final width = parseCm(value);
     if (!_heightFromScan || width == null) return;
     final height = width * widget.scan.height / widget.scan.width;
-    setState(() => _height.text = formatCm(height));
+    setState(() => _height.text = formatCm(height, Localizations.localeOf(context).toString()));
   }
 
   Future<void> _publish(int cityId) async {
     final width = parseCm(_width.text), height = parseCm(_height.text);
     if (width == null || height == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Podaj wymiary pracy w cm.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.uploadSizeMissing)));
       return;
     }
     final body = ArtworkCreate(
@@ -98,12 +99,12 @@ class _UploadFormState extends ConsumerState<UploadForm> {
               margin: const EdgeInsets.fromLTRB(24, 0, 24, Space.m),
               padding: const EdgeInsets.all(Space.m),
               color: context.colors.ink,
-              child: Text('Nie udało się wysłać. Sprawdź internet; formularz zostaje.', style: context.mono(12, color: context.colors.paper)),
+              child: Text(context.l10n.uploadSendFailed, style: context.mono(12, color: context.colors.paper)),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             child: AppButton(
-              label: _failed ? 'Spróbuj ponownie' : 'Opublikuj',
+              label: _failed ? context.l10n.commonRetry : context.l10n.uploadPublish,
               onPressed: _sending || cityId == null ? null : () => _publish(cityId),
             ),
           ),
@@ -114,12 +115,16 @@ class _UploadFormState extends ConsumerState<UploadForm> {
   }
 
   Widget _topBar() => Row(children: [
-    AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: _sending ? null : widget.onBack),
-    Expanded(child: Text('nowa praca', style: context.mono(12), textAlign: TextAlign.center)),
-    AppButton(label: 'skanuj ponownie', kind: AppButtonKind.quiet, onPressed: _sending ? null : widget.onRescan),
+    AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: _sending ? null : widget.onBack),
+    Expanded(child: Text(context.l10n.uploadNewArtwork, style: context.mono(12), textAlign: TextAlign.center)),
+    AppIconButton(
+      icon: Icons.refresh,
+      tooltip: context.l10n.uploadRescan,
+      onPressed: _sending ? null : widget.onRescan,
+    ),
   ]);
 
-  Widget _preview() => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+  Widget _preview() => Column(spacing: Space.xs, children: [
     Container(
       height: 236,
       color: const Color(0xFF2B2622),
@@ -137,24 +142,33 @@ class _UploadFormState extends ConsumerState<UploadForm> {
         controller: _description,
         minLines: 2,
         maxLines: 5,
-        decoration: _label('opis · pierwsza linia to tytuł, #tagi'),
+        decoration: _label(context.l10n.uploadDescriptionLabel),
       ),
       Row(spacing: Space.m, children: [
-        Expanded(child: _number(_width, 'szerokość cm', onChanged: _onWidth)),
+        Expanded(child: _number(_width, context.l10n.uploadWidthLabel, onChanged: _onWidth)),
         Expanded(
-          child: _number(_height, 'wysokość cm', onChanged: (_) => setState(() => _heightFromScan = false)),
+          child: _number(_height, context.l10n.uploadHeightLabel, onChanged: (_) => setState(() => _heightFromScan = false)),
         ),
       ]),
       if (_heightFromScan && _height.text.isNotEmpty)
-        Text('wysokość z proporcji skanu · możesz zmienić', style: context.mono(10, color: context.colors.accent)),
-      Row(spacing: Space.s, children: [
-        _choice('na sprzedaż', _selling, () => setState(() => _selling = true)),
-        _choice('tylko pokazuję', !_selling, () => setState(() => _selling = false)),
+        Text(context.l10n.uploadHeightFromScan, style: context.mono(10, color: context.colors.ink)),
+      Row(children: [
+        Expanded(
+          child: Text(
+            _selling ? context.l10n.uploadForSale : context.l10n.uploadJustShowing,
+            style: context.mono(12),
+          ),
+        ),
+        Switch(
+          value: _selling,
+          activeTrackColor: context.colors.ink,
+          onChanged: (v) => setState(() => _selling = v),
+        ),
       ]),
-      if (_selling) _number(_price, 'cena zł · puste = do negocjacji', decimal: false),
+      if (_selling) _number(_price, context.l10n.uploadPriceLabel, decimal: false),
       DropdownButtonFormField<int>(
         initialValue: cityId,
-        decoration: _label('miasto'),
+        decoration: _label(context.l10n.uploadCityLabel),
         items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name))],
         onChanged: (id) => setState(() => _cityId = id),
       ),
@@ -169,16 +183,6 @@ class _UploadFormState extends ConsumerState<UploadForm> {
         decoration: _label(label),
         onChanged: onChanged,
       );
-
-  Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label, style: context.mono(12, color: selected ? context.colors.paper : context.colors.ink)),
-    selected: selected,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    selectedColor: context.colors.ink,
-    backgroundColor: context.colors.paper,
-    shape: RoundedRectangleBorder(side: BorderSide(color: context.colors.ink)),
-  );
 
   InputDecoration _label(String text) => InputDecoration(labelText: text, labelStyle: context.mono(11));
 }
@@ -195,8 +199,8 @@ class _SendingOverlay extends StatelessWidget {
       padding: const EdgeInsets.all(22),
       color: context.colors.paper,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
-        Text('Wysyłam pracę…', style: context.display(18, weight: 600)),
-        LinearProgressIndicator(color: context.colors.accent),
+        Text(context.l10n.uploadSending, style: context.display(18, weight: 600)),
+        LinearProgressIndicator(color: context.colors.ink),
       ]),
     ),
   );
@@ -208,8 +212,5 @@ double? parseCm(String text) {
   return value != null && value > 0 ? value : null;
 }
 
-/// In: 50.04. Out: "50" or "50,4" (one decimal, Polish comma).
-String formatCm(double cm) {
-  final rounded = (cm * 10).round() / 10;
-  return rounded == rounded.roundToDouble() ? '${rounded.round()}' : '$rounded'.replaceAll('.', ',');
-}
+/// In: 50.04 and a locale like "pl". Out: "50" or "50,4" (one decimal, the locale's separator).
+String formatCm(double cm, String locale) => NumberFormat('0.#', locale).format(cm);

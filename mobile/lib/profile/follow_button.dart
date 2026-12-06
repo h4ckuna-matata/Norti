@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../feed/feed_provider.dart';
+import '../ui/ui.dart';
 import 'profile_button.dart';
 import 'profile_provider.dart';
 import 'profile_style.dart';
@@ -26,6 +27,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   Future<void> _toggle() async {
     final follows = ref.read(apiProvider).follows;
     final id = widget.profile.id;
+    final t = context.l10n;
     setState(() => _busy = true);
     try {
       widget.profile.isFollowed ? await follows.unfollowProfile(profileId: id) : await follows.followProfile(profileId: id);
@@ -33,7 +35,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       ref.invalidate(profileProvider(id));
       await ref.read(profileProvider(id).future); // stay busy until the new state is in, so the label never flips back
     } on DioException catch (e) {
-      _toast(e.response?.statusCode == 401 ? 'Zaloguj się, żeby obserwować.' : 'Nie udało się. Sprawdź połączenie.');
+      _toast(e.response?.statusCode == 401 ? t.profileFollowSignIn : t.profileFollowError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -50,7 +52,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       style: widget.style,
       filled: !following,
       icon: following ? Icons.check : Icons.person_add_alt,
-      label: following ? 'Obserwujesz' : 'Obserwuj',
+      label: following ? context.l10n.profileFollowing : context.l10n.profileFollow,
       onPressed: _busy ? null : _toggle,
     );
   }

@@ -4,9 +4,11 @@ import 'package:artapp/chat/chat_provider.dart';
 import 'package:artapp/chat/conversations_provider.dart';
 import 'package:artapp/core/api.dart';
 import 'package:artapp/core/api/generated/api.dart';
+import 'package:artapp/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -152,14 +154,16 @@ void main() {
     expect(bumpConversation([jan], _thread[0], _me), isNull);
   });
 
-  test('day and inbox labels', () {
-    expect(dayLabel(DateTime(2026, 12, 5, 8), _now), 'Dziś');
-    expect(dayLabel(DateTime(2026, 12, 4, 23), _now), 'Wczoraj');
-    expect(dayLabel(DateTime(2026, 3, 1), _now), '1 marca');
-    expect(dayLabel(DateTime(2025, 12, 31), _now), '31 grudnia 2025');
-    expect(shortTime(DateTime(2026, 12, 5, 9, 5), _now), '09:05');
-    expect(shortTime(DateTime(2026, 12, 4), _now), 'wczoraj');
-    expect(shortTime(DateTime(2026, 3, 1), _now), '1.03');
+  test('day and inbox labels', () async {
+    await initializeDateFormatting('pl');
+    final l = lookupAppLocalizations(const Locale('pl'));
+    expect(dayLabel(DateTime(2026, 12, 5, 8), _now, l), 'Dziś');
+    expect(dayLabel(DateTime(2026, 12, 4, 23), _now, l), 'Wczoraj');
+    expect(dayLabel(DateTime(2026, 3, 1), _now, l), '1 marca');
+    expect(dayLabel(DateTime(2025, 12, 31), _now, l), '31 grudnia 2025');
+    expect(shortTime(DateTime(2026, 12, 5, 9, 5), _now, l), '09:05');
+    expect(shortTime(DateTime(2026, 12, 4), _now, l), 'wczoraj');
+    expect(shortTime(DateTime(2026, 3, 1), _now, l), '1.03');
   });
 
   test('chatLines puts pending messages below the sent ones', () {
@@ -184,40 +188,41 @@ void main() {
     final updates = <String>[];
     await _pumpAt(tester, '/chats/$_ola', dio: _buyRequestDio(updates));
 
-    expect(find.text('PURCHASE INQUIRY'), findsOneWidget);
-    expect(find.text('Would you consider selling this piece for 180 zł?'), findsOneWidget);
-    expect(find.text('Reserve'), findsOneWidget);
-    expect(find.text('Mark sold'), findsOneWidget);
+    expect(find.text('ZAPYTANIE O ZAKUP'), findsOneWidget);
+    // The stored body is English; the offer shows in the reader's language.
+    expect(find.text('Czy rozważysz sprzedaż tej pracy za 180 zł?'), findsOneWidget);
+    expect(find.text('Zarezerwuj'), findsOneWidget);
+    expect(find.text('Oznacz jako sprzedaną'), findsOneWidget);
 
-    await tester.tap(find.text('Reserve'));
+    await tester.tap(find.text('Zarezerwuj'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Reserve')));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Zarezerwuj')));
     await tester.pumpAndSettle();
 
     expect(updates, ['reserved']);
-    expect(find.text('Reserve'), findsNothing);
-    expect(find.text('Mark sold'), findsNothing);
+    expect(find.text('Zarezerwuj'), findsNothing);
+    expect(find.text('Oznacz jako sprzedaną'), findsNothing);
   });
 
   testWidgets('seller can mark a requested artwork as sold', (tester) async {
     final updates = <String>[];
     await _pumpAt(tester, '/chats/$_ola', dio: _buyRequestDio(updates));
 
-    await tester.tap(find.text('Mark sold'));
+    await tester.tap(find.text('Oznacz jako sprzedaną'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Mark sold')));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Oznacz jako sprzedaną')));
     await tester.pumpAndSettle();
 
     expect(updates, ['sold']);
-    expect(find.text('Reserve'), findsNothing);
-    expect(find.text('Mark sold'), findsNothing);
+    expect(find.text('Zarezerwuj'), findsNothing);
+    expect(find.text('Oznacz jako sprzedaną'), findsNothing);
   });
 
   testWidgets('drawer switches from the inbox to the feed', (tester) async {
     await _pumpAt(tester, '/chats');
     await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Artworks'));
+    await tester.tap(find.text('Prace'));
     await tester.pumpAndSettle();
     expect(find.text('Wiadomości'), findsNothing);
   });

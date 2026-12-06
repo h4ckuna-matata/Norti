@@ -86,49 +86,54 @@ class _EditTextTabState extends State<EditTextTab> {
       );
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.only(bottom: Space.xl * 2),
-    children: [
-      EditGroup(
-        title: 'Zdjęcia',
-        hint: 'Zmieniają się od razu, bez zapisywania.',
-        child: _Pictures(profile: widget.profile, onAvatarTap: widget.onAvatarTap, onBannerTap: widget.onBannerTap),
-      ),
-      EditGroup(
-        title: 'O tobie',
-        child: Column(
-          children: [
-            _field(_name, 'Imię lub pseudonim', max: 60),
-            _field(_username, 'Nazwa użytkownika', prefix: '@', hint: 'litery, cyfry, _ i .'),
-            _field(_headline, 'Hasło przewodnie', max: 80, hint: 'np. Olej, kurz i powolne popołudnia'),
-            _field(_affiliation, 'Uczelnia, pracownia lub miasto', max: 80, hint: 'np. ASP Kraków · II rok'),
-            _field(_bio, 'O mnie', max: 500, lines: 3),
-          ],
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: Space.xl * 2),
+      children: [
+        EditGroup(
+          title: t.profilePictures,
+          hint: t.profilePicturesHint,
+          child: _Pictures(profile: widget.profile, onAvatarTap: widget.onAvatarTap, onBannerTap: widget.onBannerTap),
         ),
-      ),
-      EditGroup(
-        title: 'Twoje miasto',
-        hint: 'Feed pokazuje najpierw prace z okolicy.',
-        child: _HomeCity(profile: widget.profile, onChanged: widget.onChanged),
-      ),
-      EditGroup(
-        title: 'Zlecenia',
-        child: SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: widget.profile.openForCommissions,
-          activeTrackColor: context.colors.accent,
-          onChanged: (v) => widget.onChanged(widget.profile.copyWith(openForCommissions: v)),
-          title: Text('Przyjmuję zlecenia', style: context.display(16, weight: 500)),
-          subtitle: Text('Pulsująca plakietka przy twoim zdjęciu', style: context.mono(11)),
+        EditGroup(
+          title: t.profileAboutYou,
+          child: Column(
+            children: [
+              _field(_name, t.profileName, max: 60),
+              _field(_username, t.profileUsername, prefix: '@', hint: t.profileUsernameHint),
+              _field(_headline, t.profileHeadline, max: 80, hint: t.profileHeadlineHint),
+              _field(_affiliation, t.profileAffiliation, max: 80, hint: t.profileAffiliationHint),
+              _field(_bio, t.profileSectionBio, max: 500, lines: 3),
+            ],
+          ),
         ),
-      ),
-      EditGroup(
-        title: 'Linki',
-        hint: 'Portfolio, Instagram, sklep. Do $maxLinks.',
-        child: Column(children: [for (final (i, c) in _links.indexed) _field(c, 'Link ${i + 1}', hint: 'https://')]),
-      ),
-    ],
-  );
+        EditGroup(
+          title: t.profileHomeCity,
+          hint: t.profileHomeCityHint,
+          child: _HomeCity(profile: widget.profile, onChanged: widget.onChanged),
+        ),
+        EditGroup(
+          title: t.profileCommissions,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: widget.profile.openForCommissions,
+            activeTrackColor: context.colors.ink,
+            onChanged: (v) => widget.onChanged(widget.profile.copyWith(openForCommissions: v)),
+            title: Text(t.profileOpenForCommissions, style: context.display(16, weight: 500)),
+            subtitle: Text(t.profileCommissionsHint, style: context.mono(11)),
+          ),
+        ),
+        EditGroup(
+          title: t.profileSectionLinks,
+          hint: t.profileLinksHint(maxLinks),
+          child: Column(
+            children: [for (final (i, c) in _links.indexed) _field(c, t.profileLinkField(i + 1), hint: 'https://')],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Home city picker; the feed is centered on it.
@@ -149,8 +154,8 @@ class _HomeCity extends ConsumerWidget {
       dropdownColor: context.colors.paper,
       style: context.display(16),
       decoration: InputDecoration(
-        labelText: 'Miasto',
-        hintText: 'wybierz z listy',
+        labelText: context.l10n.profileCity,
+        hintText: context.l10n.profileCityHint,
         labelStyle: context.mono(13),
         hintStyle: context.mono(13, color: context.colors.inkSoft.withValues(alpha: 0.5)),
         prefixIcon: Icon(Icons.place_outlined, color: context.colors.ink, size: 20),
@@ -191,7 +196,7 @@ class _Pictures extends ConsumerWidget {
                 ),
                 alignment: Alignment.topRight,
                 padding: const EdgeInsets.all(Space.s),
-                child: const _Badge(icon: Icons.panorama_outlined, label: 'Baner'),
+                child: _Badge(icon: Icons.panorama_outlined, label: context.l10n.profileBanner),
               ),
             ),
           ),

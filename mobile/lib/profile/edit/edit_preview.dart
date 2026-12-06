@@ -26,7 +26,7 @@ class EditPreview extends StatelessWidget {
       return Stack(
         alignment: Alignment.topCenter,
         children: [
-          // A soft glow of the context.colors.accent color behind the phone.
+          // A soft glow of the profile accent color behind the phone.
           Positioned.fill(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 420),

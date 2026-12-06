@@ -6,7 +6,6 @@ import 'package:artapp/profile/edit/edit_preview.dart';
 import 'package:artapp/profile/edit/profile_edit_screen.dart';
 import 'package:artapp/profile/profile_provider.dart';
 import 'package:artapp/profile/profile_view.dart';
-import 'package:artapp/ui/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +54,7 @@ Future<void> _pump(WidgetTester tester, Widget body) async {
       mediaImageProvider.overrideWith((ref, path) => path == null ? null : _images[path]),
       meProvider.overrideWith((ref) => Future.error('offline')),
     ],
-    child: MaterialApp(theme: appLight, home: Scaffold(backgroundColor: const Color(0xFFEFEEEA), body: body)),
+    child: polishApp(home: Scaffold(backgroundColor: const Color(0xFFEFEEEA), body: body)),
   ));
   await settleProfile(tester);
 }

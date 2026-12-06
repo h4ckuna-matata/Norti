@@ -21,8 +21,7 @@ Future<void> _pumpDoubleText(WidgetTester tester, Widget body) {
   return tester.pumpWidget(
     ProviderScope(
       overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
-      child: MaterialApp(
-        theme: appLight,
+      child: polishApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
           child: child!,
@@ -59,14 +58,14 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
-        child: MaterialApp(
+        child: polishApp(
           theme: appDark,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
             child: child!,
           ),
           home: Scaffold(
-            body: ArtworkHeader(work: fixtureArtworks.first, index: 0, count: 100, top: 0, on: onColor(OnPhoto.dark)),
+            body: ArtworkHeader(work: fixtureArtworks.first, top: 0, on: onColor(OnPhoto.dark)),
           ),
         ),
       ),
@@ -79,8 +78,9 @@ void main() {
   testWidgets('feed footer fits with double text size', (tester) async {
     await _pumpDoubleText(
       tester,
-      Align(alignment: Alignment.bottomCenter, child: ArtworkFooter(work: fixtureArtworks.first, on: onColor(OnPhoto.dark))),
+      Align(alignment: Alignment.bottomCenter, child: ArtworkFooter(work: fixtureArtworks.first, index: 0, count: 100, on: onColor(OnPhoto.dark))),
     );
+    expect(find.text('1/100'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

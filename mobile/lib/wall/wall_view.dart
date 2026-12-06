@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/api/generated/api.dart';
 import '../feed/artwork_format.dart';
 import '../feed/feed_provider.dart';
+import '../ui/l10n.dart';
 
 // >------------------------------------------------------------------- Constants
 const _channel = MethodChannel('artapp/wall');
@@ -19,6 +20,7 @@ Future<void> openWallView(BuildContext context, Dio dio, ArtworkOut work) async 
   final path = work.imageUrl;
   if (path == null) return;
   final messenger = ScaffoldMessenger.of(context);
+  final t = context.l10n;
   try {
     final response = await dio.get<List<int>>(
       artworkImageUrl(dio.options.baseUrl, path),
@@ -31,12 +33,12 @@ Future<void> openWallView(BuildContext context, Dio dio, ArtworkOut work) async 
         'bytes': image,
         'widthCm': work.widthCm.toDouble(),
         'heightCm': work.heightCm.toDouble(),
-        'title': titleOf(work),
+        'title': titleOf(t, work),
       });
     } else if (context.mounted) {
       await context.push('/wall', extra: (work: work, image: image));
     }
   } on DioException {
-    messenger.showSnackBar(const SnackBar(content: Text('Nie udało się pobrać pracy. Spróbuj ponownie.')));
+    messenger.showSnackBar(SnackBar(content: Text(t.wallLoadFailed)));
   }
 }

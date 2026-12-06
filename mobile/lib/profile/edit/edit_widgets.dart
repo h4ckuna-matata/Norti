@@ -101,7 +101,7 @@ class ChoiceCard extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: selected ? context.colors.accent : context.colors.ink.withValues(alpha: 0.12), width: selected ? 2.5 : 1),
+                border: Border.all(color: selected ? context.colors.ink : context.colors.ink.withValues(alpha: 0.12), width: selected ? 2.5 : 1),
               ),
               child: Stack(
                 children: [
@@ -114,7 +114,7 @@ class ChoiceCard extends StatelessWidget {
                       top: 4,
                       child: CircleAvatar(
                         radius: 9,
-                        backgroundColor: context.colors.accent,
+                        backgroundColor: context.colors.ink,
                         child: Icon(Icons.check, size: 12, color: context.colors.paper),
                       ),
                     ),

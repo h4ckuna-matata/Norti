@@ -46,7 +46,7 @@ class ArtworkViewer extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: AppIconButton(
                 icon: Icons.close,
-                tooltip: 'Zamknij',
+                tooltip: context.l10n.commonClose,
                 onPressed: () => Navigator.pop(context),
                 color: style.text,
               ),
@@ -68,14 +68,14 @@ class ArtworkViewer extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Space.xs,
                 children: [
-                  Text(titleOf(work), style: style.heading(24)),
-                  Text('${sizeLine(work)} · ${priceLine(work)}', style: style.label(12)),
+                  Text(titleOf(context.l10n, work), style: style.heading(24)),
+                  Text('${sizeLine(work)} · ${priceLine(context.l10n, work)}', style: style.label(12)),
                   if (!isMine) ...[
                     const SizedBox(height: Space.m),
                     ProfileButton(
                       style: style,
                       icon: Icons.chat_bubble_outline,
-                      label: 'Napisz o tej pracy',
+                      label: context.l10n.profileMessageAboutWork,
                       onPressed: () {
                         Navigator.pop(context);
                         context.push(chatAboutWork(work));

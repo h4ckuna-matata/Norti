@@ -15,15 +15,20 @@ const _intervalUnitKey = 'random_wallpaper_interval_unit';
 const _intervalValueKey = 'random_wallpaper_interval_value';
 
 enum WallpaperIntervalUnit {
-  minutes('Minutes', 15, 59),
-  hours('Hours', 1, 24),
-  days('Days', 1, 30);
+  minutes(15, 59),
+  hours(1, 24),
+  days(1, 30);
 
-  const WallpaperIntervalUnit(this.label, this.minimum, this.maximum);
+  const WallpaperIntervalUnit(this.minimum, this.maximum);
 
-  final String label;
   final int minimum;
   final int maximum;
+
+  String label(AppLocalizations t) => switch (this) {
+    WallpaperIntervalUnit.minutes => t.wallpaperUnitMinutes,
+    WallpaperIntervalUnit.hours => t.wallpaperUnitHours,
+    WallpaperIntervalUnit.days => t.wallpaperUnitDays,
+  };
 }
 
 class WallpaperSettingsScreen extends ConsumerStatefulWidget {
@@ -62,7 +67,7 @@ class _WallpaperSettingsScreenState
         : preferences.getInt(_intervalValueKey) ?? 1;
     final enabled = preferences.getBool(_enabledKey) ?? false;
     final intervalValue = savedValue.clamp(unit.minimum, unit.maximum).toInt();
-    String? syncError;
+    String Function(AppLocalizations t)? syncError;
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
         await WallpaperService.setRandomSchedule(
@@ -72,9 +77,9 @@ class _WallpaperSettingsScreenState
           setNow: false,
         );
       } on PlatformException catch (error) {
-        syncError = error.message ?? 'Could not load wallpaper settings.';
+        syncError = (t) => error.message ?? t.wallpaperLoadFailed;
       } on MissingPluginException {
-        syncError = 'Automatic wallpapers are only available on Android.';
+        syncError = (t) => t.wallpaperAndroidOnly;
       }
     }
     if (!mounted) return;
@@ -124,11 +129,11 @@ class _WallpaperSettingsScreenState
         _saving = false;
       });
     } on PlatformException catch (error) {
-      _showError(error.message ?? 'Could not update wallpaper settings.');
+      _showError((t) => error.message ?? t.wallpaperUpdateFailed);
     } on MissingPluginException {
-      _showError('Automatic wallpapers are only available on Android.');
+      _showError((t) => t.wallpaperAndroidOnly);
     } catch (error) {
-      _showError('Could not save wallpaper settings: $error');
+      _showError((t) => t.wallpaperSaveFailed('$error'));
     }
   }
 
@@ -137,91 +142,97 @@ class _WallpaperSettingsScreenState
     _update(intervalUnit: unit, intervalValue: value);
   }
 
-  String get _intervalLabel => switch (_intervalUnit) {
-    WallpaperIntervalUnit.minutes => '$_intervalValue min',
-    WallpaperIntervalUnit.hours =>
-      '$_intervalValue ${_intervalValue == 1 ? 'hour' : 'hours'}',
-    WallpaperIntervalUnit.days =>
-      '$_intervalValue ${_intervalValue == 1 ? 'day' : 'days'}',
+  String _intervalLabel(AppLocalizations t) => switch (_intervalUnit) {
+    WallpaperIntervalUnit.minutes => t.wallpaperIntervalMinutes(_intervalValue),
+    WallpaperIntervalUnit.hours => t.wallpaperIntervalHours(_intervalValue),
+    WallpaperIntervalUnit.days => t.wallpaperIntervalDays(_intervalValue),
   };
 
-  void _showError(String message) {
+  /// In: the message, built once the screen is known to be mounted. Out: a snackbar.
+  void _showError(String Function(AppLocalizations t) message) {
     if (!mounted) return;
     setState(() => _saving = false);
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(message(context.l10n))));
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Settings')),
-    body: _loading
-        ? const Center(child: CircularProgressIndicator())
-        : ListView(
-            padding: const EdgeInsets.all(Space.xl),
-            children: [
-              Text('Wallpaper', style: context.display(24, weight: 600)),
-              const SizedBox(height: Space.l),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Change wallpaper automatically'),
-                subtitle: const Text('Choose a random artwork from the feed.'),
-                value: _enabled,
-                onChanged: _saving ? null : (value) => _update(enabled: value),
-              ),
-              const SizedBox(height: Space.l),
-              SegmentedButton<WallpaperIntervalUnit>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final unit in WallpaperIntervalUnit.values)
-                    ButtonSegment(value: unit, label: Text(unit.label)),
-                ],
-                selected: {_intervalUnit},
-                onSelectionChanged: _saving
-                    ? null
-                    : (selected) => _selectUnit(selected.first),
-              ),
-              const SizedBox(height: Space.s),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Interval', style: context.display(16, weight: 600)),
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Decrease interval',
-                        onPressed:
-                            _saving || _intervalValue <= _intervalUnit.minimum
-                            ? null
-                            : () => _update(intervalValue: _intervalValue - 1),
-                        icon: const Icon(Icons.remove),
-                      ),
-                      SizedBox(
-                        width: 76,
-                        child: Text(
-                          _intervalLabel,
-                          textAlign: TextAlign.center,
-                          style: context.mono(13),
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(t.wallpaperSettingsTitle)),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(Space.xl),
+              children: [
+                Text(t.wallpaperTitle, style: context.display(24, weight: 600)),
+                const SizedBox(height: Space.l),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.wallpaperAutoTitle),
+                  subtitle: Text(t.wallpaperAutoSubtitle),
+                  value: _enabled,
+                  onChanged: _saving
+                      ? null
+                      : (value) => _update(enabled: value),
+                ),
+                const SizedBox(height: Space.l),
+                SegmentedButton<WallpaperIntervalUnit>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final unit in WallpaperIntervalUnit.values)
+                      ButtonSegment(value: unit, label: Text(unit.label(t))),
+                  ],
+                  selected: {_intervalUnit},
+                  onSelectionChanged: _saving
+                      ? null
+                      : (selected) => _selectUnit(selected.first),
+                ),
+                const SizedBox(height: Space.s),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      t.wallpaperInterval,
+                      style: context.display(16, weight: 600),
+                    ),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: t.wallpaperIntervalDecrease,
+                          onPressed:
+                              _saving || _intervalValue <= _intervalUnit.minimum
+                              ? null
+                              : () =>
+                                    _update(intervalValue: _intervalValue - 1),
+                          icon: const Icon(Icons.remove),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: 'Increase interval',
-                        onPressed:
-                            _saving || _intervalValue >= _intervalUnit.maximum
-                            ? null
-                            : () => _update(intervalValue: _intervalValue + 1),
-                        icon: const Icon(Icons.add),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.m),
-              Text(
-                'Android may delay updates. Minimum interval is 15 minutes.',
-                style: context.mono(12),
-              ),
-            ],
-          ),
-  );
+                        SizedBox(
+                          width: 76,
+                          child: Text(
+                            _intervalLabel(t),
+                            textAlign: TextAlign.center,
+                            style: context.mono(13),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: t.wallpaperIntervalIncrease,
+                          onPressed:
+                              _saving || _intervalValue >= _intervalUnit.maximum
+                              ? null
+                              : () =>
+                                    _update(intervalValue: _intervalValue + 1),
+                          icon: const Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.m),
+                Text(t.wallpaperIntervalNote, style: context.mono(12)),
+              ],
+            ),
+    );
+  }
 }

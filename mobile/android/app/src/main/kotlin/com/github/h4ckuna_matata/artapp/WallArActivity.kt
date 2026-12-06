@@ -5,7 +5,6 @@ import android.animation.ObjectAnimator
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Typeface
@@ -84,10 +83,6 @@ class WallArActivity : Activity(), WallRenderer.Listener {
             findViewById<TextView>(id).typeface = mono
         }
         renderer = WallRenderer(this, mono)
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            renderer.debug = true
-            debugText.visibility = View.VISIBLE
-        }
 
         artwork = decodeArtwork(intent.getStringExtra(EXTRA_PATH) ?: return finish())
         val size = fitToImage(intent.getFloatExtra(EXTRA_WIDTH_CM, 0f), intent.getFloatExtra(EXTRA_HEIGHT_CM, 0f), artwork)

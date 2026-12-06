@@ -17,6 +17,9 @@ class _Catalog extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     theme: theme,
     debugShowCheckedModeBanner: false,
+    locale: const Locale('pl'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: ListView(padding: const EdgeInsets.all(Space.xl), children: [
         _title('AppButton'),
@@ -28,7 +31,7 @@ class _Catalog extends StatelessWidget {
         Row(children: [
           AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () {}),
           AppIconButton(icon: Icons.chevron_right, tooltip: 'Dalej', onPressed: () {}),
-          AppIconButton(icon: Icons.chat_bubble_outline, tooltip: 'Czat', onPressed: () {}, color: theme.extension<AppColors>()!.accent),
+          AppIconButton(icon: Icons.chat_bubble_outline, tooltip: 'Czat', onPressed: () {}, color: theme.extension<AppColors>()!.inkSoft),
           const AppIconButton(icon: Icons.wallpaper_outlined, tooltip: 'Wyłączony', onPressed: null),
         ]),
         _title('InfoRow'),
@@ -48,7 +51,7 @@ class _Catalog extends StatelessWidget {
 
   Widget _title(String text) => Padding(
     padding: const EdgeInsets.only(top: Space.xl, bottom: Space.s),
-    child: Text(text.toUpperCase(), style: TextStyle(fontFamily: 'PlexMono', fontSize: 11, color: theme.extension<AppColors>()!.accent).copyWith(letterSpacing: 1)),
+    child: Text(text.toUpperCase(), style: TextStyle(fontFamily: 'PlexMono', fontSize: 11, color: theme.extension<AppColors>()!.inkSoft).copyWith(letterSpacing: 1)),
   );
 }
 
@@ -66,7 +69,6 @@ class _OnColorSample extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
         Text(on.dark ? 'ciemne tło' : 'jasne tło', style: context.display(16, weight: 600).copyWith(color: on.main)),
         Text('soft', style: context.mono(11, color: on.soft)),
-        Text('ACCENT', style: context.mono(11, color: on.accent)),
         PageDots(count: 4, index: 1, color: on.main),
       ]),
     );

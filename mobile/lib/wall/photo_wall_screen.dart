@@ -41,11 +41,12 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
 
   // Shares the photo with the artwork only; labels and controls sit outside the captured boundary.
   Future<void> _share() async {
+    final title = titleOf(context.l10n, widget.work);
     final boundary = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: MediaQuery.devicePixelRatioOf(context));
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     await SharePlus.instance.share(ShareParams(
-      text: titleOf(widget.work),
+      text: title,
       files: [XFile.fromData(png!.buffer.asUint8List(), mimeType: 'image/png', name: 'na-scianie.png')],
     ));
   }
@@ -63,7 +64,7 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
     child: Padding(
       padding: const EdgeInsets.fromLTRB(28, Space.s, 28, 40),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xl, children: [
-        AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context)),
+        AppIconButton(icon: Icons.close, tooltip: context.l10n.commonClose, onPressed: () => Navigator.pop(context)),
         Expanded(
           child: Container(
             decoration: BoxDecoration(border: Border.all(color: context.colors.inkSoft, width: 0.5)),
@@ -71,13 +72,13 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
             child: Icon(Icons.photo_camera_outlined, size: 56, color: context.colors.inkSoft),
           ),
         ),
-        Text('Zrób zdjęcie ściany', style: context.display(30, weight: 800)),
-        Text('Ten telefon nie obsługuje AR. Sfotografuj ścianę na wprost i ułóż na niej pracę.',
+        Text(context.l10n.wallIntroTitle, style: context.display(30, weight: 800)),
+        Text(context.l10n.wallIntroBody,
             style: context.mono(12).copyWith(height: 1.55)),
-        AppButton(label: 'Zrób zdjęcie', onPressed: () => _pick(ImageSource.camera)),
+        AppButton(label: context.l10n.wallTakePhoto, onPressed: () => _pick(ImageSource.camera)),
         Center(
           child: AppButton(
-            label: 'Wybierz z galerii',
+            label: context.l10n.wallPickFromGallery,
             kind: AppButtonKind.quiet,
             onPressed: () => _pick(ImageSource.gallery),
           ),
@@ -151,13 +152,13 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         DecoratedBox(
           decoration: const BoxDecoration(color: OnPhoto.scrim, shape: BoxShape.circle),
-          child: AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: OnPhoto.light),
+          child: AppIconButton(icon: Icons.close, tooltip: context.l10n.commonClose, onPressed: () => Navigator.pop(context), color: OnPhoto.light),
         ),
         FilledButton.icon(
           onPressed: _share,
           style: FilledButton.styleFrom(backgroundColor: OnPhoto.light, foregroundColor: OnPhoto.dark, shape: const StadiumBorder()),
           icon: const Icon(Icons.ios_share, size: 16),
-          label: Text('Udostępnij', style: context.display(14, weight: 600)),
+          label: Text(context.l10n.wallShare, style: context.display(14, weight: 600)),
         ),
       ]),
       const Spacer(),
@@ -165,7 +166,7 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
         decoration: BoxDecoration(color: OnPhoto.scrim, borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
-          child: Text('przeciągnij · dwa palce: rozmiar i obrót', style: context.mono(11, color: OnPhoto.light)),
+          child: Text(context.l10n.wallGestureHint, style: context.mono(11, color: OnPhoto.light)),
         ),
       ),
       const SizedBox(height: 14),

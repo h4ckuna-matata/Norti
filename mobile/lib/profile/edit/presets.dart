@@ -1,9 +1,10 @@
 import 'dart:math';
 
 import '../../core/api/generated/api.dart';
+import '../../ui/ui.dart';
 
 typedef ThemePreset = ({
-  String name,
+  String id,
   ProfileThemeFont font,
   String bg,
   String text,
@@ -13,7 +14,7 @@ typedef ThemePreset = ({
 
 const themePresets = <ThemePreset>[
   (
-    name: 'Papier',
+    id: 'paper',
     font: ProfileThemeFont.bricolage,
     bg: '#EFEEEA',
     text: '#121212',
@@ -21,7 +22,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.none,
   ),
   (
-    name: 'Terakota',
+    id: 'terracotta',
     font: ProfileThemeFont.fraunces,
     bg: '#F3EADB',
     text: '#3B2416',
@@ -29,7 +30,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grain,
   ),
   (
-    name: 'Noc',
+    id: 'night',
     font: ProfileThemeFont.unbounded,
     bg: '#0E0E10',
     text: '#F2F2F2',
@@ -37,7 +38,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grid,
   ),
   (
-    name: 'Róż',
+    id: 'pink',
     font: ProfileThemeFont.caveat,
     bg: '#FBE7EC',
     text: '#5A1F33',
@@ -45,7 +46,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.dots,
   ),
   (
-    name: 'Arcade',
+    id: 'arcade',
     font: ProfileThemeFont.pixel,
     bg: '#1B1F5E',
     text: '#FFE45C',
@@ -53,7 +54,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grid,
   ),
   (
-    name: 'Szałwia',
+    id: 'sage',
     font: ProfileThemeFont.instrumentSerif,
     bg: '#E4E9E1',
     text: '#1F3324',
@@ -61,7 +62,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.none,
   ),
   (
-    name: 'Atrament',
+    id: 'ink',
     font: ProfileThemeFont.syne,
     bg: '#101A2B',
     text: '#E8ECF5',
@@ -69,7 +70,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grain,
   ),
   (
-    name: 'Szkicownik',
+    id: 'sketchbook',
     font: ProfileThemeFont.plexMono,
     bg: '#FAF8F2',
     text: '#2B2B2B',
@@ -77,7 +78,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grid,
   ),
   (
-    name: 'Musztarda',
+    id: 'mustard',
     font: ProfileThemeFont.syne,
     bg: '#F2C94C',
     text: '#1E1A12',
@@ -85,7 +86,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.dots,
   ),
   (
-    name: 'Lawenda',
+    id: 'lavender',
     font: ProfileThemeFont.fraunces,
     bg: '#E9E4F7',
     text: '#2E2350',
@@ -93,7 +94,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.none,
   ),
   (
-    name: 'Czerwień',
+    id: 'red',
     font: ProfileThemeFont.unbounded,
     bg: '#D7263D',
     text: '#FFF4E8',
@@ -101,7 +102,7 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.none,
   ),
   (
-    name: 'Grafit',
+    id: 'graphite',
     font: ProfileThemeFont.instrumentSerif,
     bg: '#2A2A28',
     text: '#EDE6D6',
@@ -109,6 +110,23 @@ const themePresets = <ThemePreset>[
     texture: ProfileThemeTexture.grain,
   ),
 ];
+
+/// In: the texts and a preset. Out: the preset's name.
+String presetName(AppLocalizations t, ThemePreset p) => switch (p.id) {
+  'paper' => t.profilePresetPaper,
+  'terracotta' => t.profilePresetTerracotta,
+  'night' => t.profilePresetNight,
+  'pink' => t.profilePresetPink,
+  'arcade' => t.profilePresetArcade,
+  'sage' => t.profilePresetSage,
+  'ink' => t.profilePresetInk,
+  'sketchbook' => t.profilePresetSketchbook,
+  'mustard' => t.profilePresetMustard,
+  'lavender' => t.profilePresetLavender,
+  'red' => t.profilePresetRed,
+  'graphite' => t.profilePresetGraphite,
+  _ => p.id,
+};
 
 ProfileTheme applyPreset(ProfileTheme theme, ThemePreset p) =>
     theme.copyWith(font: p.font, bgColor: p.bg, textColor: p.text, accentColor: p.accent, texture: p.texture);

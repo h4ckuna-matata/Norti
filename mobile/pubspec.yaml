@@ -26,6 +26,7 @@ dependencies:
   cached_network_image: ^4.1.1
   flutter_blurhash: ^0.9.1
   flutter_cache_manager: ^3.5.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -38,6 +39,7 @@ dev_dependencies:
   swagger_parser: ^2.4.0
 
 flutter:
+  generate: true
   assets:
     - .env
   fonts:

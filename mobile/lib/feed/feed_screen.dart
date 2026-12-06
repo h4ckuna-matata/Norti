@@ -13,7 +13,6 @@ import 'page_physics.dart';
 // AlwaysScrollable so an artist with one work still bounces sideways.
 const _bounce = BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 const _locked = NeverScrollableScrollPhysics();
-const _turnDuration = Duration(milliseconds: 350);
 // Dark gutter between pages, seen only mid-swipe, as in Photos.
 const _gap = 16.0;
 
@@ -38,7 +37,7 @@ class FeedScreen extends ConsumerWidget {
             child: FeedView(key: ValueKey(ref.watch(feedCityProvider)?.id), artists: artists),
           ),
           onRetry: () => ref.invalidate(feedProvider),
-          errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
+          errorText: context.l10n.feedLoadFailed,
         ),
         if (!hasWorks) SafeArea(child: MenuButton(color: context.colors.ink)),
       ]),
@@ -80,9 +79,6 @@ class _FeedViewState extends ConsumerState<FeedView> {
     prefetchAround(context, ref, widget.artists, artist, (feed) => _positions[feed.artist.id] ?? 0);
   }
 
-  void _turnArtist(int by) =>
-      _artists.animateToPage(_artists.page!.round() + by, duration: _turnDuration, curve: Curves.easeOutCubic);
-
   bool _onScroll(ScrollNotification n) {
     // Flutter blocks touches to a pager's pages while it settles, so a side swipe right after an
     // artist swipe was lost. Let them through, as iOS does; a drag itself still blocks them.
@@ -120,7 +116,7 @@ class _FeedViewState extends ConsumerState<FeedView> {
           initialPage: _positions[feed.artist.id] ?? 0,
           onPageChanged: (page) => _positions[feed.artist.id] = page,
           locked: _zoomed,
-          pageBuilder: (work, index, workCount, works) => ArtworkPage(
+          pageBuilder: (work, index, workCount) => ArtworkPage(
             work: work,
             index: index,
             count: workCount,
@@ -132,20 +128,11 @@ class _FeedViewState extends ConsumerState<FeedView> {
               _zoomed = zoomed;
               if (!zoomed) _chromeHidden = false;
             }),
-            nav: (
-              prevWork: works.prev,
-              nextWork: works.next,
-              prevArtist: i > 0 ? () => _turnArtist(-1) : null,
-              nextArtist: i < count - 1 ? () => _turnArtist(1) : null,
-            ),
           ),
         ));
       },
     );
 }
-
-/// Arrow actions inside one artist; null when there is no page that way.
-typedef WorksNav = ({VoidCallback? prev, VoidCallback? next});
 
 /// One artist's works as a horizontal pager that remembers its position.
 class _ArtistWorks extends StatefulWidget {
@@ -162,7 +149,7 @@ class _ArtistWorks extends StatefulWidget {
   final int initialPage;
   final ValueChanged<int> onPageChanged;
   final bool locked;
-  final Widget Function(ArtworkOut work, int index, int count, WorksNav works) pageBuilder;
+  final Widget Function(ArtworkOut work, int index, int count) pageBuilder;
 
   @override
   State<_ArtistWorks> createState() => _ArtistWorksState();
@@ -178,8 +165,6 @@ class _ArtistWorksState extends State<_ArtistWorks> {
     super.dispose();
   }
 
-  void _turnWork(int to) => _controller.animateToPage(to, duration: _turnDuration, curve: Curves.easeOutCubic);
-
   @override
   Widget build(BuildContext context) {
     final works = widget.feed.works;
@@ -191,10 +176,7 @@ class _ArtistWorksState extends State<_ArtistWorks> {
         physics: widget.locked ? _locked : _physics,
         onPageChanged: widget.onPageChanged,
         itemCount: works.length,
-        itemBuilder: (context, i) => _gapAfter(Axis.horizontal, widget.pageBuilder(works[i], i, works.length, (
-          prev: i > 0 ? () => _turnWork(i - 1) : null,
-          next: i < works.length - 1 ? () => _turnWork(i + 1) : null,
-        ))),
+        itemBuilder: (context, i) => _gapAfter(Axis.horizontal, widget.pageBuilder(works[i], i, works.length)),
       ),
     );
   }

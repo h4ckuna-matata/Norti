@@ -27,15 +27,15 @@ class ChatScreen extends ConsumerWidget {
             _ChatHeader(profileId: profileId),
             Expanded(
               child: self
-                  ? Center(child: Text('To Twój profil. Nie możesz pisać do siebie.', style: context.mono(13)))
+                  ? Center(child: Text(context.l10n.chatSelfProfile, style: context.mono(13)))
                   : AsyncView(
                       value: ref.watch(provider),
                       isEmpty: (chat) => chat.sent.isEmpty && chat.outgoing.isEmpty,
-                      emptyText: 'Napisz pierwszą wiadomość.',
+                      emptyText: context.l10n.chatEmpty,
                       data: (chat) =>
                           MessageList(chat: chat, meId: ref.watch(meProvider).requireValue.id, profileId: profileId),
                       onRetry: () => ref.invalidate(provider),
-                      errorText: 'Nie udało się pobrać wiadomości. Spróbuj ponownie.',
+                      errorText: context.l10n.chatLoadError,
                     ),
             ),
             if (!self)
@@ -66,7 +66,7 @@ class _ChatHeader extends ConsumerWidget {
       padding: const EdgeInsets.only(right: Space.xl, bottom: Space.xs),
       child: Row(
         children: [
-          AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: context.colors.ink),
+          AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: () => Navigator.pop(context), color: context.colors.ink),
           if (profile != null)
             Expanded(
               child: GestureDetector(

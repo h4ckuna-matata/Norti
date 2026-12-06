@@ -41,7 +41,7 @@ class ProfileStyle {
     theme: theme.copyWith(font: ProfileThemeFont.bricolage, texture: ProfileThemeTexture.none),
     bg: c.paper,
     text: c.ink,
-    accent: c.accent,
+    accent: c.ink,
   );
 
   final ProfileTheme theme;

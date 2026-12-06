@@ -20,12 +20,12 @@ import 'presets.dart';
 // >------------------------------------------------------------------- Constants
 // Preview scroll offset where the body sections start, roughly below the header.
 const _sectionsOffset = 430.0;
-const _tabLabels = [
-  (Icons.edit_note_rounded, 'Tekst'),
-  (Icons.palette_outlined, 'Styl'),
-  (Icons.interests_outlined, 'Kształty'),
-  (Icons.grid_view_rounded, 'Galeria'),
-  (Icons.reorder_rounded, 'Sekcje'),
+const _tabIcons = [
+  Icons.edit_note_rounded,
+  Icons.palette_outlined,
+  Icons.interests_outlined,
+  Icons.grid_view_rounded,
+  Icons.reorder_rounded,
 ];
 
 /// Loads the signed-in profile once (later refreshes must not reset the draft), then edits it.
@@ -58,7 +58,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               : const AsyncLoading<ProfilePage>(),
           data: (page) => ProfileEditor(page: page),
           onRetry: () => setState(() => _page = _load()),
-          errorText: 'Nie udało się wczytać profilu. Spróbuj ponownie.',
+          errorText: context.l10n.profileLoadError,
         ),
       ),
     ),
@@ -76,7 +76,7 @@ class ProfileEditor extends ConsumerStatefulWidget {
 }
 
 class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: _tabLabels.length, vsync: this)..addListener(_followTab);
+  late final _tabs = TabController(length: _tabIcons.length, vsync: this)..addListener(_followTab);
   final _preview = ScrollController();
   late var _saved = widget.page.profile;
   late var _draft = widget.page.profile;
@@ -125,6 +125,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _save() async {
+    final t = context.l10n;
     setState(() => _saving = true);
     try {
       final saved = await ref.read(apiProvider).profiles.updateProfile(profileId: _draft.id, body: _updateOf(_draft));
@@ -132,12 +133,12 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
       setState(() => _saved = _draft = saved);
       _refreshProfile();
       ref.invalidate(feedProvider); // the home city may have changed
-      _toast('Zapisano. Wygląda świetnie!');
+      _toast(t.profileSaved);
     } on DioException catch (e) {
       _toast(switch (e.response?.statusCode) {
-        409 => 'Ta nazwa użytkownika jest już zajęta.',
-        422 => 'Sprawdź pola: nazwa użytkownika to 3–30 liter, cyfr, _ lub . a linki zaczynają się od https://',
-        _ => 'Nie udało się zapisać. Sprawdź połączenie.',
+        409 => t.profileUsernameTaken,
+        422 => t.profileInvalidFields,
+        _ => t.profileSaveError,
       });
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -145,11 +146,12 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
   }
 
   Future<void> _editPinned() async {
+    final t = context.l10n;
     final ids = await pickWorks(
       context,
       works: _works,
       initial: pinnedOf(_works).map((w) => w.id).toList(),
-      title: 'Wyróżnione prace',
+      title: t.profilePinnedWorks,
     );
     if (ids == null) return;
     try {
@@ -165,7 +167,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
       );
       _refreshProfile();
     } on DioException {
-      _toast('Nie udało się zapisać wyróżnionych prac.');
+      _toast(t.profilePinnedSaveError);
     }
   }
 
@@ -173,11 +175,11 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Wyjść bez zapisywania?'),
-          content: const Text('Zmiany wyglądu i tekstów przepadną.'),
+          title: Text(context.l10n.profileLeaveTitle),
+          content: Text(context.l10n.profileLeaveBody),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Zostań')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Wyjdź')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.profileLeaveStay)),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.profileLeaveGo)),
           ],
         ),
       ) ??
@@ -200,7 +202,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
                   child: Builder(
                     builder: (context) => AppIconButton(
                       icon: Icons.close,
-                      tooltip: 'Zamknij podgląd',
+                      tooltip: context.l10n.profileClosePreview,
                       onPressed: () => Navigator.pop(context),
                       color: OnPhoto.light,
                     ),
@@ -240,12 +242,12 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
                   children: [
                     _RoundAction(
                       icon: Icons.casino_outlined,
-                      tooltip: 'Losuj wygląd',
+                      tooltip: context.l10n.profileRandomLook,
                       onTap: () => _editTheme(randomTheme(_draft.theme)),
                     ),
-                    _RoundAction(icon: Icons.fullscreen_rounded, tooltip: 'Pełny podgląd', onTap: _openFullPreview),
+                    _RoundAction(icon: Icons.fullscreen_rounded, tooltip: context.l10n.profileFullPreview, onTap: _openFullPreview),
                     if (_dirty)
-                      _RoundAction(icon: Icons.undo_rounded, tooltip: 'Cofnij zmiany', onTap: () => _edit(_saved)),
+                      _RoundAction(icon: Icons.undo_rounded, tooltip: context.l10n.profileUndoChanges, onTap: () => _edit(_saved)),
                   ],
                 ),
               ),
@@ -261,14 +263,25 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
             controller: _tabs,
             labelColor: context.colors.ink,
             unselectedLabelColor: context.colors.inkSoft,
-            indicatorColor: context.colors.accent,
+            indicatorColor: context.colors.ink,
             indicatorWeight: 3,
             labelPadding: EdgeInsets.zero,
             labelStyle: context.display(12.5, weight: 600),
             unselectedLabelStyle: context.display(12.5, weight: 500),
             tabs: [
-              for (final (icon, label) in _tabLabels)
-                Tab(height: textHeight(context, 58, 14), icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
+              for (final (i, label) in [
+                context.l10n.profileTabText,
+                context.l10n.profileTabStyle,
+                context.l10n.profileTabShapes,
+                context.l10n.profileTabGallery,
+                context.l10n.profileTabSections,
+              ].indexed)
+                Tab(
+                  height: textHeight(context, 58, 14),
+                  icon: Icon(_tabIcons[i], size: 20),
+                  text: label,
+                  iconMargin: const EdgeInsets.only(bottom: 4),
+                ),
             ],
           ),
         ),
@@ -325,18 +338,18 @@ class _TopBar extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.l, Space.xs),
     child: Row(
       children: [
-        AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: onClose, color: context.colors.ink),
+        AppIconButton(icon: Icons.close, tooltip: context.l10n.commonClose, onPressed: onClose, color: context.colors.ink),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Twój profil', style: context.display(20, weight: 700)),
+              Text(context.l10n.profileYourProfile, style: context.display(20, weight: 700)),
               AnimatedSwitcher(
                 duration: Motion.fade,
                 child: Text(
-                  dirty ? 'Niezapisane zmiany' : 'Wszystko zapisane',
+                  dirty ? context.l10n.profileUnsaved : context.l10n.profileAllSaved,
                   key: ValueKey(dirty),
-                  style: context.mono(11, color: dirty ? context.colors.accent : context.colors.inkSoft),
+                  style: context.mono(11, color: dirty ? context.colors.ink : context.colors.inkSoft),
                 ),
               ),
             ],
@@ -347,11 +360,11 @@ class _TopBar extends StatelessWidget {
           duration: Motion.fade,
           child: FilledButton.icon(
             onPressed: dirty && !saving ? onSave : null,
-            style: FilledButton.styleFrom(backgroundColor: context.colors.accent, shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(backgroundColor: context.colors.ink, shape: const StadiumBorder()),
             icon: saving
                 ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.paper))
                 : const Icon(Icons.check_rounded, size: 18),
-            label: Text('Zapisz', style: context.display(15, weight: 600).copyWith(color: context.colors.paper)),
+            label: Text(context.l10n.commonSave, style: context.display(15, weight: 600).copyWith(color: context.colors.paper)),
           ),
         ),
       ],

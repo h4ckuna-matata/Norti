@@ -9,11 +9,12 @@ import 'presets.dart';
 
 // >------------------------------------------------------------------- Constants
 const _minContrast = 3.0;
-const _textureLabels = {
-  ProfileThemeTexture.none: 'Gładkie',
-  ProfileThemeTexture.grain: 'Ziarno',
-  ProfileThemeTexture.dots: 'Kropki',
-  ProfileThemeTexture.grid: 'Kratka',
+
+String _textureLabel(AppLocalizations t, ProfileThemeTexture texture) => switch (texture) {
+  ProfileThemeTexture.none => t.profileTextureNone,
+  ProfileThemeTexture.grain => t.profileTextureGrain,
+  ProfileThemeTexture.dots => t.profileTextureDots,
+  ProfileThemeTexture.grid => t.profileTextureGrid,
 };
 
 /// Ready-made looks, font, the three colors and the background texture.
@@ -26,18 +27,19 @@ class EditStyleTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = ProfileStyle.of(theme);
+    final t = context.l10n;
     return ListView(
       padding: const EdgeInsets.only(bottom: Space.xl * 2),
       children: [
         EditGroup(
-          title: 'Gotowe motywy',
+          title: t.profilePresets,
           padChild: false,
           child: ChoiceStrip(
             height: 136,
             children: [
               for (final p in themePresets)
                 ChoiceCard(
-                  label: p.name,
+                  label: presetName(t, p),
                   width: 84,
                   height: 108,
                   selected: usesPreset(theme, p),
@@ -48,7 +50,7 @@ class EditStyleTab extends StatelessWidget {
           ),
         ),
         EditGroup(
-          title: 'Czcionka',
+          title: t.profileFont,
           padChild: false,
           child: ChoiceStrip(
             height: 104,
@@ -70,22 +72,22 @@ class EditStyleTab extends StatelessWidget {
           ),
         ),
         EditGroup(
-          title: 'Kolory',
-          hint: 'Przeciągaj w próbniku: podgląd zmienia się na żywo.',
+          title: t.profileColors,
+          hint: t.profileColorsHint,
           child: Column(
             children: [
               _ColorRow(
-                label: 'Tło',
+                label: t.profileColorBackground,
                 hex: theme.bgColor,
                 onChanged: (c) => onChanged(theme.copyWith(bgColor: c)),
               ),
               _ColorRow(
-                label: 'Tekst',
+                label: t.profileColorText,
                 hex: theme.textColor,
                 onChanged: (c) => onChanged(theme.copyWith(textColor: c)),
               ),
               _ColorRow(
-                label: 'Akcent',
+                label: t.profileColorAccent,
                 hex: theme.accentColor,
                 onChanged: (c) => onChanged(theme.copyWith(accentColor: c)),
               ),
@@ -95,14 +97,14 @@ class EditStyleTab extends StatelessWidget {
           ),
         ),
         EditGroup(
-          title: 'Faktura tła',
+          title: t.profileTexture,
           padChild: false,
           child: ChoiceStrip(
             height: 100,
             children: [
-              for (final MapEntry(key: texture, value: label) in _textureLabels.entries)
+              for (final texture in ProfileThemeTexture.values)
                 ChoiceCard(
-                  label: label,
+                  label: _textureLabel(t, texture),
                   selected: theme.texture == texture,
                   onTap: () => onChanged(theme.copyWith(texture: texture)),
                   child: CustomPaint(
@@ -182,7 +184,7 @@ class _ColorRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: () => showColorPicker(
       context,
-      title: 'Kolor: ${label.toLowerCase()}',
+      title: context.l10n.profileColorPickerTitle(label.toLowerCase()),
       initial: hexColor(hex),
       onChanged: (c) => onChanged(colorHex(c)),
     ),
@@ -225,11 +227,11 @@ class _ContrastWarning extends StatelessWidget {
       children: [
         Icon(Icons.visibility_outlined, size: 20, color: context.colors.onWarning),
         Expanded(
-          child: Text('Tekst może być słabo czytelny na tym tle.', style: context.mono(12, color: context.colors.ink)),
+          child: Text(context.l10n.profileContrastWarning, style: context.mono(12, color: context.colors.ink)),
         ),
         TextButton(
           onPressed: onFix,
-          child: Text('Popraw', style: context.display(14, weight: 600).copyWith(color: context.colors.accent)),
+          child: Text(context.l10n.profileContrastFix, style: context.display(14, weight: 600).copyWith(color: context.colors.ink)),
         ),
       ],
     ),

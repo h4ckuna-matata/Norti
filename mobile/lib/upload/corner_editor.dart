@@ -49,12 +49,12 @@ class _CornerEditorState extends State<CornerEditor> {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xl),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.l, children: [
-      AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: widget.busy ? null : widget.onBack),
-      Text('Przesuń rogi na rogi pracy', style: context.mono(12)),
+      AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: widget.busy ? null : widget.onBack),
+      Text(context.l10n.uploadCornersHint, style: context.mono(12)),
       Expanded(child: LayoutBuilder(builder: (context, box) => _editor(box.biggest))),
       widget.busy
           ? const Center(child: CircularProgressIndicator())
-          : AppButton(label: 'Wyprostuj', onPressed: () => widget.onConfirm(_corners)),
+          : AppButton(label: context.l10n.uploadStraighten, onPressed: () => widget.onConfirm(_corners)),
     ]),
   );
 
@@ -85,7 +85,7 @@ class _CornerEditorState extends State<CornerEditor> {
               child: Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: OnPhoto.accentOnDark,
+                    color: OnPhoto.light,
                     shape: BoxShape.circle,
                     border: Border.fromBorderSide(BorderSide(color: OnPhoto.dark, width: 1.5)),
                   ),
@@ -152,7 +152,7 @@ class _CornerEditorState extends State<CornerEditor> {
           decoration: const BoxDecoration(
             color: OnPhoto.dark,
             shape: BoxShape.circle,
-            border: Border.fromBorderSide(BorderSide(color: OnPhoto.accentOnDark, width: 2)),
+            border: Border.fromBorderSide(BorderSide(color: OnPhoto.light, width: 2)),
           ),
           child: ClipOval(
             child: SizedBox.square(
@@ -189,7 +189,7 @@ class _QuadPainter extends CustomPainter {
     final outside = Path.combine(PathOperation.difference, Path()..addRect(photo), quad);
     canvas.drawPath(outside, Paint()..color = OnPhoto.scrim);
     canvas.drawPath(quad, Paint()
-      ..color = OnPhoto.accentOnDark
+      ..color = OnPhoto.light
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2);
   }

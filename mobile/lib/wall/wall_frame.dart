@@ -6,22 +6,33 @@ import '../ui/ui.dart';
 
 /// A frame around the artwork; widths in cm. Same values as WallFrame in the Android code.
 enum WallFrame {
-  none('brak', 0, 0, Colors.transparent),
-  black('czarna', 2, 0, frameBlack),
-  white('biała', 2, 0, frameWhite),
-  oak('dąb', 3, 0, frameOak),
-  walnut('orzech', 3, 0, frameWalnut),
-  gold('złota', 4, 0, frameGold),
-  metal('metal', 1, 0, frameMetal),
-  mat('passe-partout', 1.5, 6, frameBlack),
-  whiteMat('biała z passe-partout', 1.5, 6, frameWhite);
+  none(0, 0, Colors.transparent),
+  black(2, 0, frameBlack),
+  white(2, 0, frameWhite),
+  oak(3, 0, frameOak),
+  walnut(3, 0, frameWalnut),
+  gold(4, 0, frameGold),
+  metal(1, 0, frameMetal),
+  mat(1.5, 6, frameBlack),
+  whiteMat(1.5, 6, frameWhite);
 
-  const WallFrame(this.label, this.frameCm, this.matCm, this.color);
+  const WallFrame(this.frameCm, this.matCm, this.color);
 
-  final String label;
   final double frameCm;
   final double matCm;
   final Color color;
+
+  String label(AppLocalizations t) => switch (this) {
+    WallFrame.none => t.wallFrameNone,
+    WallFrame.black => t.wallFrameBlack,
+    WallFrame.white => t.wallFrameWhite,
+    WallFrame.oak => t.wallFrameOak,
+    WallFrame.walnut => t.wallFrameWalnut,
+    WallFrame.gold => t.wallFrameGold,
+    WallFrame.metal => t.wallFrameMetal,
+    WallFrame.mat => t.wallFrameMat,
+    WallFrame.whiteMat => t.wallFrameWhiteMat,
+  };
 
   double get padCm => frameCm + matCm;
 }
@@ -83,7 +94,7 @@ class FrameChips extends StatelessWidget {
                 color: f == selected ? OnPhoto.light : OnPhoto.scrim,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: Text(f.label, style: context.mono(12, color: f == selected ? OnPhoto.dark : OnPhoto.light)),
+              child: Text(f.label(context.l10n), style: context.mono(12, color: f == selected ? OnPhoto.dark : OnPhoto.light)),
             ),
           ),
         ),
