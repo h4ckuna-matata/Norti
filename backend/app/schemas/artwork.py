@@ -18,7 +18,6 @@ class ArtistSummary(BaseModel):
 class ArtworkCreate(BaseModel):
     # Image fields are set only by POST /artworks/{id}/image.
     city_id: int
-    blurhash: str | None = None
     description: str = ""
     width_cm: float = Field(gt=0)
     height_cm: float = Field(gt=0)
@@ -29,7 +28,6 @@ class ArtworkCreate(BaseModel):
 class ArtworkUpdate(BaseModel):
     # Non-nullable columns: omitted means "keep", explicit null is rejected (422).
     city_id: int = None
-    blurhash: str | None = None
     description: str = None
     width_cm: float = Field(default=None, gt=0)
     height_cm: float = Field(default=None, gt=0)

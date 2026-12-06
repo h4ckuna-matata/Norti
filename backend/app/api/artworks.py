@@ -92,12 +92,13 @@ def upload_artwork_image(
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Image too large")
     try:
-        image_path, thumb_path, width, height = save_artwork_image(data)
+        image_path, thumb_path, width, height, hash_ = save_artwork_image(data)
     except InvalidImage as e:
         raise HTTPException(400, str(e))
     old_files = (artwork.image_url, artwork.thumbnail_url)
     artwork.image_url, artwork.thumbnail_url = image_path, thumb_path
     artwork.image_width_px, artwork.image_height_px = width, height
+    artwork.blurhash = hash_
     db.commit()
     delete_media_files(*old_files)
     return artwork

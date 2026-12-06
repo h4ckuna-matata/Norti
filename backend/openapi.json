@@ -1376,17 +1376,6 @@
             "type": "integer",
             "title": "City Id"
           },
-          "blurhash": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Blurhash"
-          },
           "description": {
             "type": "string",
             "title": "Description",
@@ -1636,17 +1625,6 @@
           "city_id": {
             "type": "integer",
             "title": "City Id"
-          },
-          "blurhash": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Blurhash"
           },
           "description": {
             "type": "string",
