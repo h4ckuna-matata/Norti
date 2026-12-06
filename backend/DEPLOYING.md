@@ -56,25 +56,26 @@ Or put `API_BASE_URL=https://api.example.com` in `mobile/.env`. The chat switche
 
 ## Demo data (optional)
 
-The seeding script (`scripts/faker.py`) and the paintings folder are not in the image. Seed a local database, then copy it to the server:
+The seeding script (`scripts/faker.py`) and the paintings folder (~260 MB) are not in the image. Copy them into the running container and run the script there. It writes to the live database and media volumes, and does nothing if the database already has artworks.
 
 ```bash
 # on your laptop, from the repo root
-rm -f backend/data/app.db && rm -rf backend/media/*
-(cd backend && uv run alembic upgrade head)
-uv run --project backend python scripts/faker.py --images-dir backend/data/met_paintings
-tar czf seed.tgz -C backend data/app.db media
+tar czf seed.tgz scripts/faker.py -C backend/data met_paintings
 scp seed.tgz root@<vps-ip>:/tmp/
 ```
 
 ```bash
 # on the VPS
-docker ps                                 # find the container name of the app
-docker cp /tmp/seed.tgz <container>:/tmp/
-docker exec <container> tar xzf /tmp/seed.tgz -C /app
+docker ps                                 # find the app's container name
+docker cp /tmp/seed.tgz e27944521c3a:/tmp/
+docker exec e27944521c3a tar xzf /tmp/seed.tgz -C /tmp
+docker exec -w /app -e PYTHONPATH=/app e27944521c3a python /tmp/scripts/faker.py --images-dir /tmp/met_paintings
+docker exec e27944521c3a rm -rf /tmp/seed.tgz /tmp/scripts /tmp/met_paintings
 ```
 
-Then **Restart** the app in Coolify. This replaces the server's database: every account and artwork already on it is lost.
+It should print `Inserted 5 fake profiles and 100 artworks.` A `Corrupt EXIF data` warning is harmless. Every fake account has the password `password123`.
+
+To seed again from scratch, the database must be empty: stop the app, clear both volumes, start it (migrations recreate the tables), then repeat.
 
 ## Notes
 
