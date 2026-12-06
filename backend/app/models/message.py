@@ -13,6 +13,7 @@ from app.models.profile import Profile
 class MessageKind(enum.StrEnum):
     text = "text"
     buy_request = "buy_request"
+    like = "like"
 
 
 class Message(Base):

@@ -7,7 +7,8 @@ part 'message_kind.g.dart';
 @JsonEnum(alwaysCreate: true, valueField: 'value')
 enum MessageKind {
   text("text"),
-  buyRequest("buy_request");
+  buyRequest("buy_request"),
+  like("like");
 
   const MessageKind(this.value);
 

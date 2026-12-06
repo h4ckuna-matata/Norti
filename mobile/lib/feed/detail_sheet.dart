@@ -7,6 +7,7 @@ import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_format.dart';
+import 'like_button.dart';
 
 Future<void> showDetailSheet(BuildContext context, ArtworkOut work) =>
     showAppSheet(context, DetailSheet(work: work));
@@ -57,6 +58,11 @@ class DetailSheet extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(right: Space.m),
             child: _BuyRequestButton(work: work),
+          ),
+        if (meId != null && meId != work.artist.id)
+          Padding(
+            padding: const EdgeInsets.only(right: Space.m),
+            child: LikeButton(work: work),
           ),
       ]),
     );

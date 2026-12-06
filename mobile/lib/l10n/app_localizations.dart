@@ -491,6 +491,42 @@ abstract class AppLocalizations {
   /// **'Zapytanie o zakup'**
   String get chatPurchaseInquiry;
 
+  /// No description provided for @chatLikeHeader.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name} polubił'**
+  String chatLikeHeader(String name);
+
+  /// No description provided for @chatLikeMessage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta praca mi się podoba.'**
+  String get chatLikeMessage;
+
+  /// No description provided for @feedLike.
+  ///
+  /// In pl, this message translates to:
+  /// **'Polub'**
+  String get feedLike;
+
+  /// No description provided for @feedLiked.
+  ///
+  /// In pl, this message translates to:
+  /// **'Polubiono'**
+  String get feedLiked;
+
+  /// No description provided for @feedLikeAlreadySent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta praca jest już polubiona.'**
+  String get feedLikeAlreadySent;
+
+  /// No description provided for @feedLikeFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się polubić pracy. Spróbuj ponownie.'**
+  String get feedLikeFailed;
+
   /// No description provided for @chatReserve.
   ///
   /// In pl, this message translates to:

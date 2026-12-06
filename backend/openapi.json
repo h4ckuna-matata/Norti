@@ -1538,6 +1538,15 @@
               "format": "uuid",
               "title": "Artwork Id"
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MessageKind",
+              "default": "buy_request"
+            }
           }
         ],
         "responses": {
@@ -2116,7 +2125,8 @@
         "type": "string",
         "enum": [
           "text",
-          "buy_request"
+          "buy_request",
+          "like"
         ],
         "title": "MessageKind"
       },

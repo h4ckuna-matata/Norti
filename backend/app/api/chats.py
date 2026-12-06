@@ -79,6 +79,8 @@ def send_message(
         raise HTTPException(404, "Artwork not found")
     if body.kind == MessageKind.buy_request:
         check_buy_request(db, artwork, me.id, profile_id)
+    if body.kind == MessageKind.like:
+        check_like(db, artwork, me.id, profile_id)
     message = Message(sender_id=me.id, recipient_id=profile_id, **body.model_dump())
     db.add(message)
     db.commit()
@@ -93,22 +95,32 @@ def check_buy_request(db: Session, artwork: Artwork, buyer_id: uuid.UUID, recipi
         raise HTTPException(400, "Buy requests go to the artwork's artist")
     if artwork.status != ArtworkStatus.available:
         raise HTTPException(400, "Artwork is not available")
-    if buy_request_sent(db, buyer_id, artwork.id):
+    if kind_sent(db, MessageKind.buy_request, buyer_id, artwork.id):
         raise HTTPException(409, "Buy request already sent")
 
 
-def buy_request_sent(db: Session, buyer_id: uuid.UUID, artwork_id: uuid.UUID) -> bool:
+def check_like(db: Session, artwork: Artwork, sender_id: uuid.UUID, recipient_id: uuid.UUID) -> None:
+    if artwork.artist_id != recipient_id:
+        raise HTTPException(400, "Likes go to the artwork's artist")
+    if kind_sent(db, MessageKind.like, sender_id, artwork.id):
+        raise HTTPException(409, "Artwork already liked")
+
+
+def kind_sent(db: Session, kind: MessageKind, sender_id: uuid.UUID, artwork_id: uuid.UUID) -> bool:
     query = select(Message.id).where(
-        Message.kind == MessageKind.buy_request, Message.sender_id == buyer_id, Message.artwork_id == artwork_id
+        Message.kind == kind, Message.sender_id == sender_id, Message.artwork_id == artwork_id
     )
     return db.scalar(query.limit(1)) is not None
 
 
 @router.get("/buy-requests/{artwork_id}", operation_id="getBuyRequestStatus")
 def get_buy_request_status(
-    artwork_id: uuid.UUID, me: Profile = Depends(get_current_profile), db: Session = Depends(get_db)
+    artwork_id: uuid.UUID,
+    kind: MessageKind = MessageKind.buy_request,
+    me: Profile = Depends(get_current_profile),
+    db: Session = Depends(get_db),
 ) -> BuyRequestStatus:
-    return BuyRequestStatus(sent=buy_request_sent(db, me.id, artwork_id))
+    return BuyRequestStatus(sent=kind_sent(db, kind, me.id, artwork_id))
 
 
 @router.websocket("/ws")

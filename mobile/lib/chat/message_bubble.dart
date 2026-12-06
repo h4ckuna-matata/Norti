@@ -15,6 +15,7 @@ class MessageBubble extends StatelessWidget {
   const MessageBubble({
     super.key,
     required this.line,
+    required this.senderName,
     required this.showTime,
     required this.onArtworkTap,
     required this.onRetry,
@@ -22,6 +23,7 @@ class MessageBubble extends StatelessWidget {
   });
 
   final ChatLine line;
+  final String senderName; // shown in a like's header
   final bool showTime;
   final ValueChanged<ArtworkSummary> onArtworkTap;
   final VoidCallback onRetry;
@@ -33,25 +35,30 @@ class MessageBubble extends StatelessWidget {
     final sending = line.pending != null && !failed;
     final artwork = line.artwork;
     final purchaseRequest = line.kind == MessageKind.buyRequest;
+    final header = switch (line.kind) {
+      MessageKind.buyRequest => (Icons.shopping_bag_outlined, context.l10n.chatPurchaseInquiry),
+      MessageKind.like => (Icons.favorite_border, context.l10n.chatLikeHeader(senderName)),
+      _ => null,
+    };
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _maxWidthShare),
       decoration: BoxDecoration(
         color: line.mine ? context.colors.ink : context.colors.paper,
-        border: Border.all(color: purchaseRequest ? context.colors.ink : context.colors.ink, width: purchaseRequest ? 2 : 1),
+        border: Border.all(color: context.colors.ink, width: header != null ? 2 : 1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.s, children: [
-        if (purchaseRequest)
+        if (header != null)
           Row(spacing: Space.xs, children: [
-            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? context.colors.paper : context.colors.ink),
-            Text(context.l10n.chatPurchaseInquiry.toUpperCase(), style: context.mono(10, color: line.mine ? context.colors.paper : context.colors.ink)),
+            Icon(header.$1, size: 15, color: line.mine ? context.colors.paper : context.colors.ink),
+            Flexible(child: Text(header.$2.toUpperCase(), style: context.mono(10, color: line.mine ? context.colors.paper : context.colors.ink))),
           ]),
         if (artwork != null)
           GestureDetector(
             onTap: () => onArtworkTap(artwork),
             child: ArtworkThumb(path: artwork.thumbnailUrl, size: _thumbSize),
           ),
-        Text(messageText(line.kind, line.body, artwork, context.l10n), style: context.display(15).copyWith(color: line.mine ? context.colors.paper : context.colors.ink, height: 1.3)),
+        if (line.kind != MessageKind.like) Text(messageText(line.kind, line.body, artwork, context.l10n), style: context.display(15).copyWith(color: line.mine ? context.colors.paper : context.colors.ink, height: 1.3)),
       ]),
     );
     return Align(

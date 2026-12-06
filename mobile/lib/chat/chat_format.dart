@@ -57,9 +57,10 @@ String shortTime(DateTime at, DateTime now, AppLocalizations l) {
   return (t.year == n.year ? DateFormat.Md(l.localeName) : DateFormat.yMd(l.localeName)).format(t);
 }
 
-/// In: a message's kind, stored body and artwork. Out: the text to show; a purchase offer is
-/// rebuilt in the reader's language, since the stored body is in the sender's.
+/// In: a message's kind, stored body and artwork. Out: the text to show; a purchase offer or a like
+/// is rebuilt in the reader's language, since the stored body is in the sender's.
 String messageText(MessageKind kind, String body, ArtworkSummary? artwork, AppLocalizations l) {
+  if (kind == MessageKind.like) return l.chatLikeMessage;
   if (kind != MessageKind.buyRequest) return body;
   final price = artwork?.price;
   return price == null ? l.feedOfferMessage : l.feedOfferMessageWithPrice('$price');

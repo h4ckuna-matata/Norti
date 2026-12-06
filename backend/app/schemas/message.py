@@ -9,7 +9,10 @@ from app.schemas.artwork import ArtistSummary
 
 # >------------------------------------------------------------------- Constants
 MAX_BODY_CHARS = 2000
-DEFAULT_BUY_REQUEST_BODY = "I would like to buy this artwork."
+DEFAULT_BODIES = {
+    MessageKind.buy_request: "I would like to buy this artwork.",
+    MessageKind.like: "I like this artwork.",
+}
 
 # SQLite returns naive datetimes; they are UTC, and clients need to know it.
 UtcDatetime = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=UTC))]
@@ -23,10 +26,10 @@ class MessageCreate(BaseModel):
 
     @model_validator(mode="after")
     def check_kind(self):
-        if self.kind == MessageKind.buy_request:
+        if self.kind in DEFAULT_BODIES:
             if self.artwork_id is None:
-                raise ValueError("A buy request needs artwork_id")
-            self.body = self.body or DEFAULT_BUY_REQUEST_BODY
+                raise ValueError(f"A {self.kind} message needs artwork_id")
+            self.body = self.body or DEFAULT_BODIES[self.kind]
         elif self.body is None:
             raise ValueError("body is required")
         return self

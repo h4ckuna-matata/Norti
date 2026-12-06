@@ -83,6 +83,17 @@
   "chatInboxEmpty": "Nie masz jeszcze rozmów.",
   "chatInboxError": "Nie udało się pobrać rozmów. Spróbuj ponownie.",
   "chatPurchaseInquiry": "Zapytanie o zakup",
+  "chatLikeHeader": "{name} polubił",
+  "@chatLikeHeader": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "chatLikeMessage": "Ta praca mi się podoba.",
+  "feedLike": "Polub",
+  "feedLiked": "Polubiono",
+  "feedLikeAlreadySent": "Ta praca jest już polubiona.",
+  "feedLikeFailed": "Nie udało się polubić pracy. Spróbuj ponownie.",
   "chatReserve": "Zarezerwuj",
   "chatMarkSold": "Oznacz jako sprzedaną",
   "chatNotSent": "Nie wysłano. Dotknij, by ponowić.",
