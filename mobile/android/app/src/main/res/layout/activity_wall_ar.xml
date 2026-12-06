@@ -36,8 +36,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="6dp"
             android:textColor="@color/paper"
-            android:textSize="10sp"
-            android:visibility="gone" />
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/undo"

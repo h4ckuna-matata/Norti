@@ -392,7 +392,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadTipsNote.
   ///
   /// In pl, this message translates to:
-  /// **'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.'**
+  /// **'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie.'**
   String get uploadTipsNote;
 
   /// No description provided for @uploadTakePhoto.

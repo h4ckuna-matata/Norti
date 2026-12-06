@@ -66,7 +66,7 @@
   "uploadPhotoFailed": "Nie udało się wczytać zdjęcia.",
   "uploadTipsTitle": "Sfotografuj pracę",
   "uploadTipsSteps": "1. Światło dzienne, bez lampy błyskowej.\n2. Połóż pracę na ciemnym, gładkim tle.\n3. Telefon równo nad pracą, cała praca w kadrze.",
-  "uploadTipsNote": "Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.",
+  "uploadTipsNote": "Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie.",
   "uploadTakePhoto": "Zrób zdjęcie",
   "uploadPickGallery": "Wybierz z galerii",
   "uploadCornersHint": "Przesuń rogi na rogi pracy",

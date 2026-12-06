@@ -91,7 +91,7 @@ class EditGalleryTab extends ConsumerWidget {
                   label: _layoutLabel(context.l10n, layout),
                   selected: theme.galleryLayout == layout,
                   onTap: () => onChanged(theme.copyWith(galleryLayout: layout)),
-                  child: Icon(icon, size: 34, color: theme.galleryLayout == layout ? context.colors.accent : context.colors.inkSoft),
+                  child: Icon(icon, size: 34, color: theme.galleryLayout == layout ? context.colors.ink : context.colors.inkSoft),
                 ),
             ],
           ),
@@ -125,7 +125,7 @@ class EditGalleryTab extends ConsumerWidget {
                   value: theme.galleryGap.toDouble(),
                   max: 16,
                   divisions: 8,
-                  activeColor: context.colors.accent,
+                  activeColor: context.colors.ink,
                   onChanged: (v) => onChanged(theme.copyWith(galleryGap: v.round())),
                 ),
               ),
@@ -221,7 +221,7 @@ class _WorkPickerState extends State<_WorkPicker> {
                       if (_picked.contains(w.id)) ...[
                         DecoratedBox(
                           decoration: BoxDecoration(
-                            border: Border.all(color: context.colors.accent, width: 3),
+                            border: Border.all(color: context.colors.ink, width: 3),
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
@@ -230,7 +230,7 @@ class _WorkPickerState extends State<_WorkPicker> {
                           left: 6,
                           child: CircleAvatar(
                             radius: 12,
-                            backgroundColor: context.colors.accent,
+                            backgroundColor: context.colors.ink,
                             child: widget.max == 1
                                 ? Icon(Icons.check, size: 14, color: context.colors.paper)
                                 : Text('${_picked.indexOf(w.id) + 1}', style: context.mono(12, color: context.colors.paper)),

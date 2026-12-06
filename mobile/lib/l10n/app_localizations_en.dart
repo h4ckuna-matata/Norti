@@ -168,7 +168,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadTipsNote =>
-      'Next you\'ll mark the artwork\'s corners and the app will straighten the photo. Colors stay unchanged.';
+      'Next you\'ll mark the artwork\'s corners and the app will straighten the photo.';
 
   @override
   String get uploadTakePhoto => 'Take a photo';

@@ -117,10 +117,14 @@ class _UploadFormState extends ConsumerState<UploadForm> {
   Widget _topBar() => Row(children: [
     AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: _sending ? null : widget.onBack),
     Expanded(child: Text(context.l10n.uploadNewArtwork, style: context.mono(12), textAlign: TextAlign.center)),
-    AppButton(label: context.l10n.uploadRescan, kind: AppButtonKind.quiet, onPressed: _sending ? null : widget.onRescan),
+    AppIconButton(
+      icon: Icons.refresh,
+      tooltip: context.l10n.uploadRescan,
+      onPressed: _sending ? null : widget.onRescan,
+    ),
   ]);
 
-  Widget _preview() => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+  Widget _preview() => Column(spacing: Space.xs, children: [
     Container(
       height: 236,
       color: const Color(0xFF2B2622),
@@ -147,10 +151,19 @@ class _UploadFormState extends ConsumerState<UploadForm> {
         ),
       ]),
       if (_heightFromScan && _height.text.isNotEmpty)
-        Text(context.l10n.uploadHeightFromScan, style: context.mono(10, color: context.colors.accent)),
-      Row(spacing: Space.s, children: [
-        _choice(context.l10n.uploadForSale, _selling, () => setState(() => _selling = true)),
-        _choice(context.l10n.uploadJustShowing, !_selling, () => setState(() => _selling = false)),
+        Text(context.l10n.uploadHeightFromScan, style: context.mono(10, color: context.colors.ink)),
+      Row(children: [
+        Expanded(
+          child: Text(
+            _selling ? context.l10n.uploadForSale : context.l10n.uploadJustShowing,
+            style: context.mono(12),
+          ),
+        ),
+        Switch(
+          value: _selling,
+          activeTrackColor: context.colors.ink,
+          onChanged: (v) => setState(() => _selling = v),
+        ),
       ]),
       if (_selling) _number(_price, context.l10n.uploadPriceLabel, decimal: false),
       DropdownButtonFormField<int>(
@@ -171,16 +184,6 @@ class _UploadFormState extends ConsumerState<UploadForm> {
         onChanged: onChanged,
       );
 
-  Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label, style: context.mono(12, color: selected ? context.colors.paper : context.colors.ink)),
-    selected: selected,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    selectedColor: context.colors.ink,
-    backgroundColor: context.colors.paper,
-    shape: RoundedRectangleBorder(side: BorderSide(color: context.colors.ink)),
-  );
-
   InputDecoration _label(String text) => InputDecoration(labelText: text, labelStyle: context.mono(11));
 }
 
@@ -197,7 +200,7 @@ class _SendingOverlay extends StatelessWidget {
       color: context.colors.paper,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
         Text(context.l10n.uploadSending, style: context.display(18, weight: 600)),
-        LinearProgressIndicator(color: context.colors.accent),
+        LinearProgressIndicator(color: context.colors.ink),
       ]),
     ),
   );

@@ -100,9 +100,6 @@ class WallRenderer(private val listener: Listener, private val typeface: Typefac
     private var hungSource: WallSource? = null
     private var debugAt = 0L
 
-    /** Debug builds: reports what finds the wall, a few times a second, through [Listener.onDebug]. */
-    @Volatile var debug = false
-
     private var hasView = false
     private val proj = FloatArray(16)
     private val view = FloatArray(16)
@@ -440,16 +437,21 @@ class WallRenderer(private val listener: Listener, private val typeface: Typefac
 
     private fun reportDebug() {
         val now = System.currentTimeMillis()
-        if (!debug || now - debugAt < DEBUG_MS) return
+        if (now - debugAt < DEBUG_MS) return
         debugAt = now
         val wall = when (phase) {
-            WallPhase.SCANNING -> "scanning"
-            WallPhase.AIMING -> aim?.let { a -> "wall ${a.source} · ${distance(a.point)}" }
-                ?: if (lineStart != null) "marking floor line" else "no wall"
-            WallPhase.PLACED -> "hung via $hungSource · ${artPose()?.let { distance(it.translation) } ?: "-"}"
+            WallPhase.SCANNING -> "skanuję"
+            WallPhase.AIMING -> aim?.let { a -> "ściana ${sourceText(a.source)} · ${distance(a.point)}" }
+                ?: if (lineStart != null) "zaznaczam linię podłogi" else "brak ściany"
+            WallPhase.PLACED -> "powieszone ${hungSource?.let(::sourceText) ?: ""} · ${artPose()?.let { distance(it.translation) } ?: "-"}"
         }
-        val floor = if (finder.floorSeen) "seen, phone %.2f m up".format(eye[1] - finder.floorY) else "guessed"
-        listener.onDebug("$wall\nfloor $floor")
+        val floor = if (finder.floorSeen) "widoczna, telefon %.2f m nad nią".format(eye[1] - finder.floorY) else "szacowana"
+        listener.onDebug("$wall\npodłoga $floor")
+    }
+
+    private fun sourceText(source: WallSource) = when (source) {
+        WallSource.PLANE -> "z płaszczyzny"
+        WallSource.FLOOR -> "z linii podłogi"
     }
 
     // Metres from the phone, to check the scale against a tape measure.

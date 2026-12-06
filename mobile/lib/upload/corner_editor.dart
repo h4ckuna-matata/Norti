@@ -85,7 +85,7 @@ class _CornerEditorState extends State<CornerEditor> {
               child: Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: OnPhoto.accentOnDark,
+                    color: OnPhoto.light,
                     shape: BoxShape.circle,
                     border: Border.fromBorderSide(BorderSide(color: OnPhoto.dark, width: 1.5)),
                   ),
@@ -152,7 +152,7 @@ class _CornerEditorState extends State<CornerEditor> {
           decoration: const BoxDecoration(
             color: OnPhoto.dark,
             shape: BoxShape.circle,
-            border: Border.fromBorderSide(BorderSide(color: OnPhoto.accentOnDark, width: 2)),
+            border: Border.fromBorderSide(BorderSide(color: OnPhoto.light, width: 2)),
           ),
           child: ClipOval(
             child: SizedBox.square(
@@ -189,7 +189,7 @@ class _QuadPainter extends CustomPainter {
     final outside = Path.combine(PathOperation.difference, Path()..addRect(photo), quad);
     canvas.drawPath(outside, Paint()..color = OnPhoto.scrim);
     canvas.drawPath(quad, Paint()
-      ..color = OnPhoto.accentOnDark
+      ..color = OnPhoto.light
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2);
   }

@@ -28,7 +28,7 @@ void main() {
     final style = ProfileStyle.plain(_loud, darkColors);
     expect(style.bg, darkColors.paper);
     expect(style.text, darkColors.ink);
-    expect(style.accent, darkColors.accent);
+    expect(style.accent, darkColors.ink);
     expect(style.theme.font, ProfileThemeFont.bricolage);
     expect(style.theme.texture, ProfileThemeTexture.none);
     expect(style.theme.galleryLayout, ProfileThemeGalleryLayout.masonry);

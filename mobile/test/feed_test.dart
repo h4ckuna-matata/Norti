@@ -118,8 +118,6 @@ void main() {
         home: Scaffold(
           body: ArtworkHeader(
             work: fixtureArtworks.first,
-            index: 0,
-            count: 100,
             top: 0,
             on: onColor(OnPhoto.light),
           ),
@@ -127,7 +125,6 @@ void main() {
       ),
     ));
 
-    expect(find.text('1/100'), findsOneWidget);
     expect(tester.widget<Text>(find.text('Alex Morgan')).maxLines, 1);
     expect(find.text('Kraków'), findsOneWidget);
     expect(tester.takeException(), isNull);

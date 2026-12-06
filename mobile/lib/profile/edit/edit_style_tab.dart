@@ -231,7 +231,7 @@ class _ContrastWarning extends StatelessWidget {
         ),
         TextButton(
           onPressed: onFix,
-          child: Text(context.l10n.profileContrastFix, style: context.display(14, weight: 600).copyWith(color: context.colors.accent)),
+          child: Text(context.l10n.profileContrastFix, style: context.display(14, weight: 600).copyWith(color: context.colors.ink)),
         ),
       ],
     ),

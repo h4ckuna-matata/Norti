@@ -37,14 +37,14 @@ class MessageBubble extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _maxWidthShare),
       decoration: BoxDecoration(
         color: line.mine ? context.colors.ink : context.colors.paper,
-        border: Border.all(color: purchaseRequest ? context.colors.accent : context.colors.ink, width: purchaseRequest ? 2 : 1),
+        border: Border.all(color: purchaseRequest ? context.colors.ink : context.colors.ink, width: purchaseRequest ? 2 : 1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.s, children: [
         if (purchaseRequest)
           Row(spacing: Space.xs, children: [
-            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? context.colors.accentOnInk : context.colors.accent),
-            Text(context.l10n.chatPurchaseInquiry.toUpperCase(), style: context.mono(10, color: line.mine ? context.colors.accentOnInk : context.colors.accent)),
+            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? context.colors.paper : context.colors.ink),
+            Text(context.l10n.chatPurchaseInquiry.toUpperCase(), style: context.mono(10, color: line.mine ? context.colors.paper : context.colors.ink)),
           ]),
         if (artwork != null)
           GestureDetector(
@@ -83,7 +83,7 @@ class MessageBubble extends StatelessWidget {
           if (failed)
             GestureDetector(
               onTap: onRetry,
-              child: _Note(context.l10n.chatNotSent, color: context.colors.accent),
+              child: _Note(context.l10n.chatNotSent, color: context.colors.ink),
             )
           else if (showTime)
             _Note(sending ? context.l10n.chatSending : clock(line.at)),

@@ -118,7 +118,7 @@ class _EditTextTabState extends State<EditTextTab> {
           child: SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: widget.profile.openForCommissions,
-            activeTrackColor: context.colors.accent,
+            activeTrackColor: context.colors.ink,
             onChanged: (v) => widget.onChanged(widget.profile.copyWith(openForCommissions: v)),
             title: Text(t.profileOpenForCommissions, style: context.display(16, weight: 500)),
             subtitle: Text(t.profileCommissionsHint, style: context.mono(11)),

@@ -168,7 +168,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get uploadTipsNote =>
-      'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.';
+      'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie.';
 
   @override
   String get uploadTakePhoto => 'Zrób zdjęcie';

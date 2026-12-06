@@ -100,7 +100,7 @@ class AccessibilityScreen extends ConsumerWidget {
           max: 2,
           divisions: 4,
           label: percent,
-          activeColor: context.colors.accent,
+          activeColor: context.colors.ink,
           onChanged: onChanged,
         ),
         Text(
@@ -115,7 +115,7 @@ class AccessibilityScreen extends ConsumerWidget {
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: value,
-        activeTrackColor: context.colors.accent,
+        activeTrackColor: context.colors.ink,
         onChanged: onChanged,
         title: Text(title, style: context.display(16, weight: 500)),
         subtitle: Text(subtitle, style: context.mono(11)),

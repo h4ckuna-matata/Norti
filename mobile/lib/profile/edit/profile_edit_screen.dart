@@ -263,7 +263,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
             controller: _tabs,
             labelColor: context.colors.ink,
             unselectedLabelColor: context.colors.inkSoft,
-            indicatorColor: context.colors.accent,
+            indicatorColor: context.colors.ink,
             indicatorWeight: 3,
             labelPadding: EdgeInsets.zero,
             labelStyle: context.display(12.5, weight: 600),
@@ -349,7 +349,7 @@ class _TopBar extends StatelessWidget {
                 child: Text(
                   dirty ? context.l10n.profileUnsaved : context.l10n.profileAllSaved,
                   key: ValueKey(dirty),
-                  style: context.mono(11, color: dirty ? context.colors.accent : context.colors.inkSoft),
+                  style: context.mono(11, color: dirty ? context.colors.ink : context.colors.inkSoft),
                 ),
               ),
             ],
@@ -360,7 +360,7 @@ class _TopBar extends StatelessWidget {
           duration: Motion.fade,
           child: FilledButton.icon(
             onPressed: dirty && !saving ? onSave : null,
-            style: FilledButton.styleFrom(backgroundColor: context.colors.accent, shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(backgroundColor: context.colors.ink, shape: const StadiumBorder()),
             icon: saving
                 ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.paper))
                 : const Icon(Icons.check_rounded, size: 18),

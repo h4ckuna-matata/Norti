@@ -80,13 +80,13 @@ class _CitySheet extends ConsumerWidget {
     required CityOut? city,
     String? detail,
   }) {
-    final color = selected ? context.colors.accent : context.colors.ink;
+    final color = selected ? context.colors.ink : context.colors.ink;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
       leading: Icon(icon, color: color),
       title: Text(label, style: context.display(16, weight: selected ? 700 : 500).copyWith(color: color)),
       subtitle: detail == null ? null : Text(detail, style: context.mono(11)),
-      trailing: selected ? Icon(Icons.check, color: context.colors.accent) : null,
+      trailing: selected ? Icon(Icons.check, color: context.colors.ink) : null,
       onTap: () => Navigator.pop(context, (city: city)),
     );
   }

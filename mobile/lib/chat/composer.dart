@@ -93,7 +93,7 @@ class _PinnedArtwork extends StatelessWidget {
     ArtworkThumb(path: work.thumbnailUrl, size: 44),
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.l10n.chatPinnedArtwork.toUpperCase(), style: context.mono(10, color: context.colors.accent).copyWith(letterSpacing: 1)),
+        Text(context.l10n.chatPinnedArtwork.toUpperCase(), style: context.mono(10, color: context.colors.ink).copyWith(letterSpacing: 1)),
         Text(titleOf(context.l10n, work), style: context.display(15, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     ),

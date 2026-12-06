@@ -64,8 +64,8 @@ class ArtworkPage extends ConsumerWidget {
                     onZoomChanged: onZoomChanged,
                   ),
           ),
-          FadeVisibility(visible: visible, child: ArtworkHeader(work: work, index: index, count: count, top: top, on: colors)),
-          Positioned(left: 0, right: 0, bottom: 0, child: FadeVisibility(visible: visible, child: ArtworkFooter(work: work, on: colors))),
+          FadeVisibility(visible: visible, child: ArtworkHeader(work: work, top: top, on: colors)),
+          Positioned(left: 0, right: 0, bottom: 0, child: FadeVisibility(visible: visible, child: ArtworkFooter(work: work, index: index, count: count, on: colors))),
         ]),
       ),
     );

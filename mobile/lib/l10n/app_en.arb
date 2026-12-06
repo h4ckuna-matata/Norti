@@ -49,7 +49,7 @@
   "uploadPhotoFailed": "Couldn't load the photo.",
   "uploadTipsTitle": "Photograph your artwork",
   "uploadTipsSteps": "1. Daylight, no flash.\n2. Lay the artwork on a dark, plain background.\n3. Hold the phone level above it, with the whole artwork in frame.",
-  "uploadTipsNote": "Next you'll mark the artwork's corners and the app will straighten the photo. Colors stay unchanged.",
+  "uploadTipsNote": "Next you'll mark the artwork's corners and the app will straighten the photo.",
   "uploadTakePhoto": "Take a photo",
   "uploadPickGallery": "Choose from gallery",
   "uploadCornersHint": "Drag the corners onto the artwork's corners",

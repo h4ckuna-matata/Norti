@@ -11,8 +11,11 @@ ThemeData buildTheme(AppColors c, Brightness brightness) {
   return ThemeData(
     brightness: brightness,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: c.accent,
+      seedColor: c.ink,
+      dynamicSchemeVariant: DynamicSchemeVariant.monochrome, // black and white, no tint
       brightness: brightness,
+      primary: c.ink,
+      onPrimary: c.paper,
       surface: c.paper,
     ),
     extensions: [c],

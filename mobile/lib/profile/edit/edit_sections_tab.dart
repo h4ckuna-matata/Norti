@@ -102,7 +102,7 @@ class _SectionRow extends StatelessWidget {
             ),
             Icon(_icons[section], color: context.colors.ink),
             Expanded(child: Text(sectionLabel(context.l10n, section), style: context.display(16, weight: 500))),
-            Switch(value: shown, activeTrackColor: context.colors.accent, onChanged: onToggle),
+            Switch(value: shown, activeTrackColor: context.colors.ink, onChanged: onToggle),
           ],
         ),
       ),

@@ -19,13 +19,11 @@ const headerHeight = 68.0;
 /// In: context. Out: footer height, grown with the text size (70 = its four lines at 100%) and the system nav bar.
 double footerHeightOf(BuildContext context) => textHeight(context, 104, 70) + MediaQuery.viewPaddingOf(context).bottom;
 
-/// Artist name on the left; actions and page dots on the right.
+/// Artist name on the left; actions on the right.
 class ArtworkHeader extends ConsumerWidget {
-  const ArtworkHeader({super.key, required this.work, required this.index, required this.count, required this.top, required this.on});
+  const ArtworkHeader({super.key, required this.work, required this.top, required this.on});
 
   final ArtworkOut work;
-  final int index;
-  final int count;
   final double top;
   final OnColor on;
 
@@ -60,17 +58,11 @@ class ArtworkHeader extends ConsumerWidget {
           offset: const Offset(0, -Space.s), // compact touch area, as for the menu button
           child: Theme(
             data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                action(Icons.view_in_ar_outlined, t.feedViewOnWall,
-                    work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
-                action(Icons.wallpaper_outlined, t.feedSetWallpaper, () => _setWallpaper(context, ref, work)),
-                action(Icons.chat_bubble_outline, t.feedMessageArtist, () => context.push(chatAboutWork(work))),
-              ]),
-              Padding(
-                padding: const EdgeInsets.only(right: Space.s),
-                child: PageDots(count: count, index: index, color: on.main),
-              ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              action(Icons.view_in_ar_outlined, t.feedViewOnWall,
+                  work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
+              action(Icons.wallpaper_outlined, t.feedSetWallpaper, () => _setWallpaper(context, ref, work)),
+              action(Icons.chat_bubble_outline, t.feedMessageArtist, () => context.push(chatAboutWork(work))),
             ]),
           ),
         ),
@@ -121,11 +113,13 @@ class _HandleAndCity extends ConsumerWidget {
   }
 }
 
-/// Tags, title and description below the artwork; tap opens the details.
+/// Tags with the artist's page dots, title and description below the artwork; tap opens the details.
 class ArtworkFooter extends StatelessWidget {
-  const ArtworkFooter({super.key, required this.work, required this.on});
+  const ArtworkFooter({super.key, required this.work, required this.index, required this.count, required this.on});
 
   final ArtworkOut work;
+  final int index;
+  final int count;
   final OnColor on;
 
   @override
@@ -139,9 +133,14 @@ class ArtworkFooter extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(Space.xl, 10, Space.xl, 14 + MediaQuery.viewPaddingOf(context).bottom),
           child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
-            if (work.tags.isNotEmpty)
-              Text(tagsLine(work.tags.take(2)).toUpperCase(),
-                  style: context.mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (work.tags.isNotEmpty || count > 1)
+              Row(children: [
+                Expanded(
+                  child: Text(tagsLine(work.tags.take(2)).toUpperCase(),
+                      style: context.mono(11, color: on.main).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                if (count > 1) PageDots(count: count, index: index, color: on.main),
+              ]),
             Text(titleOf(context.l10n, work), style: context.display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
             if (description.isNotEmpty)
               Text(description, style: context.display(14).copyWith(color: on.soft), maxLines: 2, overflow: TextOverflow.ellipsis),
