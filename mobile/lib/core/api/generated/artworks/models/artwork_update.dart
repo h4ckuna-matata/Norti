@@ -23,6 +23,8 @@ class const ArtworkUpdate({
   )
   final int? cityId,
 
+  @JsonKey(includeIfNull: false) final String? blurhash,
+
   @JsonKey(disallowNullValue: true, includeIfNull: false)
   final String? description,
 
@@ -56,6 +58,7 @@ class const ArtworkUpdate({
 }) with _$ArtworkUpdate {
   static const _knownKeys = <String>{
     "city_id",
+    "blurhash",
     "description",
     "width_cm",
     "height_cm",

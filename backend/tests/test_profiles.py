@@ -87,3 +87,22 @@ def test_cannot_touch_someone_else(client):
     assert upload_profile_image(client, ola["id"], "avatar", png_bytes()).status_code == 403
     assert client.put(f"/profiles/{bob['id']}/pinned", json={"artwork_ids": [ola_art]}).status_code == 403
     assert client.post(f"/profiles/{bob['id']}/banner/from-artwork/{ola_art}").status_code == 403
+
+
+def search(client, q):
+    return [p["username"] for p in client.get("/profiles/search", params={"q": q}).json()]
+
+
+def test_search_profiles_by_handle_and_name(client):
+    sign_up(client, "joanna")
+    sign_up(client, "anna_k")
+    me = sign_up(client, "Zofia")
+    client.patch(f"/profiles/{me['id']}", json={"display_name": "Zosia Annowska"})
+    assert search(client, "ANN") == ["anna_k", "joanna", "Zofia"]  # handle-prefix hits first
+    assert search(client, "@zof") == ["Zofia"]
+    assert search(client, "a_k") == ["anna_k"]  # "_" is literal, not a wildcard
+    assert search(client, "%") == []
+    assert search(client, "@") == []
+    client.patch(f"/profiles/{me['id']}", json={"display_name": "Łucja Żak"})
+    assert search(client, "łucja ż") == ["Zofia"]  # non-ASCII letters fold too
+    assert client.get("/profiles/search", params={"q": ""}).status_code == 422

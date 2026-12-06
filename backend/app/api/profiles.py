@@ -1,13 +1,13 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
-from sqlalchemy import select, update
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.auth import get_current_profile, get_optional_profile
 from app.core.db import get_db, get_or_404
 from app.models import Artwork, City, Follow, Profile
-from app.schemas.artwork import ArtworkOut
+from app.schemas.artwork import ArtistSummary, ArtworkOut
 from app.schemas.profile import PinnedUpdate, ProfileOut, ProfileUpdate
 from app.services.images import (
     MAX_UPLOAD_BYTES,
@@ -63,6 +63,22 @@ def profile_for_viewer(db: Session, profile: Profile, viewer: Profile | None) ->
     """In: profile and the signed-in viewer (or None). Out: ProfileOut with is_followed set."""
     followed = viewer is not None and db.get(Follow, (viewer.id, profile.id)) is not None
     return ProfileOut.model_validate(profile).model_copy(update={"is_followed": followed})
+
+
+@router.get("/search", operation_id="searchProfiles")
+def search_profiles(
+    q: str = Query(min_length=1), limit: int = Query(20, ge=1, le=50), db: Session = Depends(get_db)
+) -> list[ArtistSummary]:
+    """In: part of a handle or display name (a leading @ is ignored). Out: matches, handle-prefix hits first."""
+    text = q.strip().removeprefix("@").lower()
+    if not text:
+        return []
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    username = func.py_lower(Profile.username)
+    pattern = f"%{escaped}%"
+    matches = username.like(pattern, escape="\\") | func.py_lower(Profile.display_name).like(pattern, escape="\\")
+    prefix_first = username.like(f"{escaped}%", escape="\\").desc()
+    return db.scalars(select(Profile).where(matches).order_by(prefix_first, username).limit(limit)).all()
 
 
 @router.get("/by-username/{username}", operation_id="getProfileByUsername")
