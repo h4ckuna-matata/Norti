@@ -7,11 +7,15 @@ import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_prefetch.dart';
 import 'feed_provider.dart';
+import 'page_physics.dart';
 
 // >------------------------------------------------------------------- Constants
 // AlwaysScrollable so an artist with one work still bounces sideways.
-const _pagePhysics = PageScrollPhysics(parent: BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()));
+const _bounce = BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 const _locked = NeverScrollableScrollPhysics();
+const _turnDuration = Duration(milliseconds: 350);
+// Dark gutter between pages, seen only mid-swipe, as in Photos.
+const _gap = 16.0;
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -54,6 +58,7 @@ class FeedView extends ConsumerStatefulWidget {
 
 class _FeedViewState extends ConsumerState<FeedView> {
   final _artists = PageController();
+  final _physics = FluidPagePhysics(parent: _bounce);
   final _positions = <String, int>{};
   var _chromeHidden = false;
   var _zoomed = false;
@@ -75,27 +80,45 @@ class _FeedViewState extends ConsumerState<FeedView> {
     prefetchAround(context, ref, widget.artists, artist, (feed) => _positions[feed.artist.id] ?? 0);
   }
 
-  void _turnArtist(int by) => _artists.animateToPage(_artists.page!.round() + by, duration: Motion.grow, curve: Curves.easeOut);
+  void _turnArtist(int by) =>
+      _artists.animateToPage(_artists.page!.round() + by, duration: _turnDuration, curve: Curves.easeOutCubic);
+
+  bool _onScroll(ScrollNotification n) {
+    // Flutter blocks touches to a pager's pages while it settles, so a side swipe right after an
+    // artist swipe was lost. Let them through, as iOS does; a drag itself still blocks them.
+    if (n is ScrollUpdateNotification && n.depth == 0 && n.dragDetails == null) {
+      _artists.position.context.setIgnorePointer(false);
+    }
+    // Prefetch once a swipe (either axis) has settled, so decoding never competes with the animation.
+    if (n is ScrollEndNotification && _artists.hasClients) _prefetchAround(_artists.page!.round());
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final count = widget.artists.length;
-    return PageView.builder(
+    return ColoredBox(
+      color: ink,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: _Gapped(axis: Axis.vertical, child: _artistPager(count)),
+      ),
+    );
+  }
+
+  Widget _artistPager(int count) => PageView.builder(
       controller: _artists,
       scrollDirection: Axis.vertical,
-      physics: _zoomed ? _locked : _pagePhysics,
-      onPageChanged: _prefetchAround,
+      pageSnapping: false,
+      physics: _zoomed ? _locked : _physics,
       itemCount: count,
       itemBuilder: (context, i) {
         final feed = widget.artists[i];
-        return _ArtistWorks(
+        return _gapAfter(Axis.vertical, _ArtistWorks(
           key: ValueKey(feed.artist.id),
           feed: feed,
           initialPage: _positions[feed.artist.id] ?? 0,
-          onPageChanged: (page) {
-            _positions[feed.artist.id] = page;
-            _prefetchAround(i);
-          },
+          onPageChanged: (page) => _positions[feed.artist.id] = page,
           locked: _zoomed,
           pageBuilder: (work, index, workCount, works) => ArtworkPage(
             work: work,
@@ -104,7 +127,11 @@ class _FeedViewState extends ConsumerState<FeedView> {
             chromeHidden: _chromeHidden,
             zoomed: _zoomed,
             onToggleChrome: () => setState(() => _chromeHidden = !_chromeHidden),
-            onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
+            // Leaving the zoom also leaves the full-screen view.
+            onZoomChanged: (zoomed) => setState(() {
+              _zoomed = zoomed;
+              if (!zoomed) _chromeHidden = false;
+            }),
             nav: (
               prevWork: works.prev,
               nextWork: works.next,
@@ -112,10 +139,9 @@ class _FeedViewState extends ConsumerState<FeedView> {
               nextArtist: i < count - 1 ? () => _turnArtist(1) : null,
             ),
           ),
-        );
+        ));
       },
     );
-  }
 }
 
 /// Arrow actions inside one artist; null when there is no page that way.
@@ -144,6 +170,7 @@ class _ArtistWorks extends StatefulWidget {
 
 class _ArtistWorksState extends State<_ArtistWorks> {
   late final _controller = PageController(initialPage: widget.initialPage);
+  final _physics = FluidPagePhysics(parent: _bounce);
 
   @override
   void dispose() {
@@ -151,20 +178,51 @@ class _ArtistWorksState extends State<_ArtistWorks> {
     super.dispose();
   }
 
-  void _turnWork(int to) => _controller.animateToPage(to, duration: Motion.grow, curve: Curves.easeOut);
+  void _turnWork(int to) => _controller.animateToPage(to, duration: _turnDuration, curve: Curves.easeOutCubic);
 
   @override
   Widget build(BuildContext context) {
     final works = widget.feed.works;
-    return PageView.builder(
-      controller: _controller,
-      physics: widget.locked ? _locked : _pagePhysics,
-      onPageChanged: widget.onPageChanged,
-      itemCount: works.length,
-      itemBuilder: (context, i) => widget.pageBuilder(works[i], i, works.length, (
-        prev: i > 0 ? () => _turnWork(i - 1) : null,
-        next: i < works.length - 1 ? () => _turnWork(i + 1) : null,
-      )),
+    return _Gapped(
+      axis: Axis.horizontal,
+      child: PageView.builder(
+        controller: _controller,
+        pageSnapping: false,
+        physics: widget.locked ? _locked : _physics,
+        onPageChanged: widget.onPageChanged,
+        itemCount: works.length,
+        itemBuilder: (context, i) => _gapAfter(Axis.horizontal, widget.pageBuilder(works[i], i, works.length, (
+          prev: i > 0 ? () => _turnWork(i - 1) : null,
+          next: i < works.length - 1 ? () => _turnWork(i + 1) : null,
+        ))),
+      ),
     );
   }
 }
+
+/// In: a pager. Out: the pager made [_gap] longer than its box along [axis], so with [_gapAfter]
+/// on each page the pages snap a gap apart while the one on screen still fills the box exactly.
+class _Gapped extends StatelessWidget {
+  const _Gapped({required this.axis, required this.child});
+
+  final Axis axis;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    final horizontal = axis == Axis.horizontal;
+    final width = box.maxWidth + (horizontal ? _gap : 0);
+    final height = box.maxHeight + (horizontal ? 0 : _gap);
+    return OverflowBox(
+      alignment: Alignment.topLeft,
+      minWidth: width,
+      maxWidth: width,
+      minHeight: height,
+      maxHeight: height,
+      child: child,
+    );
+  });
+}
+
+Widget _gapAfter(Axis axis, Widget page) =>
+    Padding(padding: axis == Axis.horizontal ? const EdgeInsets.only(right: _gap) : const EdgeInsets.only(bottom: _gap), child: page);

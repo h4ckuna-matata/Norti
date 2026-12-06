@@ -9,6 +9,8 @@ import '../core/api/generated/api.dart';
 // >------------------------------------------------------------------- Constants
 const _feedArtists = 100;
 const _blurSize = 32;
+// Sharp up to 2× zoom; full resolution would stall swipes on the GPU upload.
+const _decodeScale = 2.0;
 
 typedef ArtistFeed = ({ArtistSummary artist, List<ArtworkOut> works});
 
@@ -36,6 +38,18 @@ final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, w
   final base = ref.read(dioProvider).options.baseUrl;
   return CachedNetworkImageProvider(artworkImageUrl(base, url));
 });
+
+/// In: a full image and the screen. Out: the same image decoded to fit [_decodeScale]× the screen's pixels.
+/// Display and precache must both go through here so they share one cache entry.
+ImageProvider feedImageOf(BuildContext context, ImageProvider image) {
+  final px = MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context) * _decodeScale;
+  return ResizeImage(
+    image,
+    width: px.width.round(),
+    height: px.height.round(),
+    policy: ResizeImagePolicy.fit,
+  );
+}
 
 /// In: an artwork. Out: its BlurHash decoded at the artwork's proportions, or null without hash or size.
 ImageProvider? artworkBlurOf(ArtworkOut work) {

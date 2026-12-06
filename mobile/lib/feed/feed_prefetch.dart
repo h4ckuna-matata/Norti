@@ -34,7 +34,7 @@ void prefetchAround(
   for (final work in near) {
     final image = ref.read(artworkImageProvider(work));
     if (image == null) continue;
-    precacheImage(image, context);
+    precacheImage(feedImageOf(context, image), context);
     ref.read(dominantColorProvider(image));
   }
   final ahead = [

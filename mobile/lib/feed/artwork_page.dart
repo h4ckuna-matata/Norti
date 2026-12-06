@@ -59,7 +59,7 @@ class ArtworkPage extends ConsumerWidget {
             child: image == null
                 ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggleChrome)
                 : ZoomableArtwork(
-                    image: image,
+                    image: feedImageOf(context, image),
                     placeholder: blur,
                     label: titleOf(work),
                     onTap: onToggleChrome,

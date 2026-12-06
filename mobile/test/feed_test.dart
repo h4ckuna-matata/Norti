@@ -73,6 +73,17 @@ Future<void> _swipe(WidgetTester tester, Offset by) async {
   await _settle(tester);
 }
 
+/// Fast short flick: the finger passes every slop in one touch event, as a quick real swipe does.
+/// [WidgetTester.dragFrom] hides that by stepping over the slop first.
+Future<void> _flick(WidgetTester tester, Offset by) async {
+  final finger = await tester.startGesture(_center);
+  for (final ms in [8, 16]) {
+    await finger.moveBy(by, timeStamp: Duration(milliseconds: ms));
+    await tester.pump(const Duration(milliseconds: 8));
+  }
+  await finger.up(timeStamp: const Duration(milliseconds: 24));
+}
+
 // Bytes read up front: file reads never finish inside a test's fake clock.
 final _images = {
   for (final work in fixtureArtworks) work.id: MemoryImage(File(work.imageUrl!).readAsBytesSync()),
@@ -177,6 +188,40 @@ void main() {
     expect(find.text('Taylor Kim'), findsOneWidget);
     expect(find.text('The Visit'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/4_dark_background.png'));
+  });
+
+  testWidgets('side swipe works while the artist swipe is still settling', (tester) async {
+    await _pumpFeed(tester);
+    await tester.dragFrom(_center, const Offset(0, -500));
+    // A few frames into the settle; the artist page is still moving.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await _swipe(tester, const Offset(-300, 0));
+    expect(find.text('Taylor Kim'), findsOneWidget);
+    expect(find.text('The Visit'), findsNothing);
+  });
+
+  for (final (axis, by, shows) in [
+    ('side', const Offset(-60, 0), 'Returning from a Banquet'),
+    ('artist', const Offset(0, -60), 'The Visit'),
+  ]) {
+    testWidgets('fast short $axis flick turns the page', (tester) async {
+      await _pumpFeed(tester);
+      await _flick(tester, by);
+      await _settle(tester);
+      expect(find.text(shows), findsOneWidget);
+    });
+  }
+
+  testWidgets('a second flick while the first still settles turns one more page', (tester) async {
+    await _pumpFeed(tester);
+    await _flick(tester, const Offset(-60, 0));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    await _flick(tester, const Offset(-60, 0));
+    await _settle(tester);
+    expect(find.text('Porte de la Reine'), findsOneWidget);
   });
 
   testWidgets('returning to an artist restores their last work', (tester) async {
@@ -331,6 +376,50 @@ void main() {
     expect(_chromeOpacity(tester), 1);
     await _swipe(tester, const Offset(-300, 0));
     expect(find.text('Returning from a Banquet'), findsOneWidget);
+  });
+
+  testWidgets('a tap while zoomed zooms out and shows the chrome', (tester) async {
+    await _pumpFeed(tester);
+    await _tapImage(tester);
+    await _doubleTapImage(tester);
+    await _tapImage(tester);
+    expect(_chromeOpacity(tester), 1);
+    await _swipe(tester, const Offset(-300, 0));
+    expect(find.text('Returning from a Banquet'), findsOneWidget);
+  });
+
+  testWidgets('pinch zooms in and locks swiping', (tester) async {
+    await _pumpFeed(tester);
+    final left = await tester.startGesture(_center - const Offset(40, 0));
+    final right = await tester.startGesture(_center + const Offset(40, 0), pointer: 2);
+    for (var i = 1; i <= 5; i++) {
+      await left.moveBy(const Offset(-15, 0), timeStamp: Duration(milliseconds: 16 * i));
+      await right.moveBy(const Offset(15, 0), timeStamp: Duration(milliseconds: 16 * i));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await left.up();
+    await right.up();
+    await _settle(tester);
+    expect(_chromeOpacity(tester), 0);
+    await _swipe(tester, const Offset(-300, 0));
+    expect(find.text('Xiantang Estuary'), findsOneWidget);
+  });
+
+  testWidgets('one-sided pinch zooms instead of turning the page', (tester) async {
+    await _pumpFeed(tester);
+    final still = await tester.startGesture(_center - const Offset(40, 0));
+    await tester.pump();
+    final moving = await tester.startGesture(_center + const Offset(40, 0), pointer: 2);
+    await tester.pump();
+    for (var i = 1; i <= 5; i++) {
+      await moving.moveBy(const Offset(25, 0), timeStamp: Duration(milliseconds: 16 * i));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await still.up();
+    await moving.up();
+    await _settle(tester);
+    expect(find.text('Xiantang Estuary'), findsOneWidget);
+    expect(_chromeOpacity(tester), 0);
   });
 
   test('dominant color is the most common color, not the average', () {
