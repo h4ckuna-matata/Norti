@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ui/ui.dart';
@@ -5,6 +6,8 @@ import '../ui/ui.dart';
 // >------------------------------------------------------------------- Constants
 const _maxScale = 5.0;
 const _doubleTapScale = 2.5;
+// Pan slop is twice this, so one finger never starts the zoom; a pinch still does (it uses scale slop).
+const _pinchOnly = DeviceGestureSettings(touchSlop: double.infinity);
 
 /// Artwork image with pinch and double-tap zoom. Reports when it leaves or returns to 1×.
 class ZoomableArtwork extends StatefulWidget {
@@ -34,6 +37,7 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
   late final _animation = AnimationController(vsync: this, duration: Motion.fade);
   var _zoomed = false;
   var _tapAt = Offset.zero;
+  var _fingers = 0;
 
   @override
   void initState() {
@@ -48,8 +52,14 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
     super.dispose();
   }
 
+  void _countFinger(int by) {
+    _fingers += by;
+    _reportZoom();
+  }
+
+  // A second finger locks the pagers at once: otherwise a pinch with one finger still is a page swipe.
   void _reportZoom() {
-    final zoomed = _transform.value.getMaxScaleOnAxis() > 1.01;
+    final zoomed = _fingers > 1 || _transform.value.getMaxScaleOnAxis() > 1.01;
     if (zoomed == _zoomed) return;
     setState(() => _zoomed = zoomed);
     widget.onZoomChanged(zoomed);
@@ -84,20 +94,31 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: widget.onTap,
+    // Zoomed, a tap only zooms back out.
+    onTap: _zoomed ? _toggleZoom : widget.onTap,
     onDoubleTapDown: (d) => _tapAt = d.localPosition,
     onDoubleTap: _toggleZoom,
-    // Pan only when zoomed, so at 1× a one-finger drag still turns the page.
-    child: InteractiveViewer(
-      transformationController: _transform,
-      maxScale: _maxScale,
-      panEnabled: _zoomed,
-      child: SizedBox.expand(
-        child: Image(
-          image: widget.image,
-          fit: BoxFit.contain,
-          semanticLabel: widget.label,
-          frameBuilder: _withPlaceholder,
+    // At 1× a one-finger drag must turn the page. panEnabled alone is not enough: the zoom still claims
+    // the gesture after 36 px, the pager after 18 px, and a fast finger passes both in one touch event,
+    // which the zoom (deeper in the tree) sees first.
+    child: Listener(
+      onPointerDown: (_) => _countFinger(1),
+      onPointerUp: (_) => _countFinger(-1),
+      onPointerCancel: (_) => _countFinger(-1),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(gestureSettings: _zoomed ? null : _pinchOnly),
+        child: InteractiveViewer(
+          transformationController: _transform,
+          maxScale: _maxScale,
+          panEnabled: _zoomed,
+          child: SizedBox.expand(
+            child: Image(
+              image: widget.image,
+              fit: BoxFit.contain,
+              semanticLabel: widget.label,
+              frameBuilder: _withPlaceholder,
+            ),
+          ),
         ),
       ),
     ),
