@@ -97,8 +97,8 @@ class _UploadFormState extends ConsumerState<UploadForm> {
             Container(
               margin: const EdgeInsets.fromLTRB(24, 0, 24, Space.m),
               padding: const EdgeInsets.all(Space.m),
-              color: ink,
-              child: Text('Nie udało się wysłać. Sprawdź internet; formularz zostaje.', style: mono(12, color: paper)),
+              color: context.colors.ink,
+              child: Text('Nie udało się wysłać. Sprawdź internet; formularz zostaje.', style: context.mono(12, color: context.colors.paper)),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -115,7 +115,7 @@ class _UploadFormState extends ConsumerState<UploadForm> {
 
   Widget _topBar() => Row(children: [
     AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: _sending ? null : widget.onBack),
-    Expanded(child: Text('nowa praca', style: mono(12), textAlign: TextAlign.center)),
+    Expanded(child: Text('nowa praca', style: context.mono(12), textAlign: TextAlign.center)),
     AppButton(label: 'skanuj ponownie', kind: AppButtonKind.quiet, onPressed: _sending ? null : widget.onRescan),
   ]);
 
@@ -126,7 +126,7 @@ class _UploadFormState extends ConsumerState<UploadForm> {
       padding: const EdgeInsets.all(Space.m),
       child: Image.file(widget.scan.file, fit: BoxFit.contain, cacheHeight: 600),
     ),
-    Text('${widget.scan.width} × ${widget.scan.height} px', style: mono(10)),
+    Text('${widget.scan.width} × ${widget.scan.height} px', style: context.mono(10)),
   ]);
 
   Widget _fields(List<CityOut> cities, int? cityId) => Column(
@@ -146,7 +146,7 @@ class _UploadFormState extends ConsumerState<UploadForm> {
         ),
       ]),
       if (_heightFromScan && _height.text.isNotEmpty)
-        Text('wysokość z proporcji skanu · możesz zmienić', style: mono(10, color: accent)),
+        Text('wysokość z proporcji skanu · możesz zmienić', style: context.mono(10, color: context.colors.accent)),
       Row(spacing: Space.s, children: [
         _choice('na sprzedaż', _selling, () => setState(() => _selling = true)),
         _choice('tylko pokazuję', !_selling, () => setState(() => _selling = false)),
@@ -165,22 +165,22 @@ class _UploadFormState extends ConsumerState<UploadForm> {
       TextField(
         controller: c,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-        style: display(18),
+        style: context.display(18),
         decoration: _label(label),
         onChanged: onChanged,
       );
 
   Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label, style: mono(12, color: selected ? paper : ink)),
+    label: Text(label, style: context.mono(12, color: selected ? context.colors.paper : context.colors.ink)),
     selected: selected,
     onSelected: (_) => onTap(),
     showCheckmark: false,
-    selectedColor: ink,
-    backgroundColor: paper,
-    shape: const RoundedRectangleBorder(side: BorderSide(color: ink)),
+    selectedColor: context.colors.ink,
+    backgroundColor: context.colors.paper,
+    shape: RoundedRectangleBorder(side: BorderSide(color: context.colors.ink)),
   );
 
-  InputDecoration _label(String text) => InputDecoration(labelText: text, labelStyle: mono(11));
+  InputDecoration _label(String text) => InputDecoration(labelText: text, labelStyle: context.mono(11));
 }
 
 class _SendingOverlay extends StatelessWidget {
@@ -188,15 +188,15 @@ class _SendingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: scrim,
+    color: OnPhoto.scrim,
     alignment: Alignment.center,
     child: Container(
       width: 270,
       padding: const EdgeInsets.all(22),
-      color: paper,
+      color: context.colors.paper,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
-        Text('Wysyłam pracę…', style: display(18, weight: 600)),
-        const LinearProgressIndicator(color: accent, backgroundColor: Color(0xFFD6D4CE)),
+        Text('Wysyłam pracę…', style: context.display(18, weight: 600)),
+        LinearProgressIndicator(color: context.colors.accent),
       ]),
     ),
   );

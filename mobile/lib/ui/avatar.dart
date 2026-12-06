@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
+
 import 'tokens.dart';
 
 /// Round profile picture, or the initial of the name when there is none.
@@ -13,9 +15,9 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
     radius: size / 2,
-    backgroundColor: ink,
+    backgroundColor: context.colors.ink,
     backgroundImage: image,
     child: image != null ? null : Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-        style: display(size * 0.42, weight: 600).copyWith(color: paper)),
+        style: context.display(size * 0.42, weight: 600).copyWith(color: context.colors.paper)),
   );
 }

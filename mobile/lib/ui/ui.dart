@@ -8,5 +8,6 @@ export 'fade_visibility.dart';
 export 'info_row.dart';
 export 'on_color.dart';
 export 'page_dots.dart';
+export 'palette.dart';
 export 'theme.dart';
 export 'tokens.dart';

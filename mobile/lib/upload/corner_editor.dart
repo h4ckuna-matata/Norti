@@ -50,10 +50,10 @@ class _CornerEditorState extends State<CornerEditor> {
     padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xl),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.l, children: [
       AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: widget.busy ? null : widget.onBack),
-      Text('Przesuń rogi na rogi pracy', style: mono(12)),
+      Text('Przesuń rogi na rogi pracy', style: context.mono(12)),
       Expanded(child: LayoutBuilder(builder: (context, box) => _editor(box.biggest))),
       widget.busy
-          ? const Center(child: CircularProgressIndicator(color: ink))
+          ? const Center(child: CircularProgressIndicator())
           : AppButton(label: 'Wyprostuj', onPressed: () => widget.onConfirm(_corners)),
     ]),
   );
@@ -85,9 +85,9 @@ class _CornerEditorState extends State<CornerEditor> {
               child: Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: accentOnDark,
+                    color: OnPhoto.accentOnDark,
                     shape: BoxShape.circle,
-                    border: Border.fromBorderSide(BorderSide(color: ink, width: 1.5)),
+                    border: Border.fromBorderSide(BorderSide(color: OnPhoto.dark, width: 1.5)),
                   ),
                   child: SizedBox.square(dimension: 20),
                 ),
@@ -150,9 +150,9 @@ class _CornerEditorState extends State<CornerEditor> {
       child: IgnorePointer(
         child: DecoratedBox(
           decoration: const BoxDecoration(
-            color: ink,
+            color: OnPhoto.dark,
             shape: BoxShape.circle,
-            border: Border.fromBorderSide(BorderSide(color: accentOnDark, width: 2)),
+            border: Border.fromBorderSide(BorderSide(color: OnPhoto.accentOnDark, width: 2)),
           ),
           child: ClipOval(
             child: SizedBox.square(
@@ -187,9 +187,9 @@ class _QuadPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final quad = Path()..addPolygon(corners, true);
     final outside = Path.combine(PathOperation.difference, Path()..addRect(photo), quad);
-    canvas.drawPath(outside, Paint()..color = scrim);
+    canvas.drawPath(outside, Paint()..color = OnPhoto.scrim);
     canvas.drawPath(quad, Paint()
-      ..color = accentOnDark
+      ..color = OnPhoto.accentOnDark
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2);
   }
@@ -205,7 +205,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = paper.withValues(alpha: 0.25)
+      ..color = OnPhoto.light.withValues(alpha: 0.25)
       ..strokeWidth = 0.5;
     for (var x = size.width / 2 % _finePixel; x < size.width; x += _finePixel) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
@@ -214,7 +214,7 @@ class _GridPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
     final cross = Paint()
-      ..color = paper
+      ..color = OnPhoto.light
       ..strokeWidth = 1.5;
     final c = size.center(Offset.zero);
     canvas.drawLine(c - const Offset(_finePixel * 1.5, 0), c + const Offset(_finePixel * 1.5, 0), cross);

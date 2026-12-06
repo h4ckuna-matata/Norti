@@ -39,8 +39,8 @@ class FramedArtwork extends StatelessWidget {
     decoration: BoxDecoration(
       color: frame.color,
       boxShadow: [
-        BoxShadow(color: ink.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 10)),
-        BoxShadow(color: ink.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 2)),
+        BoxShadow(color: OnPhoto.dark.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 10)),
+        BoxShadow(color: OnPhoto.dark.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 2)),
       ],
     ),
     child: Padding(
@@ -80,10 +80,10 @@ class FrameChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: f == selected ? paper : scrim,
+                color: f == selected ? OnPhoto.light : OnPhoto.scrim,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: Text(f.label, style: mono(12, color: f == selected ? ink : paper)),
+              child: Text(f.label, style: context.mono(12, color: f == selected ? OnPhoto.dark : OnPhoto.light)),
             ),
           ),
         ),

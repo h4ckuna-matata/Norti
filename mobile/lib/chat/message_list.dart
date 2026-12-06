@@ -139,7 +139,7 @@ class _DaySeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: Space.xl, bottom: Space.xs),
-    child: Text(label.toUpperCase(), style: mono(11).copyWith(letterSpacing: 1)),
+    child: Text(label.toUpperCase(), style: context.mono(11).copyWith(letterSpacing: 1)),
   );
 }
 
@@ -149,6 +149,6 @@ class _OlderSpinner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(Space.l),
-    child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(color: ink, strokeWidth: 2))),
+    child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))),
   );
 }

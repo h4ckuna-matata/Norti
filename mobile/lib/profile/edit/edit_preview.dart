@@ -26,7 +26,7 @@ class EditPreview extends StatelessWidget {
       return Stack(
         alignment: Alignment.topCenter,
         children: [
-          // A soft glow of the accent color behind the phone.
+          // A soft glow of the context.colors.accent color behind the phone.
           Positioned.fill(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 420),
@@ -45,7 +45,7 @@ class EditPreview extends StatelessWidget {
               height: height,
               padding: const EdgeInsets.fromLTRB(_frame, _frame, _frame, 0),
               decoration: const BoxDecoration(
-                color: ink,
+                color: OnPhoto.dark, // phone mockup frame
                 borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
                 boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10))],
               ),

@@ -36,22 +36,22 @@ class MessageBubble extends StatelessWidget {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * _maxWidthShare),
       decoration: BoxDecoration(
-        color: line.mine ? ink : paper,
-        border: Border.all(color: purchaseRequest ? accent : ink, width: purchaseRequest ? 2 : 1),
+        color: line.mine ? context.colors.ink : context.colors.paper,
+        border: Border.all(color: purchaseRequest ? context.colors.accent : context.colors.ink, width: purchaseRequest ? 2 : 1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.s, children: [
         if (purchaseRequest)
           Row(spacing: Space.xs, children: [
-            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? accentOnDark : accent),
-            Text('PURCHASE INQUIRY', style: mono(10, color: line.mine ? accentOnDark : accent)),
+            Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? context.colors.accentOnInk : context.colors.accent),
+            Text('PURCHASE INQUIRY', style: context.mono(10, color: line.mine ? context.colors.accentOnInk : context.colors.accent)),
           ]),
         if (artwork != null)
           GestureDetector(
             onTap: () => onArtworkTap(artwork),
             child: ArtworkThumb(path: artwork.thumbnailUrl, size: _thumbSize),
           ),
-        Text(line.body, style: display(15).copyWith(color: line.mine ? paper : ink, height: 1.3)),
+        Text(line.body, style: context.display(15).copyWith(color: line.mine ? context.colors.paper : context.colors.ink, height: 1.3)),
       ]),
     );
     return Align(
@@ -83,7 +83,7 @@ class MessageBubble extends StatelessWidget {
           if (failed)
             GestureDetector(
               onTap: onRetry,
-              child: _Note('Nie wysłano. Dotknij, by ponowić.', color: accent),
+              child: _Note('Nie wysłano. Dotknij, by ponowić.', color: context.colors.accent),
             )
           else if (showTime)
             _Note(sending ? 'wysyłanie…' : clock(line.at)),
@@ -94,12 +94,12 @@ class MessageBubble extends StatelessWidget {
 }
 
 class _Note extends StatelessWidget {
-  const _Note(this.text, {this.color = inkSoft});
+  const _Note(this.text, {this.color});
 
   final String text;
-  final Color color;
+  final Color? color; // null: soft ink
 
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(text, style: mono(11, color: color)));
+      Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(text, style: context.mono(11, color: color)));
 }

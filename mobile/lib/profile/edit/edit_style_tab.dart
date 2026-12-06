@@ -121,7 +121,7 @@ class EditStyleTab extends StatelessWidget {
 /// Text switched to near-black or near-white, whichever reads better on the background.
 ProfileTheme _fixText(ProfileTheme theme) {
   final bg = hexColor(theme.bgColor);
-  final dark = contrastRatio(bg, ink) >= contrastRatio(bg, paper);
+  final dark = contrastRatio(bg, OnPhoto.dark) >= contrastRatio(bg, OnPhoto.light);
   return theme.copyWith(textColor: dark ? '#121212' : '#F4F2EC');
 }
 
@@ -197,12 +197,12 @@ class _ColorRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: hexColor(hex),
               shape: BoxShape.circle,
-              border: Border.all(color: ink.withValues(alpha: 0.15)),
+              border: Border.all(color: context.colors.ink.withValues(alpha: 0.15)),
             ),
           ),
-          Expanded(child: Text(label, style: display(16, weight: 500))),
-          Text(hex, style: mono(13)),
-          const Icon(Icons.chevron_right, color: inkSoft),
+          Expanded(child: Text(label, style: context.display(16, weight: 500))),
+          Text(hex, style: context.mono(13)),
+          Icon(Icons.chevron_right, color: context.colors.inkSoft),
         ],
       ),
     ),
@@ -218,17 +218,17 @@ class _ContrastWarning extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: Space.s),
     padding: const EdgeInsets.all(Space.m),
-    decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: context.colors.warning, borderRadius: BorderRadius.circular(10)),
     child: Row(
       spacing: Space.m,
       children: [
-        const Icon(Icons.visibility_outlined, size: 20, color: Color(0xFF8A5A00)),
+        Icon(Icons.visibility_outlined, size: 20, color: context.colors.onWarning),
         Expanded(
-          child: Text('Tekst może być słabo czytelny na tym tle.', style: mono(12, color: ink)),
+          child: Text('Tekst może być słabo czytelny na tym tle.', style: context.mono(12, color: context.colors.ink)),
         ),
         TextButton(
           onPressed: onFix,
-          child: Text('Popraw', style: display(14, weight: 600).copyWith(color: accent)),
+          child: Text('Popraw', style: context.display(14, weight: 600).copyWith(color: context.colors.accent)),
         ),
       ],
     ),

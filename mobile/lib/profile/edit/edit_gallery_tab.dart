@@ -50,7 +50,7 @@ class EditGalleryTab extends ConsumerWidget {
                   child: pinned.isEmpty
                       ? Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Nic jeszcze nie wyróżniono.', style: mono(12)),
+                          child: Text('Nic jeszcze nie wyróżniono.', style: context.mono(12)),
                         )
                       : ListView(
                           scrollDirection: Axis.horizontal,
@@ -68,7 +68,7 @@ class EditGalleryTab extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: works.isEmpty ? null : onEditPinned,
                 icon: const Icon(Icons.push_pin_outlined, size: 18),
-                label: Text('Wybierz', style: display(14, weight: 600)),
+                label: Text('Wybierz', style: context.display(14, weight: 600)),
               ),
             ],
           ),
@@ -84,7 +84,7 @@ class EditGalleryTab extends ConsumerWidget {
                   label: label,
                   selected: theme.galleryLayout == layout,
                   onTap: () => onChanged(theme.copyWith(galleryLayout: layout)),
-                  child: Icon(icon, size: 34, color: theme.galleryLayout == layout ? accent : inkSoft),
+                  child: Icon(icon, size: 34, color: theme.galleryLayout == layout ? context.colors.accent : context.colors.inkSoft),
                 ),
             ],
           ),
@@ -100,7 +100,7 @@ class EditGalleryTab extends ConsumerWidget {
                       for (final n in [2, 3, 4])
                         ButtonSegment(
                           value: n,
-                          label: Text('$n', style: display(15, weight: 600)),
+                          label: Text('$n', style: context.display(15, weight: 600)),
                         ),
                     ],
                     selected: {theme.galleryColumns},
@@ -118,11 +118,11 @@ class EditGalleryTab extends ConsumerWidget {
                   value: theme.galleryGap.toDouble(),
                   max: 16,
                   divisions: 8,
-                  activeColor: accent,
+                  activeColor: context.colors.accent,
                   onChanged: (v) => onChanged(theme.copyWith(galleryGap: v.round())),
                 ),
               ),
-              SizedBox(width: 40, child: Text('${theme.galleryGap} px', style: mono(12))),
+              SizedBox(width: 40, child: Text('${theme.galleryGap} px', style: context.mono(12))),
             ],
           ),
         ),
@@ -190,8 +190,8 @@ class _WorkPickerState extends State<_WorkPicker> {
           padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.l, Space.s),
           child: Row(
             children: [
-              Expanded(child: Text(widget.title, style: display(20, weight: 600))),
-              if (widget.max > 1) Text('${_picked.length}/${widget.max}', style: mono(13)),
+              Expanded(child: Text(widget.title, style: context.display(20, weight: 600))),
+              if (widget.max > 1) Text('${_picked.length}/${widget.max}', style: context.mono(13)),
               const SizedBox(width: Space.m),
               FilledButton(onPressed: () => Navigator.pop(context, _picked), child: const Text('Gotowe')),
             ],
@@ -214,7 +214,7 @@ class _WorkPickerState extends State<_WorkPicker> {
                       if (_picked.contains(w.id)) ...[
                         DecoratedBox(
                           decoration: BoxDecoration(
-                            border: Border.all(color: accent, width: 3),
+                            border: Border.all(color: context.colors.accent, width: 3),
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
@@ -223,10 +223,10 @@ class _WorkPickerState extends State<_WorkPicker> {
                           left: 6,
                           child: CircleAvatar(
                             radius: 12,
-                            backgroundColor: accent,
+                            backgroundColor: context.colors.accent,
                             child: widget.max == 1
-                                ? const Icon(Icons.check, size: 14, color: paper)
-                                : Text('${_picked.indexOf(w.id) + 1}', style: mono(12, color: paper)),
+                                ? Icon(Icons.check, size: 14, color: context.colors.paper)
+                                : Text('${_picked.indexOf(w.id) + 1}', style: context.mono(12, color: context.colors.paper)),
                           ),
                         ),
                       ],

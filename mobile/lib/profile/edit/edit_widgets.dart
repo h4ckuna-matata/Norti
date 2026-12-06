@@ -19,12 +19,12 @@ class EditGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.xl),
-          child: Text(title.toUpperCase(), style: mono(11, color: ink).copyWith(letterSpacing: 2)),
+          child: Text(title.toUpperCase(), style: context.mono(11, color: context.colors.ink).copyWith(letterSpacing: 2)),
         ),
         if (hint != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, Space.xs, Space.xl, 0),
-            child: Text(hint!, style: mono(11)),
+            child: Text(hint!, style: context.mono(11)),
           ),
         const SizedBox(height: Space.m),
         padChild
@@ -101,7 +101,7 @@ class ChoiceCard extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: selected ? accent : ink.withValues(alpha: 0.12), width: selected ? 2.5 : 1),
+                border: Border.all(color: selected ? context.colors.accent : context.colors.ink.withValues(alpha: 0.12), width: selected ? 2.5 : 1),
               ),
               child: Stack(
                 children: [
@@ -109,13 +109,13 @@ class ChoiceCard extends StatelessWidget {
                     child: ClipRRect(borderRadius: BorderRadius.circular(10), child: child),
                   ),
                   if (selected)
-                    const Positioned(
+                    Positioned(
                       right: 4,
                       top: 4,
                       child: CircleAvatar(
                         radius: 9,
-                        backgroundColor: accent,
-                        child: Icon(Icons.check, size: 12, color: paper),
+                        backgroundColor: context.colors.accent,
+                        child: Icon(Icons.check, size: 12, color: context.colors.paper),
                       ),
                     ),
                 ],
@@ -123,7 +123,7 @@ class ChoiceCard extends StatelessWidget {
             ),
             Text(
               label,
-              style: mono(10.5, color: selected ? ink : inkSoft),
+              style: context.mono(10.5, color: selected ? context.colors.ink : context.colors.inkSoft),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

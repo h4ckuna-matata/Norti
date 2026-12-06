@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Icon button with a required tooltip, which screen readers read out. Null color means ink.
+/// Icon button with a required tooltip, which screen readers read out. Null color means the theme's ink.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed, this.color});
 

@@ -43,7 +43,7 @@ class ArtworkPage extends ConsumerWidget {
     final blur = artworkBlurOf(work);
     // The blur's color is ready at once; the full image's, a truer pick, replaces it when decoded.
     Color? colorOf(ImageProvider? i) => i == null ? null : ref.watch(dominantColorProvider(i)).value;
-    final background = colorOf(image) ?? colorOf(blur) ?? paper;
+    final background = colorOf(image) ?? colorOf(blur) ?? context.colors.paper;
     final colors = onColor(background);
     final visible = !chromeHidden && !zoomed;
     return AnnotatedRegion<SystemUiOverlayStyle>(

@@ -1,4 +1,5 @@
 import 'package:artapp/wallpaper/wallpaper_settings_screen.dart';
+import 'package:artapp/ui/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,7 +28,7 @@ void main() {
 
   testWidgets('selects minute intervals and persists them', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: WallpaperSettingsScreen())),
+      ProviderScope(child: MaterialApp(theme: appLight, home: const WallpaperSettingsScreen())),
     );
     await tester.pumpAndSettle();
 
@@ -67,7 +68,7 @@ void main() {
       'random_wallpaper_interval_days': 3,
     });
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: WallpaperSettingsScreen())),
+      ProviderScope(child: MaterialApp(theme: appLight, home: const WallpaperSettingsScreen())),
     );
     await tester.pumpAndSettle();
 

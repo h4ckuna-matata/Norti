@@ -92,19 +92,19 @@ class _Tips extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xl, children: [
       AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context)),
       const Spacer(),
-      Text('Sfotografuj pracę', style: display(30, weight: 800)),
+      Text('Sfotografuj pracę', style: context.display(30, weight: 800)),
       Text(
         '1. Światło dzienne, bez lampy błyskowej.\n'
         '2. Połóż pracę na ciemnym, gładkim tle.\n'
         '3. Telefon równo nad pracą, cała praca w kadrze.',
-        style: mono(12).copyWith(height: 1.6),
+        style: context.mono(12).copyWith(height: 1.6),
       ),
       Text(
         'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.',
-        style: mono(11).copyWith(height: 1.5),
+        style: context.mono(11).copyWith(height: 1.5),
       ),
       if (busy)
-        const Center(child: CircularProgressIndicator(color: ink))
+        const Center(child: CircularProgressIndicator())
       else ...[
         AppButton(label: 'Zrób zdjęcie', onPressed: () => onPick(ImageSource.camera)),
         Center(

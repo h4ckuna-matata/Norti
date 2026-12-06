@@ -54,7 +54,7 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
   Widget build(BuildContext context) {
     final photo = _photo;
     return Scaffold(
-      backgroundColor: photo == null ? paper : ink,
+      backgroundColor: photo == null ? context.colors.paper : OnPhoto.dark,
       body: photo == null ? _intro() : _placing(photo),
     );
   }
@@ -66,14 +66,14 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
         AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context)),
         Expanded(
           child: Container(
-            decoration: BoxDecoration(border: Border.all(color: inkSoft, width: 0.5)),
+            decoration: BoxDecoration(border: Border.all(color: context.colors.inkSoft, width: 0.5)),
             alignment: Alignment.center,
-            child: const Icon(Icons.photo_camera_outlined, size: 56, color: inkSoft),
+            child: Icon(Icons.photo_camera_outlined, size: 56, color: context.colors.inkSoft),
           ),
         ),
-        Text('Zrób zdjęcie ściany', style: display(30, weight: 800)),
+        Text('Zrób zdjęcie ściany', style: context.display(30, weight: 800)),
         Text('Ten telefon nie obsługuje AR. Sfotografuj ścianę na wprost i ułóż na niej pracę.',
-            style: mono(12).copyWith(height: 1.55)),
+            style: context.mono(12).copyWith(height: 1.55)),
         AppButton(label: 'Zrób zdjęcie', onPressed: () => _pick(ImageSource.camera)),
         Center(
           child: AppButton(
@@ -130,10 +130,10 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
           child: IgnorePointer(
             child: Center(
               child: DecoratedBox(
-                decoration: BoxDecoration(color: scrim, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: OnPhoto.scrim, borderRadius: BorderRadius.circular(10)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 3),
-                  child: Text(sizeLine(work), style: mono(11, color: paper)),
+                  child: Text(sizeLine(work), style: context.mono(11, color: OnPhoto.light)),
                 ),
               ),
             ),
@@ -149,22 +149,22 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
     child: Column(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         DecoratedBox(
-          decoration: const BoxDecoration(color: scrim, shape: BoxShape.circle),
-          child: AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: paper),
+          decoration: const BoxDecoration(color: OnPhoto.scrim, shape: BoxShape.circle),
+          child: AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: OnPhoto.light),
         ),
         FilledButton.icon(
           onPressed: _share,
-          style: FilledButton.styleFrom(backgroundColor: paper, foregroundColor: ink, shape: const StadiumBorder()),
+          style: FilledButton.styleFrom(backgroundColor: OnPhoto.light, foregroundColor: OnPhoto.dark, shape: const StadiumBorder()),
           icon: const Icon(Icons.ios_share, size: 16),
-          label: Text('Udostępnij', style: display(14, weight: 600)),
+          label: Text('Udostępnij', style: context.display(14, weight: 600)),
         ),
       ]),
       const Spacer(),
       DecoratedBox(
-        decoration: BoxDecoration(color: scrim, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: OnPhoto.scrim, borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
-          child: Text('przeciągnij · dwa palce: rozmiar i obrót', style: mono(11, color: paper)),
+          child: Text('przeciągnij · dwa palce: rozmiar i obrót', style: context.mono(11, color: OnPhoto.light)),
         ),
       ),
       const SizedBox(height: 14),

@@ -30,8 +30,8 @@ class DetailSheet extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.s, Space.s, Space.xl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
         Row(children: [
-          Expanded(child: Text(titleOf(work), style: display(20, weight: 600))),
-          AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: ink),
+          Expanded(child: Text(titleOf(work), style: context.display(20, weight: 600))),
+          AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: context.colors.ink),
         ]),
         Padding(
           padding: const EdgeInsets.only(right: Space.m),

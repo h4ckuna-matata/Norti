@@ -19,7 +19,7 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'artapp',
-      theme: appTheme,
+      theme: appLight,
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
     );

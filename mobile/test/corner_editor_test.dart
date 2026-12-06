@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:artapp/upload/corner_editor.dart';
 import 'package:artapp/upload/corners.dart';
+import 'package:artapp/ui/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ void main() {
     final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: corners);
     List<Offset>? confirmed;
     await tester.pumpWidget(MaterialApp(
+      theme: appLight,
       home: Scaffold(
         body: CornerEditor(photo: photo, busy: false, onBack: () {}, onConfirm: (c) => confirmed = c),
       ),
@@ -37,6 +39,7 @@ void main() {
     addTearDown(tester.view.reset);
     final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: insetCorners(1000, 1000));
     await tester.pumpWidget(MaterialApp(
+      theme: appLight,
       home: Scaffold(body: CornerEditor(photo: photo, busy: false, onBack: () {}, onConfirm: (_) {})),
     ));
 
@@ -61,6 +64,7 @@ void main() {
       final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: insetCorners(1000, 1000));
       List<Offset>? confirmed;
       await tester.pumpWidget(MaterialApp(
+      theme: appLight,
         home: Scaffold(
           body: CornerEditor(key: UniqueKey(), photo: photo, busy: false, onBack: () {}, onConfirm: (c) => confirmed = c),
         ),

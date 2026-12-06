@@ -27,7 +27,7 @@ class ChatScreen extends ConsumerWidget {
             _ChatHeader(profileId: profileId),
             Expanded(
               child: self
-                  ? Center(child: Text('To Twój profil. Nie możesz pisać do siebie.', style: mono(13)))
+                  ? Center(child: Text('To Twój profil. Nie możesz pisać do siebie.', style: context.mono(13)))
                   : AsyncView(
                       value: ref.watch(provider),
                       isEmpty: (chat) => chat.sent.isEmpty && chat.outgoing.isEmpty,
@@ -60,13 +60,13 @@ class _ChatHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider(profileId)).value;
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: ink)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.colors.ink)),
       ),
       padding: const EdgeInsets.only(right: Space.xl, bottom: Space.xs),
       child: Row(
         children: [
-          AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: ink),
+          AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: context.colors.ink),
           if (profile != null)
             Expanded(
               child: GestureDetector(
@@ -86,11 +86,11 @@ class _ChatHeader extends ConsumerWidget {
                         children: [
                           Text(
                             profile.displayName,
-                            style: display(16, weight: 600),
+                            style: context.display(16, weight: 600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          Text('@${profile.username}', style: mono(11)),
+                          Text('@${profile.username}', style: context.mono(11)),
                         ],
                       ),
                     ),

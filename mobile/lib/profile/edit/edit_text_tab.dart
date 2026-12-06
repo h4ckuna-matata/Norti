@@ -73,14 +73,14 @@ class _EditTextTabState extends State<EditTextTab> {
           maxLength: max,
           minLines: lines,
           maxLines: lines == 1 ? 1 : lines + 3,
-          style: display(16),
+          style: context.display(16),
           decoration: InputDecoration(
             labelText: label,
             hintText: hint,
             prefixText: prefix,
-            labelStyle: mono(13),
-            hintStyle: mono(13, color: inkSoft.withValues(alpha: 0.5)),
-            counterStyle: mono(10),
+            labelStyle: context.mono(13),
+            hintStyle: context.mono(13, color: context.colors.inkSoft.withValues(alpha: 0.5)),
+            counterStyle: context.mono(10),
           ),
         ),
       );
@@ -116,10 +116,10 @@ class _EditTextTabState extends State<EditTextTab> {
         child: SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: widget.profile.openForCommissions,
-          activeTrackColor: accent,
+          activeTrackColor: context.colors.accent,
           onChanged: (v) => widget.onChanged(widget.profile.copyWith(openForCommissions: v)),
-          title: Text('Przyjmuję zlecenia', style: display(16, weight: 500)),
-          subtitle: Text('Pulsująca plakietka przy twoim zdjęciu', style: mono(11)),
+          title: Text('Przyjmuję zlecenia', style: context.display(16, weight: 500)),
+          subtitle: Text('Pulsująca plakietka przy twoim zdjęciu', style: context.mono(11)),
         ),
       ),
       EditGroup(
@@ -145,15 +145,15 @@ class _HomeCity extends ConsumerWidget {
       // Cities load after the tab opens; the key re-reads the initial value once they are in.
       key: ValueKey(cities.length),
       initialValue: cities.any((c) => c.id == profile.homeCityId) ? profile.homeCityId : null,
-      icon: const Icon(Icons.expand_more, color: ink),
-      dropdownColor: paper,
-      style: display(16),
+      icon: Icon(Icons.expand_more, color: context.colors.ink),
+      dropdownColor: context.colors.paper,
+      style: context.display(16),
       decoration: InputDecoration(
         labelText: 'Miasto',
         hintText: 'wybierz z listy',
-        labelStyle: mono(13),
-        hintStyle: mono(13, color: inkSoft.withValues(alpha: 0.5)),
-        prefixIcon: const Icon(Icons.place_outlined, color: ink, size: 20),
+        labelStyle: context.mono(13),
+        hintStyle: context.mono(13, color: context.colors.inkSoft.withValues(alpha: 0.5)),
+        prefixIcon: Icon(Icons.place_outlined, color: context.colors.ink, size: 20),
       ),
       items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name))],
       onChanged: (id) => onChanged(profile.copyWith(homeCityId: id)),
@@ -206,7 +206,7 @@ class _Pictures extends ConsumerWidget {
                   SizedBox.square(
                     dimension: 96,
                     child: CustomPaint(
-                      painter: _Outline(profile.theme.avatarShape),
+                      painter: _Outline(profile.theme.avatarShape, context.colors.paper),
                       child: Padding(
                         padding: const EdgeInsets.all(4),
                         child: PathClip(
@@ -233,15 +233,16 @@ class _Pictures extends ConsumerWidget {
 }
 
 class _Outline extends CustomPainter {
-  _Outline(this.shape);
+  _Outline(this.shape, this.color);
 
   final ProfileThemeAvatarShape shape;
+  final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawPath(avatarPath(shape, size), Paint()..color = paper);
+  void paint(Canvas canvas, Size size) => canvas.drawPath(avatarPath(shape, size), Paint()..color = color);
 
   @override
-  bool shouldRepaint(_Outline old) => old.shape != shape;
+  bool shouldRepaint(_Outline old) => old.shape != shape || old.color != color;
 }
 
 class _Badge extends StatelessWidget {
@@ -253,13 +254,13 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: EdgeInsets.symmetric(horizontal: label == null ? 7 : 10, vertical: 6),
-    decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(100)),
+    decoration: BoxDecoration(color: context.colors.ink, borderRadius: BorderRadius.circular(100)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        Icon(icon, size: 16, color: paper),
-        if (label != null) Text(label!, style: mono(11, color: paper)),
+        Icon(icon, size: 16, color: context.colors.paper),
+        if (label != null) Text(label!, style: context.mono(11, color: context.colors.paper)),
       ],
     ),
   );

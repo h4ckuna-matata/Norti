@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+
 import 'app_button.dart';
 import 'tokens.dart';
 
@@ -30,8 +31,8 @@ class AsyncView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
     skipLoadingOnReload: keepDataOnReload,
-    data: (d) => isEmpty?.call(d) ?? false ? Center(child: Text(emptyText, style: mono(13))) : data(d),
-    loading: () => const Center(child: CircularProgressIndicator(color: ink)),
+    data: (d) => isEmpty?.call(d) ?? false ? Center(child: Text(emptyText, style: context.mono(13))) : data(d),
+    loading: () => const Center(child: CircularProgressIndicator()),
     error: (_, _) => Center(child: AppButton(label: errorText, onPressed: onRetry, kind: AppButtonKind.quiet)),
   );
 }

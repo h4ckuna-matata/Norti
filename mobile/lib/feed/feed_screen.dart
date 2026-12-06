@@ -32,7 +32,7 @@ class FeedScreen extends ConsumerWidget {
           value: feed,
           isEmpty: (artists) => artists.isEmpty,
           data: (artists) => RefreshIndicator(
-            color: ink,
+            color: context.colors.ink,
             onRefresh: () => ref.refresh(feedProvider.future),
             // A new city starts the feed from its first artist.
             child: FeedView(key: ValueKey(ref.watch(feedCityProvider)?.id), artists: artists),
@@ -40,7 +40,7 @@ class FeedScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(feedProvider),
           errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
         ),
-        if (!hasWorks) const SafeArea(child: MenuButton(color: ink)),
+        if (!hasWorks) SafeArea(child: MenuButton(color: context.colors.ink)),
       ]),
     );
   }
@@ -98,7 +98,7 @@ class _FeedViewState extends ConsumerState<FeedView> {
   Widget build(BuildContext context) {
     final count = widget.artists.length;
     return ColoredBox(
-      color: ink,
+      color: OnPhoto.dark, // backdrop behind artworks, dark in both themes
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: _Gapped(axis: Axis.vertical, child: _artistPager(count)),

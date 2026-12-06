@@ -84,7 +84,7 @@ class _SectionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: paper,
+    color: context.colors.paper,
     child: AnimatedOpacity(
       duration: Motion.fade,
       opacity: shown ? 1 : 0.45,
@@ -95,14 +95,14 @@ class _SectionRow extends StatelessWidget {
           children: [
             ReorderableDragStartListener(
               index: index,
-              child: const Padding(
-                padding: EdgeInsets.all(Space.s),
-                child: Icon(Icons.drag_indicator, color: inkSoft),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.s),
+                child: Icon(Icons.drag_indicator, color: context.colors.inkSoft),
               ),
             ),
-            Icon(_icons[section], color: ink),
-            Expanded(child: Text(sectionLabels[section]!, style: display(16, weight: 500))),
-            Switch(value: shown, activeTrackColor: accent, onChanged: onToggle),
+            Icon(_icons[section], color: context.colors.ink),
+            Expanded(child: Text(sectionLabels[section]!, style: context.display(16, weight: 500))),
+            Switch(value: shown, activeTrackColor: context.colors.accent, onChanged: onToggle),
           ],
         ),
       ),
