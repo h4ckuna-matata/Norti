@@ -14,9 +14,13 @@ class ZoomableArtwork extends StatefulWidget {
     required this.label,
     required this.onTap,
     required this.onZoomChanged,
+    this.placeholder,
   });
 
   final ImageProvider image;
+
+  /// Shown, stretched to the same box, until [image] has its first frame.
+  final ImageProvider? placeholder;
   final String label;
   final VoidCallback onTap;
   final ValueChanged<bool> onZoomChanged;
@@ -65,6 +69,18 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
     _animation.forward(from: 0).whenComplete(() => tween.removeListener(step));
   }
 
+  Widget _withPlaceholder(BuildContext context, Widget child, int? frame, bool sync) {
+    final placeholder = widget.placeholder;
+    if (sync || placeholder == null) return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image(image: placeholder, fit: BoxFit.contain, gaplessPlayback: true),
+        AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: Motion.fade, child: child),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
@@ -77,7 +93,12 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
       maxScale: _maxScale,
       panEnabled: _zoomed,
       child: SizedBox.expand(
-        child: Image(image: widget.image, fit: BoxFit.contain, semanticLabel: widget.label),
+        child: Image(
+          image: widget.image,
+          fit: BoxFit.contain,
+          semanticLabel: widget.label,
+          frameBuilder: _withPlaceholder,
+        ),
       ),
     ),
   );

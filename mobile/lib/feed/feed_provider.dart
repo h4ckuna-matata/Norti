@@ -1,8 +1,13 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
+
+// >------------------------------------------------------------------- Constants
+const _blurSize = 32;
 
 typedef ArtistFeed = ({ArtistSummary artist, List<ArtworkOut> works});
 
@@ -12,15 +17,24 @@ final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
 });
 
 /// Full image of an artwork, or null when it has none yet. The API stores paths under /media.
-final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((
-  ref,
-  work,
-) {
+final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, work) {
   final url = work.imageUrl;
   if (url == null) return null;
   final base = ref.read(dioProvider).options.baseUrl;
-  return NetworkImage(artworkImageUrl(base, url));
+  return CachedNetworkImageProvider(artworkImageUrl(base, url));
 });
+
+/// In: an artwork. Out: its BlurHash decoded at the artwork's proportions, or null without hash or size.
+ImageProvider? artworkBlurOf(ArtworkOut work) {
+  final (hash, w, h) = (work.blurhash, work.imageWidthPx, work.imageHeightPx);
+  if (hash == null || w == null || h == null || w <= 0 || h <= 0) return null;
+  final long = w > h ? w : h;
+  return BlurHashImage(
+    hash,
+    decodingWidth: (_blurSize * w / long).ceil(),
+    decodingHeight: (_blurSize * h / long).ceil(),
+  );
+}
 
 String artworkImageUrl(String baseUrl, String imagePath) {
   final path = imagePath.startsWith('/media/')

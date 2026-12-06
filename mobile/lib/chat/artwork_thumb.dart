@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,6 @@ class ArtworkThumb extends ConsumerWidget {
     dimension: size,
     child: path == null
         ? ColoredBox(color: inkSoft, child: Icon(Icons.image_outlined, color: paper, size: size / 3))
-        : Image.network(mediaUrl(ref.watch(baseUrlProvider), path!), fit: BoxFit.cover),
+        : Image(image: CachedNetworkImageProvider(mediaUrl(ref.watch(baseUrlProvider), path!)), fit: BoxFit.cover),
   );
 }
