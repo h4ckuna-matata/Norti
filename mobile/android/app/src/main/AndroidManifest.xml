@@ -5,7 +5,7 @@
     <!-- AR is optional: phones without ARCore get the photo fallback. -->
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     <application
-        android:label="artapp"
+        android:label="Norti"
         android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

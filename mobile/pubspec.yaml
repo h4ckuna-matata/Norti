@@ -37,6 +37,7 @@ dev_dependencies:
   json_serializable: ^6.15.2
   retrofit_generator: ^10.3.3
   swagger_parser: ^2.4.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   generate: true
@@ -78,3 +79,10 @@ hooks:
   user_defines:
     dartcv4:
       include_modules: [imgproc, imgcodecs]
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/norti.png
+  adaptive_icon_background: "#F3EFE4"
+  adaptive_icon_foreground: assets/icon/norti.png
