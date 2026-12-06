@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:artapp/app/app.dart';
+import 'package:artapp/core/api.dart';
 import 'package:artapp/core/api/generated/api.dart';
 import 'package:artapp/feed/artwork_format.dart';
 import 'package:artapp/feed/dominant_color.dart';
@@ -30,6 +31,7 @@ Future<void> _pumpFeed(WidgetTester tester) async {
       feedProvider.overrideWith((ref) async => groupByArtist(fixtureArtworks)),
       artworkImageProvider.overrideWith((ref, work) => _imageOf(work)),
       dominantColorProvider.overrideWith((ref, image) async => _colors[image]!),
+      meProvider.overrideWith((ref) => Future.error('offline')), // the drawer shows the signed-in user
     ],
     child: const App(),
   ));
@@ -120,10 +122,16 @@ void main() {
     expect(find.text('Wallpaper updated.'), findsOneWidget);
   });
 
-  testWidgets('settings shortcut opens wallpaper settings', (tester) async {
+  testWidgets('drawer opens wallpaper settings', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _pumpFeed(tester);
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.byTooltip('Menu').hitTestable().first);
+    await _settle(tester);
+    await tester.tap(find.text('Wallpaper settings'));
+    await tester.pump(const Duration(milliseconds: 300)); // the drawer closes before it pushes
+    await tester.pump();
+    // Settings load through a platform channel, which needs real time to answer.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _settle(tester);
     expect(find.text('Change wallpaper automatically'), findsOneWidget);
   });

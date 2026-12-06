@@ -5,20 +5,29 @@ import '../chat/chat_screen.dart';
 import '../chat/inbox_screen.dart';
 import '../feed/feed_screen.dart';
 import '../profile/profile_screen.dart';
+import '../wall/photo_wall_screen.dart';
+import '../wall/wall_view.dart';
 import '../wallpaper/wallpaper_settings_screen.dart';
 
 GoRouter createRouter(String initialLocation) => GoRouter(
   initialLocation: initialLocation,
   routes: [
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-    GoRoute(path: '/', builder: (context, state) => const FeedScreen()),
+    GoRoute(path: '/', pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const FeedScreen())),
+    GoRoute(path: '/chats', pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const InboxScreen())),
     GoRoute(path: '/settings', builder: (context, state) => const WallpaperSettingsScreen()),
-    GoRoute(path: '/chats', builder: (context, state) => const InboxScreen()),
     GoRoute(
       path: '/chats/:id',
       builder: (context, state) =>
           ChatScreen(profileId: state.pathParameters['id']!, artworkId: state.uri.queryParameters['artwork']),
     ),
     GoRoute(path: '/profile/:id', builder: (context, state) => ProfileScreen(profileId: state.pathParameters['id']!)),
+    GoRoute(
+      path: '/wall',
+      builder: (context, state) {
+        final args = state.extra! as WallArgs;
+        return PhotoWallScreen(work: args.work, image: args.image);
+      },
+    ),
   ],
 );

@@ -6,6 +6,16 @@ const ink = Color(0xFF121212);
 const inkSoft = Color(0xFF3A3A36);
 const accent = Color(0xFF2F3BFF);
 const accentOnDark = Color(0xFFB4BAFF);
+const scrim = Color(0x9E121212); // ink at 62%, for controls over a camera image or photo
+
+// Picture frames for "view on your wall"; same values as WallFrame in the Android code.
+const frameBlack = Color(0xFF151515);
+const frameWhite = Color(0xFFFAF9F6);
+const frameOak = Color(0xFFA87B4F);
+const frameWalnut = Color(0xFF5A3B26);
+const frameGold = Color(0xFFB8963E);
+const frameMetal = Color(0xFFA7A9AC);
+const matWhite = Color(0xFFF4F1EA);
 
 abstract final class Space {
   static const xs = 4.0;

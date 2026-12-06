@@ -1,0 +1,145 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/api.dart';
+import '../ui/ui.dart';
+
+// >------------------------------------------------------------------- Constants
+// Flutter's drawer settles in about 246 ms; switch screens once it is shut.
+const _drawerClose = Duration(milliseconds: 250);
+
+/// Hamburger that opens the drawer of the nearest Scaffold.
+class MenuButton extends StatelessWidget {
+  const MenuButton({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      AppIconButton(icon: Icons.menu, tooltip: 'Menu', onPressed: () => Scaffold.of(context).openDrawer(), color: color);
+}
+
+/// Side menu of the main sections; [current] is the route path of the open one.
+class AppDrawer extends ConsumerStatefulWidget {
+  const AppDrawer({super.key, required this.current});
+
+  final String current;
+
+  @override
+  ConsumerState<AppDrawer> createState() => _AppDrawerState();
+}
+
+class _AppDrawerState extends ConsumerState<AppDrawer> {
+  var _isSigningOut = false;
+
+  Future<void> _signOut() async {
+    setState(() => _isSigningOut = true);
+    final auth = ref.read(apiProvider).auth;
+    var serverSignOutFailed = false;
+
+    try {
+      await auth.signOut();
+    } on DioException {
+      serverSignOutFailed = true;
+    }
+
+    try {
+      await ref.read(tokenProvider.notifier).set(null);
+    } on PlatformException {
+      if (!mounted) return;
+      setState(() => _isSigningOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not clear the saved sign-in.')),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    if (serverSignOutFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Signed out on this device, but server sign-out could not be confirmed.',
+          ),
+        ),
+      );
+    }
+    context.go('/login');
+  }
+
+  void _open(String path) {
+    final router = GoRouter.of(context); // the drawer is gone by the time the delay ends
+    Navigator.pop(context);
+    if (path != widget.current) Future.delayed(_drawerClose, () => router.go(path));
+  }
+
+  // Settings is pushed on top so its back button returns here.
+  void _openSettings() {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    Future.delayed(_drawerClose, () => router.push('/settings'));
+  }
+
+  Widget _section(IconData icon, String label, String path) =>
+      _Item(icon: icon, label: label, selected: path == widget.current, onTap: () => _open(path));
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(meProvider).value;
+    return Drawer(
+      backgroundColor: paper,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.xl),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(me?.displayName ?? '', style: display(22, weight: 600)),
+                Text(me == null ? '' : '@${me.username}', style: mono(12)),
+              ]),
+            ),
+            const SizedBox(height: Space.xl),
+            const Divider(color: inkSoft, thickness: 0.5, height: 1),
+            const SizedBox(height: Space.s),
+            _section(Icons.image_outlined, 'Artworks', '/'),
+            _section(Icons.forum_outlined, 'Chats', '/chats'),
+            _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: _openSettings),
+            // Edit profile page is not built yet.
+            const _Item(icon: Icons.person_outline, label: 'Edit profile', onTap: null),
+            _Item(
+              icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
+              label: _isSigningOut ? 'Signing out…' : 'Sign out',
+              onTap: _isSigningOut ? null : _signOut,
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _Item extends StatelessWidget {
+  const _Item({required this.icon, required this.label, required this.onTap, this.selected = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onTap == null ? ink.withValues(alpha: 0.35) : ink;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
+      leading: Icon(icon, color: color),
+      title: Text(label, style: display(17, weight: selected ? 700 : 500).copyWith(color: color)),
+      tileColor: selected ? ink.withValues(alpha: 0.06) : null,
+      onTap: onTap,
+    );
+  }
+}

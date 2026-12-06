@@ -1,6 +1,6 @@
 # Backend
 
-Setup instructions are in the root [README.md](../README.md#backend).
+Setup instructions are in the root [README.md](../README.md#uruchomienie).
 
 ## Database migrations (Alembic)
 

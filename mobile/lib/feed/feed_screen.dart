@@ -1,11 +1,8 @@
-import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_drawer.dart';
 import '../core/api/generated/api.dart';
-import '../core/api.dart';
 import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_provider.dart';
@@ -15,96 +12,26 @@ import 'feed_provider.dart';
 const _pagePhysics = PageScrollPhysics(parent: BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()));
 const _locked = NeverScrollableScrollPhysics();
 
-class FeedScreen extends ConsumerStatefulWidget {
+class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
 
   @override
-  ConsumerState<FeedScreen> createState() => _FeedScreenState();
-}
-
-class _FeedScreenState extends ConsumerState<FeedScreen> {
-  var _isSigningOut = false;
-
-  Future<void> _signOut() async {
-    setState(() => _isSigningOut = true);
-    final auth = ref.read(apiProvider).auth;
-    var serverSignOutFailed = false;
-
-    try {
-      await auth.signOut();
-    } on DioException {
-      serverSignOutFailed = true;
-    }
-
-    try {
-      await ref.read(tokenProvider.notifier).set(null);
-    } on PlatformException {
-      if (!mounted) return;
-      setState(() => _isSigningOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not clear the saved sign-in.')),
-      );
-      return;
-    }
-
-    if (!mounted) return;
-    if (serverSignOutFailed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Signed out on this device, but server sign-out could not be confirmed.',
-          ),
-        ),
-      );
-    }
-    context.go('/login');
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(feedProvider);
+    // Artwork headers carry the menu button; without artworks it needs its own.
+    final hasWorks = feed.value?.isNotEmpty ?? false;
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: AsyncView(
-              value: feed,
-              isEmpty: (artists) => artists.isEmpty,
-              data: (artists) => FeedView(artists: artists),
-              onRetry: () => ref.invalidate(feedProvider),
-              errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            child: SafeArea(
-              child: Column(
-                children: [
-                  Material(
-                    color: paper,
-                    shape: const CircleBorder(),
-                    child: AppIconButton(
-                      icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
-                      tooltip: _isSigningOut ? 'Signing out' : 'Sign out',
-                      onPressed: _isSigningOut ? null : _signOut,
-                    ),
-                  ),
-                  Material(
-                    color: paper,
-                    shape: const CircleBorder(),
-                    child: AppIconButton(
-                      icon: Icons.settings_outlined,
-                      tooltip: 'Settings',
-                      onPressed: () => context.push('/settings'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      drawer: const AppDrawer(current: '/'),
+      body: Stack(children: [
+        AsyncView(
+          value: feed,
+          isEmpty: (artists) => artists.isEmpty,
+          data: (artists) => FeedView(artists: artists),
+          onRetry: () => ref.invalidate(feedProvider),
+          errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
+        ),
+        if (!hasWorks) const SafeArea(child: MenuButton(color: ink)),
+      ]),
     );
   }
 }

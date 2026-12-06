@@ -115,4 +115,13 @@ void main() {
     await _pumpAt(tester, '/chats');
     await expectLater(find.byType(App), matchesGoldenFile('goldens/6_inbox.png'));
   });
+
+  testWidgets('drawer switches from the inbox to the feed', (tester) async {
+    await _pumpAt(tester, '/chats');
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Artworks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wiadomości'), findsNothing);
+  });
 }
