@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_drawer.dart';
 import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
@@ -16,10 +17,11 @@ class InboxScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final meId = ref.watch(meProvider).value?.id ?? '';
     return Scaffold(
+      drawer: const AppDrawer(current: '/chats'),
       body: SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => Navigator.pop(context), color: ink),
+            const MenuButton(color: ink),
             Text('Wiadomości', style: display(24, weight: 600)),
           ]),
           Expanded(

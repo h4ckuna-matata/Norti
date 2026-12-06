@@ -10,8 +10,8 @@ GoRouter createRouter(String initialLocation) => GoRouter(
   initialLocation: initialLocation,
   routes: [
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-    GoRoute(path: '/', builder: (context, state) => const FeedScreen()),
-    GoRoute(path: '/chats', builder: (context, state) => const InboxScreen()),
+    GoRoute(path: '/', pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const FeedScreen())),
+    GoRoute(path: '/chats', pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const InboxScreen())),
     GoRoute(
       path: '/chats/:id',
       builder: (context, state) =>
