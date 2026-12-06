@@ -2,6 +2,8 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../artworks/models/artwork_status.dart';
+
 part 'artwork_summary.freezed.dart';
 part 'artwork_summary.g.dart';
 
@@ -20,17 +22,44 @@ class const ArtworkSummary({
   @JsonKey(required: true) required final String? blurhash,
 
   @JsonKey(
+    required: true,
+    fromJson: ArtworkSummary._read_price,
+    toJson: ArtworkSummary._write_price,
+  )
+  required final int? price,
+
+  @JsonKey(
+    required: true,
+    disallowNullValue: true,
+    fromJson: ArtworkSummary._read_status,
+    toJson: ArtworkSummary._write_status,
+  )
+  required final ArtworkStatus status,
+
+  @JsonKey(
     readValue: ArtworkSummary._extras,
     fromJson: ArtworkSummary._readExtras,
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties = const {},
 }) with _$ArtworkSummary {
-  static const _knownKeys = <String>{"id", "thumbnail_url", "blurhash"};
+  static const _knownKeys = <String>{
+    "id",
+    "thumbnail_url",
+    "blurhash",
+    "price",
+    "status",
+  };
 
   factory ArtworkSummary.fromJson(Map<String, Object?> json) =>
       _$ArtworkSummaryFromJson(json);
 
+  static int? _read_price(Object? value) =>
+      value == null ? null : _readJsonInteger(value);
+  static Object? _write_price(int? value) => value;
+  static ArtworkStatus _read_status(Object? value) =>
+      ArtworkStatus.fromJson(value);
+  static Object? _write_status(ArtworkStatus value) => value.toJson();
   static Object? _extras(Map map, String _) => {
     for (final entry in map.entries)
       if (!_knownKeys.contains(entry.key)) entry.key as String: entry.value,
@@ -42,4 +71,14 @@ class const ArtworkSummary({
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     ..._$ArtworkSummaryToJson(this),
   };
+}
+
+int _readJsonInteger(Object? value) {
+  if (value is int) {
+    return value;
+  }
+  if (value is double && value.isFinite && value == value.toInt()) {
+    return value.toInt();
+  }
+  throw FormatException('Expected a JSON integer.', value);
 }

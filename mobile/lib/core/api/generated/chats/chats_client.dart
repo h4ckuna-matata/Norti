@@ -10,11 +10,13 @@ import 'package:retrofit/retrofit.dart'
         Extras,
         CancelRequest,
         POST,
+        GET,
         ParseErrorLogger,
         Body,
         Headers,
         Path;
 
+import 'models/buy_request_status.dart' show BuyRequestStatus;
 import 'models/conversation_out.dart' as models show ConversationOut;
 import 'models/message_create.dart' show MessageCreate;
 import 'models/message_out.dart' show MessageOut;
@@ -155,6 +157,49 @@ abstract class ChatsClient {
     @Path('profile_id') required String profileId,
     @Body() required MessageCreate body,
   });
+  Future<BuyRequestStatus> _getBuyRequestStatusWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/chats/buy-requests/" + artworkId.toString(),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return BuyRequestStatus.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Get Buy Request Status
+  @GET('/chats/buy-requests/{artwork_id}')
+  Future<BuyRequestStatus> getBuyRequestStatus({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('artwork_id') required String artworkId,
+  });
 }
 
 class _ChatsClientWithOptions extends _ChatsClient {
@@ -189,6 +234,35 @@ class _ChatsClientWithOptions extends _ChatsClient {
             options: options,
             profileId: profileId,
             body: body,
+          );
+  }
+
+  @override
+  Future<BuyRequestStatus> getBuyRequestStatus({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"HTTPBearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "HTTPBearer": {"type": "http", "scheme": "bearer"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String artworkId,
+  }) {
+    return options == null
+        ? super.getBuyRequestStatus(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
+          )
+        : _getBuyRequestStatusWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            artworkId: artworkId,
           );
   }
 }
