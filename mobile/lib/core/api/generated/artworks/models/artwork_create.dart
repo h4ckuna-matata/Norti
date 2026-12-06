@@ -23,6 +23,8 @@ class const ArtworkCreate({
   )
   required final int cityId,
 
+  @JsonKey(includeIfNull: false) final String? blurhash,
+
   @JsonKey(
     disallowNullValue: true,
     readValue: ArtworkCreate._presentValue,
@@ -61,6 +63,7 @@ class const ArtworkCreate({
 }) with _$ArtworkCreate {
   static const _knownKeys = <String>{
     "city_id",
+    "blurhash",
     "description",
     "width_cm",
     "height_cm",

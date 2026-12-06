@@ -153,6 +153,66 @@
         ]
       }
     },
+    "/profiles/search": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Search Profiles",
+        "description": "In: part of a handle or display name (a leading @ is ignored). Out: matches, handle-prefix hits first.",
+        "operationId": "searchProfiles",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtistSummary"
+                  },
+                  "title": "Response Searchprofiles"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profiles/by-username/{username}": {
       "get": {
         "tags": [

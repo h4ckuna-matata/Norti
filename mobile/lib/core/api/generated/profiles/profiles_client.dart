@@ -28,6 +28,7 @@ import 'package:retrofit/retrofit.dart'
         Path;
 
 import '../auth/models/profile_out.dart' show ProfileOut;
+import 'models/artist_summary.dart' as models show ArtistSummary;
 import 'models/artwork_out.dart' as models show ArtworkOut;
 import 'models/pinned_update.dart' as models show PinnedUpdate;
 import 'models/profile_update.dart' show ProfileUpdate;
@@ -41,6 +42,39 @@ abstract class ProfilesClient {
   factory ProfilesClient(Dio dio) => _ProfilesClientWithOptions(dio);
 
   final Dio _transport;
+
+  /// Search Profiles
+  ///
+  /// In: part of a handle or display name (a leading @ is ignored). Out: matches, handle-prefix hits first.
+  Future<List<models.ArtistSummary>> searchProfiles({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String q,
+    int? limit,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/profiles/search",
+      options: _options,
+      queryParameters: <String, Object?>{
+        "q": q,
+        if (limit != null) "limit": limit,
+      },
+      cancelToken: cancelToken,
+    );
+    return (response.data as List<Object?>)
+        .map(
+          (item) => models.ArtistSummary.fromJson(item as Map<String, Object?>),
+        )
+        .toList();
+  }
 
   Future<ProfileOut> _getProfileByUsernameWithOptions({
     Map<String, Object?> extra = const {

@@ -6,6 +6,7 @@ import '../chat/inbox_screen.dart';
 import '../feed/feed_screen.dart';
 import '../profile/edit/profile_edit_screen.dart';
 import '../profile/profile_screen.dart';
+import '../search/user_search_screen.dart';
 import '../upload/upload_screen.dart';
 import '../wall/photo_wall_screen.dart';
 import '../wall/wall_view.dart';
@@ -24,6 +25,7 @@ GoRouter createRouter(String initialLocation) => GoRouter(
       pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const InboxScreen()),
     ),
     GoRoute(path: '/settings', builder: (context, state) => const WallpaperSettingsScreen()),
+    GoRoute(path: '/search', builder: (context, state) => const UserSearchScreen()),
     GoRoute(path: '/upload', builder: (context, state) => const UploadScreen()),
     GoRoute(
       path: '/chats/:id',
