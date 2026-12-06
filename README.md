@@ -3,7 +3,11 @@ Hackathon BitFestival 2026, kategoria klasyczna, temat: „Nie marnuj — podaj 
 Przygotowanie: Karol Szypuła, Stanisław Dera, Marcin Skrzypek.
 Zachęcamy do obejrzenia filmów z prezentacji działania aplikacji.
 
-Aplikacja mobilna (również desktopowa), która daje drugie życie pracom młodych artystów. Prace zaliczeniowe z ASP, szkice, studia i obrazy z pracowni zwykle kończą w szufladzie albo na strychu. U nas trafiają do odbiorców z okolicy, na ich ekran, na ich ścianę, a jeśli autor chce, także do sprzedaży.
+Nagrania z prezentacji części funkcjonalności:
+https://drive.google.com/drive/folders/1n1xLZdOhyKajOmA6ODmkJrvGwY6b5ufR?usp=drive_link
+
+Aplikacja mobilna (również desktopowa), która daje drugie życie pracom młodych artystów. 
+Prace zaliczeniowe z ASP, szkice, studia i obrazy z pracowni zwykle kończą w szufladzie albo na strychu. U nas trafiają do odbiorców z okolicy, na ich ekran, na ich ścianę, a jeśli autor chce, także do sprzedaży.
 
 ## Marnotractwo i drugie życie
 
