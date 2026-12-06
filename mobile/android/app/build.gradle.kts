@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation("com.google.ar:core:1.57.0")
+    implementation("androidx.core:core:1.18.0")
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same values as lib/ui/tokens.dart. -->
+<resources>
+    <color name="paper">#EFEEEA</color>
+    <color name="ink">#121212</color>
+    <color name="scrim">#9E121212</color>
+</resources>

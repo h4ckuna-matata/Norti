@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
+import '../wall/wall_view.dart';
 import 'artwork_format.dart';
 import 'detail_sheet.dart';
 
@@ -38,18 +41,17 @@ class ArtworkHeader extends StatelessWidget {
 }
 
 /// Size, tags, title and price below the artwork; tap opens the details.
-class ArtworkFooter extends StatelessWidget {
+class ArtworkFooter extends ConsumerWidget {
   const ArtworkFooter({super.key, required this.work, required this.on});
 
   final ArtworkOut work;
   final OnColor on;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tags = tagsLine(work.tags.take(2));
-    Widget action(IconData icon, String tooltip) =>
-        // AR, wallpaper and chat come later; the buttons only show the layout.
-        AppIconButton(icon: icon, tooltip: tooltip, onPressed: () {}, color: on.main);
+    Widget action(IconData icon, String tooltip, VoidCallback? onPressed) =>
+        AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed, color: on.main);
     return SizedBox(
       height: footerHeight,
       child: Padding(
@@ -70,9 +72,11 @@ class ArtworkFooter extends StatelessWidget {
               ),
             ),
           ),
-          action(Icons.view_in_ar_outlined, 'Zobacz na ścianie'),
-          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę'),
-          action(Icons.chat_bubble_outline, 'Napisz do autora'),
+          action(Icons.view_in_ar_outlined, 'Zobacz na ścianie',
+              work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
+          // Wallpaper and chat come later; the buttons only show the layout.
+          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę', () {}),
+          action(Icons.chat_bubble_outline, 'Napisz do autora', () {}),
         ]),
       ),
     );

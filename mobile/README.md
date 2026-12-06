@@ -9,7 +9,7 @@ dart run build_runner build   # generates *.g.dart and *.freezed.dart
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
 
-Without `--dart-define` the app uses `http://10.0.2.2:8000`, which works on the Android emulator. On a physical phone pass your computer's IP on the same network, as above. `./dev.sh linux | android` does all of this for you.
+Without `--dart-define` the app uses `http://10.0.2.2:8000`, which works on the Android emulator. On a physical phone pass your computer's IP on the same network, as above. `./dev.sh linux | android [serial]` does all of this for you; on Android (phone or emulator) it tunnels the backend over adb with `adb reverse`, so no IP or shared Wi-Fi is needed.
 
 The backend must be running (see the root `README.md`).
 

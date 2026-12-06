@@ -15,9 +15,11 @@ final feedProvider = FutureProvider<List<ArtistFeed>>((ref) async {
 final artworkImageProvider = Provider.family<ImageProvider?, ArtworkOut>((ref, work) {
   final url = work.imageUrl;
   if (url == null) return null;
-  final base = ref.read(dioProvider).options.baseUrl;
-  return NetworkImage('$base/media/$url');
+  return NetworkImage(mediaUrl(ref.read(dioProvider).options.baseUrl, url));
 });
+
+/// Full URL of a file the API serves under /media.
+String mediaUrl(String baseUrl, String path) => '$baseUrl/media/$path';
 
 /// Keeps the API order: artists by their first work, works in order.
 List<ArtistFeed> groupByArtist(List<ArtworkOut> works) {
