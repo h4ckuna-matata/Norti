@@ -21,8 +21,7 @@ Future<void> _pumpDoubleText(WidgetTester tester, Widget body) {
   return tester.pumpWidget(
     ProviderScope(
       overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
-      child: MaterialApp(
-        theme: appLight,
+      child: polishApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
           child: child!,
@@ -59,7 +58,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
-        child: MaterialApp(
+        child: polishApp(
           theme: appDark,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),

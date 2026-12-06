@@ -11,8 +11,8 @@ void main() {
   });
 
   test('formatCm rounds to one decimal with a Polish comma', () {
-    expect(formatCm(50.04), '50');
-    expect(formatCm(50.04 * 1.4286), '71,5');
-    expect(formatCm(35 / 0.7), '50');
+    expect(formatCm(50.04, 'pl'), '50');
+    expect(formatCm(50.04 * 1.4286, 'pl'), '71,5');
+    expect(formatCm(35 / 0.7, 'pl'), '50');
   });
 }

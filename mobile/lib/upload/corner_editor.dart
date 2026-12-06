@@ -49,12 +49,12 @@ class _CornerEditorState extends State<CornerEditor> {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xl),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.l, children: [
-      AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: widget.busy ? null : widget.onBack),
-      Text('Przesuń rogi na rogi pracy', style: context.mono(12)),
+      AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: widget.busy ? null : widget.onBack),
+      Text(context.l10n.uploadCornersHint, style: context.mono(12)),
       Expanded(child: LayoutBuilder(builder: (context, box) => _editor(box.biggest))),
       widget.busy
           ? const Center(child: CircularProgressIndicator())
-          : AppButton(label: 'Wyprostuj', onPressed: () => widget.onConfirm(_corners)),
+          : AppButton(label: context.l10n.uploadStraighten, onPressed: () => widget.onConfirm(_corners)),
     ]),
   );
 

@@ -33,6 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submitCredentials() async {
     if (!_formKey.currentState!.validate()) return;
+    final l = context.l10n;
 
     setState(() {
       _isSubmitting = true;
@@ -55,29 +56,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final apiUrl = ref.read(dioProvider).options.baseUrl;
       setState(() {
         _errorMessage = switch (error.response?.statusCode) {
-          401 => 'The username or password is incorrect.',
-          409 => 'That username is already taken.',
-          422 => 'Enter a valid username and a password of 8-128 characters.',
+          401 => l.authWrongCredentials,
+          409 => l.authUsernameTaken,
+          422 => l.authInvalidInput,
           _ => switch (error.type) {
-            DioExceptionType.connectionTimeout =>
-              'Connection to $apiUrl timed out. Check the API address and backend.',
-            DioExceptionType.receiveTimeout =>
-              'The API at $apiUrl did not respond in time.',
-            DioExceptionType.connectionError =>
-              'Cannot reach $apiUrl. For a phone, use your computer LAN IP.',
-            _ =>
-              _isRegistering
-                  ? 'Account creation failed. Please try again.'
-                  : 'Sign-in failed. Please try again.',
+            DioExceptionType.connectionTimeout => l.authConnectTimeout(apiUrl),
+            DioExceptionType.receiveTimeout => l.authReceiveTimeout(apiUrl),
+            DioExceptionType.connectionError => l.authUnreachable(apiUrl),
+            _ => _isRegistering ? l.authSignUpFailed : l.authSignInFailed,
           },
         };
       });
     } on PlatformException {
       if (!mounted) return;
       setState(() {
-        _errorMessage = _isRegistering
-            ? 'Your account could not be saved securely. Try again.'
-            : 'Your sign-in could not be saved securely. Try again.';
+        _errorMessage = _isRegistering ? l.authSignUpSaveFailed : l.authSignInSaveFailed;
       });
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -86,6 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -102,19 +96,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Text('artapp', style: context.display(40, weight: 700)),
                       const SizedBox(height: Space.s),
                       Text(
-                        'A place for art worth passing on.',
+                        l.authTagline,
                         style: context.mono(13),
                       ),
                       const SizedBox(height: Space.xl * 2),
                       Text(
-                        _isRegistering ? 'Create your account' : 'Welcome back',
+                        _isRegistering ? l.authSignUpTitle : l.authSignInTitle,
                         style: context.display(28, weight: 600),
                       ),
                       const SizedBox(height: Space.s),
                       Text(
-                        _isRegistering
-                            ? 'Join to discover and share artwork.'
-                            : 'Sign in to discover and share artwork.',
+                        _isRegistering ? l.authSignUpSubtitle : l.authSignInSubtitle,
                         style: context.mono(12),
                       ),
                       const SizedBox(height: Space.xl),
@@ -128,15 +120,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textInputAction: TextInputAction.next,
                         autocorrect: false,
                         style: context.display(15),
-                        decoration: const InputDecoration(
-                          labelText: 'Username',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: l.authUsername,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (value) {
                           if (value == null ||
                               !RegExp(r'^[a-zA-Z0-9_.]{3,30}$')
                                   .hasMatch(value)) {
-                            return 'Use 3-30 letters, numbers, underscores, or periods.';
+                            return l.authUsernameInvalid;
                           }
                           return null;
                         },
@@ -155,15 +147,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onFieldSubmitted: (_) => _submitCredentials(),
                         style: context.display(15),
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: l.authPassword,
                           border: const OutlineInputBorder(),
                           suffixIcon: AppIconButton(
                             icon: _hidePassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            tooltip: _hidePassword
-                                ? 'Show password'
-                                : 'Hide password',
+                            tooltip: _hidePassword ? l.authShowPassword : l.authHidePassword,
                             onPressed: () =>
                                 setState(() => _hidePassword = !_hidePassword),
                           ),
@@ -172,7 +162,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           if (value == null ||
                               value.length < 8 ||
                               value.length > 128) {
-                            return 'Password must be 8-128 characters.';
+                            return l.authPasswordInvalid;
                           }
                           return null;
                         },
@@ -188,17 +178,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: Space.xl),
                       AppButton(
                         label: _isSubmitting
-                            ? 'Please wait...'
+                            ? l.authPleaseWait
                             : _isRegistering
-                            ? 'Create account'
-                            : 'Sign in',
+                            ? l.authSignUp
+                            : l.authSignIn,
                         onPressed: _isSubmitting ? null : _submitCredentials,
                       ),
                       AppButton(
                         kind: AppButtonKind.quiet,
-                        label: _isRegistering
-                            ? 'Already have an account? Sign in'
-                            : 'Create an account',
+                        label: _isRegistering ? l.authHaveAccount : l.authNoAccount,
                         onPressed: _isSubmitting
                             ? null
                             : () => setState(() {

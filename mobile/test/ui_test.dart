@@ -17,6 +17,9 @@ class _Catalog extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     theme: theme,
     debugShowCheckedModeBanner: false,
+    locale: const Locale('pl'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: ListView(padding: const EdgeInsets.all(Space.xl), children: [
         _title('AppButton'),

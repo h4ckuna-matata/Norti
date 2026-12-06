@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'palette.dart';
 
 import 'app_sheet.dart';
+import 'l10n.dart';
 import 'tokens.dart';
 
 // >------------------------------------------------------------------- Constants
@@ -104,7 +105,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 decoration: const InputDecoration(labelText: 'HEX', isDense: true),
               ),
             ),
-            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Gotowe')),
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.commonDone)),
           ],
         ),
       ],

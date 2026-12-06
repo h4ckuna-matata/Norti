@@ -55,16 +55,15 @@ class _MessageListState extends ConsumerState<MessageList> {
 
   Future<void> _setArtworkStatus(ArtworkSummary artwork, ArtworkStatus status) async {
     final sold = status == ArtworkStatus.sold;
+    final l = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(sold ? 'Mark this artwork as sold?' : 'Reserve this artwork?'),
-        content: Text(sold
-            ? 'The artwork will no longer be shown as available.'
-            : 'The artwork will be marked as reserved.'),
+        title: Text(sold ? l.chatConfirmSoldTitle : l.chatConfirmReserveTitle),
+        content: Text(sold ? l.chatConfirmSoldBody : l.chatConfirmReserveBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(sold ? 'Mark sold' : 'Reserve')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(sold ? l.chatMarkSold : l.chatReserve)),
         ],
       ),
     );
@@ -80,14 +79,14 @@ class _MessageListState extends ConsumerState<MessageList> {
       ref.invalidate(artworkProvider(artwork.id));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(sold ? 'Artwork marked as sold.' : 'Artwork reserved.')),
+        SnackBar(content: Text(sold ? l.chatMarkedSold : l.chatReserved)),
       );
     } on DioException catch (error) {
       if (!mounted) return;
       final message = switch (error.response?.statusCode) {
-        403 => 'Only the artwork owner can change its status.',
-        404 => 'This artwork no longer exists.',
-        _ => 'Could not update the artwork status. Please try again.',
+        403 => l.chatStatusForbidden,
+        404 => l.chatStatusGone,
+        _ => l.chatStatusError,
       };
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
@@ -114,7 +113,7 @@ class _MessageListState extends ConsumerState<MessageList> {
         final joinsOlder = older != null && !newDay && sameGroup(line, older);
         final showTime = newer == null || !sameGroup(line, newer) || !sameDay(line.at, newer.at);
         return Column(children: [
-          if (newDay) _DaySeparator(dayLabel(line.at, now)),
+          if (newDay) _DaySeparator(dayLabel(line.at, now, context.l10n)),
           Padding(
             padding: EdgeInsets.only(top: joinsOlder ? 3 : Space.m),
             child: MessageBubble(

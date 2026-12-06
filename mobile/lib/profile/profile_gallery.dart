@@ -127,8 +127,8 @@ class _Column extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Expanded(child: Text(titleOf(work), style: style.heading(18), maxLines: 2)),
-                  Text(priceLine(work), style: style.label(11)),
+                  Expanded(child: Text(titleOf(context.l10n, work), style: style.heading(18), maxLines: 2)),
+                  Text(priceLine(context.l10n, work), style: style.label(11)),
                 ],
               ),
             ],

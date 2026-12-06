@@ -35,6 +35,7 @@ class _CitySheet extends ConsumerWidget {
     final current = ref.watch(feedCityProvider);
     final home = homeCity(ref);
     final cities = ref.watch(citiesProvider).value ?? const <CityOut>[];
+    final t = context.l10n;
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * _sheetHeightShare,
       child: Column(
@@ -42,17 +43,17 @@ class _CitySheet extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.xl, Space.xs),
-            child: Text('Skąd pokazywać prace?', style: context.display(20, weight: 600)),
+            child: Text(t.feedCityTitle, style: context.display(20, weight: 600)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.s),
-            child: Text('Najpierw to miasto, potem coraz dalej.', style: context.mono(11)),
+            child: Text(t.feedCityHint, style: context.mono(11)),
           ),
           _option(
             context,
             icon: Icons.home_outlined,
-            label: 'Moje miasto',
-            detail: home?.name ?? 'ustaw w edycji profilu',
+            label: t.feedCityMine,
+            detail: home?.name ?? t.feedCityMineUnset,
             selected: current == null,
             city: null,
           ),

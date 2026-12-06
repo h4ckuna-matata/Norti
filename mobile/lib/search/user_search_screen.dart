@@ -42,7 +42,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
         children: [
           Row(
             children: [
-              AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => context.pop(), color: context.colors.ink),
+              AppIconButton(icon: Icons.arrow_back, tooltip: context.l10n.commonBack, onPressed: () => context.pop(), color: context.colors.ink),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(right: Space.xl),
@@ -51,7 +51,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
                     onChanged: _onChanged,
                     style: context.display(16),
                     decoration: InputDecoration(
-                      hintText: 'Szukaj po @nazwie',
+                      hintText: context.l10n.searchHint,
                       hintStyle: context.mono(13, color: context.colors.inkSoft.withValues(alpha: 0.5)),
                     ),
                   ),
@@ -59,7 +59,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
               ),
             ],
           ),
-          Expanded(child: _query.isEmpty ? Center(child: Text('Wpisz @nazwę lub imię.', style: context.mono(13))) : _results()),
+          Expanded(child: _query.isEmpty ? Center(child: Text(context.l10n.searchPrompt, style: context.mono(13))) : _results()),
         ],
       ),
     ),
@@ -69,13 +69,13 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
     value: ref.watch(userSearchProvider(_query)),
     keepDataOnReload: true,
     isEmpty: (list) => list.isEmpty,
-    emptyText: 'Nikogo nie znaleziono.',
+    emptyText: context.l10n.searchEmpty,
     data: (list) => ListView.builder(
       itemCount: list.length,
       itemBuilder: (context, i) => _PersonTile(person: list[i]),
     ),
     onRetry: () => ref.invalidate(userSearchProvider(_query)),
-    errorText: 'Nie udało się wyszukać. Spróbuj ponownie.',
+    errorText: context.l10n.searchError,
   );
 }
 

@@ -161,24 +161,21 @@ class ProfileIdentity extends ConsumerWidget {
           children: [
             if (city != null) _Meta(icon: Icons.place_outlined, text: city, style: style),
             if (affiliation != null) _Meta(icon: Icons.school_outlined, text: affiliation, style: style),
-            _Meta(icon: Icons.brush_outlined, text: '${works.length} ${_works(works.length)}', style: style),
-            if (forSale > 0) _Meta(icon: Icons.sell_outlined, text: '$forSale na sprzedaż', style: style),
+            _Meta(icon: Icons.brush_outlined, text: context.l10n.profileWorksCount(works.length), style: style),
+            if (forSale > 0)
+              _Meta(icon: Icons.sell_outlined, text: context.l10n.profileForSaleCount(forSale), style: style),
             if (profile.followersCount > 0)
-              _Meta(icon: Icons.people_outline, text: _followers(profile.followersCount), style: style),
+              _Meta(
+                icon: Icons.people_outline,
+                text: context.l10n.profileFollowersCount(profile.followersCount),
+                style: style,
+              ),
           ],
         ),
       ],
     );
   }
 }
-
-String _works(int n) => n == 1
-    ? 'praca'
-    : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14))
-    ? 'prace'
-    : 'prac';
-
-String _followers(int n) => n == 1 ? '1 obserwujący' : '$n obserwujących';
 
 class _Meta extends StatelessWidget {
   const _Meta({required this.icon, required this.text, required this.style});
@@ -237,7 +234,7 @@ class _CommissionBadgeState extends State<CommissionBadge> with SingleTickerProv
                 decoration: BoxDecoration(color: style.onAccent, shape: BoxShape.circle),
               ),
             ),
-            Text('Przyjmuję zlecenia', style: style.label(11, color: style.onAccent)),
+            Text(context.l10n.profileOpenForCommissions, style: style.label(11, color: style.onAccent)),
           ],
         ),
       ),

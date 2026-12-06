@@ -14,13 +14,13 @@ import 'detail_sheet.dart';
 import 'feed_provider.dart';
 
 // >------------------------------------------------------------------- Constants
-const headerHeight = 64.0;
+const headerHeight = 68.0;
 
-/// In: context. Out: footer height, grown with the text size (54 = its three lines at 100%).
-double footerHeightOf(BuildContext context) => textHeight(context, 120, 54);
+/// In: context. Out: footer height, grown with the text size (70 = its four lines at 100%) and the system nav bar.
+double footerHeightOf(BuildContext context) => textHeight(context, 104, 70) + MediaQuery.viewPaddingOf(context).bottom;
 
-/// Artist name and page dots above the artwork.
-class ArtworkHeader extends StatelessWidget {
+/// Artist name on the left; actions and page dots on the right.
+class ArtworkHeader extends ConsumerWidget {
   const ArtworkHeader({super.key, required this.work, required this.index, required this.count, required this.top, required this.on});
 
   final ArtworkOut work;
@@ -30,34 +30,72 @@ class ArtworkHeader extends StatelessWidget {
   final OnColor on;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(Space.xs, top + Space.l, Space.xs, 0),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Transform.translate(
-        offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
-        child: MenuButton(color: on.main),
-      ),
-      Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => context.push('/profile/${work.artist.id}'),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-              work.artist.displayName,
-              style: context.display(16, weight: 600).copyWith(color: on.main),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            _HandleAndCity(work: work, on: on),
-          ]),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.l10n;
+    Widget action(IconData icon, String tooltip, VoidCallback? onPressed) =>
+        AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed, color: on.main);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Space.xs, top + Space.l, Space.xs, 0),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Transform.translate(
+          offset: const Offset(0, -Space.m), // icon's touch area, so the glyph lines up with the name
+          child: MenuButton(color: on.main),
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.only(top: Space.s, right: Space.l),
-        child: PageDots(count: count, index: index, color: on.main),
-      ),
-    ]),
-  );
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push('/profile/${work.artist.id}'),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                work.artist.displayName,
+                style: context.display(16, weight: 600).copyWith(color: on.main),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              _HandleAndCity(work: work, on: on),
+            ]),
+          ),
+        ),
+        Transform.translate(
+          offset: const Offset(0, -Space.s), // compact touch area, as for the menu button
+          child: Theme(
+            data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                action(Icons.view_in_ar_outlined, t.feedViewOnWall,
+                    work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
+                action(Icons.wallpaper_outlined, t.feedSetWallpaper, () => _setWallpaper(context, ref, work)),
+                action(Icons.chat_bubble_outline, t.feedMessageArtist, () => context.push(chatAboutWork(work))),
+              ]),
+              Padding(
+                padding: const EdgeInsets.only(right: Space.s),
+                child: PageDots(count: count, index: index, color: on.main),
+              ),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// In: the work. Out: the device wallpaper set to its image, with a snackbar either way.
+Future<void> _setWallpaper(BuildContext context, WidgetRef ref, ArtworkOut work) async {
+  final t = context.l10n;
+  void say(String text) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  final path = work.imageUrl;
+  if (path == null) return say(t.feedNoImage);
+  try {
+    await WallpaperService.setCurrent(artworkImageUrl(ref.read(baseUrlProvider), path));
+    say(t.feedWallpaperSet);
+  } on PlatformException {
+    say(t.feedWallpaperFailed);
+  } on MissingPluginException {
+    say(t.feedWallpaperAndroidOnly);
+  }
 }
 
 /// "@handle · ⌖ City" under the artist's name; the city is where the work is.
@@ -83,82 +121,32 @@ class _HandleAndCity extends ConsumerWidget {
   }
 }
 
-/// Size, tags, title and price below the artwork; tap opens the details.
-class ArtworkFooter extends ConsumerWidget {
+/// Tags, title and description below the artwork; tap opens the details.
+class ArtworkFooter extends StatelessWidget {
   const ArtworkFooter({super.key, required this.work, required this.on});
 
   final ArtworkOut work;
   final OnColor on;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tags = tagsLine(work.tags.take(2));
-    Future<void> setWallpaper() async {
-      final path = work.imageUrl;
-      if (path == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('This artwork has no image to set as wallpaper.'),
-          ),
-        );
-        return;
-      }
-
-      try {
-        await WallpaperService.setCurrent(
-          artworkImageUrl(ref.read(baseUrlProvider), path),
-        );
-        if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('Wallpaper updated.')));
-        }
-      } on PlatformException catch (error) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(error.message ?? 'Could not set wallpaper.'),
-            ),
-          );
-        }
-      } on MissingPluginException {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Wallpaper is only available on Android.'),
-            ),
-          );
-        }
-      }
-    }
-
-    Widget action(IconData icon, String tooltip, VoidCallback? onPressed) =>
-        AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed, color: on.main);
-    return SizedBox(
-      height: footerHeightOf(context),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(Space.xl, 10, Space.s, 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => showDetailSheet(context, work),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
-                  Text('${sizeLine(work)}  $tags'.toUpperCase(),
-                      style: context.mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(titleOf(work), style: context.display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(priceLine(work), style: context.mono(12, color: on.soft), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ]),
-              ),
-            ),
-          ),
-          action(Icons.view_in_ar_outlined, 'Zobacz na ścianie',
-              work.imageUrl == null ? null : () => openWallView(context, ref.read(dioProvider), work)),
-          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę', setWallpaper),
-          action(Icons.chat_bubble_outline, 'Napisz do autora', () => context.push(chatAboutWork(work))),
-        ]),
+  Widget build(BuildContext context) {
+    final description = descriptionOf(work);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showDetailSheet(context, work),
+      child: SizedBox(
+        height: footerHeightOf(context),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(Space.xl, 10, Space.xl, 14 + MediaQuery.viewPaddingOf(context).bottom),
+          child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
+            if (work.tags.isNotEmpty)
+              Text(tagsLine(work.tags.take(2)).toUpperCase(),
+                  style: context.mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(titleOf(context.l10n, work), style: context.display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (description.isNotEmpty)
+              Text(description, style: context.display(14).copyWith(color: on.soft), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
       ),
     );
   }

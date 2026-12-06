@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:artapp/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> _loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
@@ -31,3 +33,13 @@ void usePhoneScreen(WidgetTester tester) {
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
 }
+
+/// In: a home widget, optional theme and builder. Out: a MaterialApp with the app's Polish texts.
+MaterialApp polishApp({required Widget home, ThemeData? theme, TransitionBuilder? builder}) => MaterialApp(
+  theme: theme ?? appLight,
+  builder: builder,
+  locale: const Locale('pl'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);

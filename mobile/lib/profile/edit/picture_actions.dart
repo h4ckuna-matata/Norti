@@ -23,10 +23,11 @@ Future<void> changeAvatar(
   required OnPictureSaved onSaved,
   required ValueChanged<String> onError,
 }) async {
-  final source = await _askSource(context, 'Zdjęcie profilowe', hasPicture: profile.avatarUrl != null);
+  final t = context.l10n;
+  final source = await _askSource(context, t.profileAvatar, hasPicture: profile.avatarUrl != null);
   if (source == null) return;
   final api = ref.read(apiProvider).profiles;
-  await _run(onSaved, onError, () async {
+  await _run(t, onSaved, onError, () async {
     if (source == _Source.remove) return api.deleteAvatar(profileId: profile.id);
     final file = await _pick();
     return file == null ? null : api.uploadAvatar(profileId: profile.id, file: file);
@@ -42,36 +43,42 @@ Future<void> changeBanner(
   required OnPictureSaved onSaved,
   required ValueChanged<String> onError,
 }) async {
+  final t = context.l10n;
   final withImages = works.where((w) => w.imageUrl != null).toList();
   final source = await _askSource(
     context,
-    'Baner',
+    t.profileBanner,
     hasPicture: profile.bannerUrl != null,
     canUseWork: withImages.isNotEmpty,
   );
   if (source == null || !context.mounted) return;
   final api = ref.read(apiProvider).profiles;
   if (source == _Source.artwork) {
-    final ids = await pickWorks(context, works: withImages, initial: const [], title: 'Która praca na baner?', max: 1);
+    final ids = await pickWorks(context, works: withImages, initial: const [], title: t.profileBannerPickWork, max: 1);
     if (ids == null || ids.isEmpty) return;
-    return _run(onSaved, onError, () => api.setBannerFromArtwork(profileId: profile.id, artworkId: ids.first));
+    return _run(t, onSaved, onError, () => api.setBannerFromArtwork(profileId: profile.id, artworkId: ids.first));
   }
-  await _run(onSaved, onError, () async {
+  await _run(t, onSaved, onError, () async {
     if (source == _Source.remove) return api.deleteBanner(profileId: profile.id);
     final file = await _pick();
     return file == null ? null : api.uploadBanner(profileId: profile.id, file: file);
   });
 }
 
-Future<void> _run(OnPictureSaved onSaved, ValueChanged<String> onError, Future<ProfileOut?> Function() action) async {
+Future<void> _run(
+  AppLocalizations t,
+  OnPictureSaved onSaved,
+  ValueChanged<String> onError,
+  Future<ProfileOut?> Function() action,
+) async {
   try {
     final result = await action();
     if (result != null) onSaved(result);
   } on DioException catch (e) {
     onError(switch (e.response?.statusCode) {
-      400 => 'To nie wygląda na zdjęcie JPEG, PNG ani WebP.',
-      413 => 'Zdjęcie jest za duże (max 15 MB).',
-      _ => 'Nie udało się wysłać zdjęcia.',
+      400 => t.profilePictureWrongType,
+      413 => t.profilePictureTooBig,
+      _ => t.profilePictureUploadError,
     });
   }
 }
@@ -96,9 +103,9 @@ Future<_Source?> _askSource(BuildContext context, String title, {required bool h
             padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.xl, Space.s),
             child: Text(title, style: context.display(20, weight: 600)),
           ),
-          _option(context, Icons.photo_library_outlined, 'Z galerii telefonu', _Source.phone),
-          if (canUseWork) _option(context, Icons.brush_outlined, 'Jedna z moich prac', _Source.artwork),
-          if (hasPicture) _option(context, Icons.delete_outline, 'Usuń', _Source.remove),
+          _option(context, Icons.photo_library_outlined, context.l10n.profilePictureFromPhone, _Source.phone),
+          if (canUseWork) _option(context, Icons.brush_outlined, context.l10n.profilePictureFromWork, _Source.artwork),
+          if (hasPicture) _option(context, Icons.delete_outline, context.l10n.commonDelete, _Source.remove),
           const SizedBox(height: Space.s),
         ],
       ),

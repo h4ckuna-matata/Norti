@@ -8,11 +8,18 @@ import 'edit_widgets.dart';
 
 // >------------------------------------------------------------------- Constants
 const maxPinned = 6;
-const _layouts = {
-  ProfileThemeGalleryLayout.grid: ('Siatka', Icons.grid_view_rounded),
-  ProfileThemeGalleryLayout.masonry: ('Mozaika', Icons.dashboard_rounded),
-  ProfileThemeGalleryLayout.column: ('Katalog', Icons.view_agenda_rounded),
-  ProfileThemeGalleryLayout.strip: ('Taśma', Icons.view_carousel_rounded),
+const _layoutIcons = {
+  ProfileThemeGalleryLayout.grid: Icons.grid_view_rounded,
+  ProfileThemeGalleryLayout.masonry: Icons.dashboard_rounded,
+  ProfileThemeGalleryLayout.column: Icons.view_agenda_rounded,
+  ProfileThemeGalleryLayout.strip: Icons.view_carousel_rounded,
+};
+
+String _layoutLabel(AppLocalizations t, ProfileThemeGalleryLayout layout) => switch (layout) {
+  ProfileThemeGalleryLayout.grid => t.profileLayoutGrid,
+  ProfileThemeGalleryLayout.masonry => t.profileLayoutMasonry,
+  ProfileThemeGalleryLayout.column => t.profileLayoutColumn,
+  ProfileThemeGalleryLayout.strip => t.profileLayoutStrip,
 };
 
 /// Gallery layout, columns, spacing and the pinned works.
@@ -40,8 +47,8 @@ class EditGalleryTab extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: Space.xl * 2),
       children: [
         EditGroup(
-          title: 'Wyróżnione prace',
-          hint: 'Do $maxPinned prac na górze profilu. Zapisuje się od razu.',
+          title: context.l10n.profilePinnedWorks,
+          hint: context.l10n.profilePinnedHint(maxPinned),
           child: Row(
             children: [
               Expanded(
@@ -50,7 +57,7 @@ class EditGalleryTab extends ConsumerWidget {
                   child: pinned.isEmpty
                       ? Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('Nic jeszcze nie wyróżniono.', style: context.mono(12)),
+                          child: Text(context.l10n.profilePinnedEmpty, style: context.mono(12)),
                         )
                       : ListView(
                           scrollDirection: Axis.horizontal,
@@ -68,20 +75,20 @@ class EditGalleryTab extends ConsumerWidget {
               OutlinedButton.icon(
                 onPressed: works.isEmpty ? null : onEditPinned,
                 icon: const Icon(Icons.push_pin_outlined, size: 18),
-                label: Text('Wybierz', style: context.display(14, weight: 600)),
+                label: Text(context.l10n.profilePinnedChoose, style: context.display(14, weight: 600)),
               ),
             ],
           ),
         ),
         EditGroup(
-          title: 'Układ galerii',
+          title: context.l10n.profileGalleryLayout,
           child: Wrap(
             spacing: Space.m,
             runSpacing: Space.m,
             children: [
-              for (final MapEntry(key: layout, value: (label, icon)) in _layouts.entries)
+              for (final MapEntry(key: layout, value: icon) in _layoutIcons.entries)
                 ChoiceCard(
-                  label: label,
+                  label: _layoutLabel(context.l10n, layout),
                   selected: theme.galleryLayout == layout,
                   onTap: () => onChanged(theme.copyWith(galleryLayout: layout)),
                   child: Icon(icon, size: 34, color: theme.galleryLayout == layout ? context.colors.accent : context.colors.inkSoft),
@@ -93,7 +100,7 @@ class EditGalleryTab extends ConsumerWidget {
           duration: Motion.fade,
           child: hasColumns
               ? EditGroup(
-                  title: 'Kolumny',
+                  title: context.l10n.profileGalleryColumns,
                   child: SegmentedButton<int>(
                     showSelectedIcon: false,
                     segments: [
@@ -110,7 +117,7 @@ class EditGalleryTab extends ConsumerWidget {
               : const SizedBox(width: double.infinity),
         ),
         EditGroup(
-          title: 'Odstęp między pracami',
+          title: context.l10n.profileGalleryGap,
           child: Row(
             children: [
               Expanded(
@@ -193,7 +200,7 @@ class _WorkPickerState extends State<_WorkPicker> {
               Expanded(child: Text(widget.title, style: context.display(20, weight: 600))),
               if (widget.max > 1) Text('${_picked.length}/${widget.max}', style: context.mono(13)),
               const SizedBox(width: Space.m),
-              FilledButton(onPressed: () => Navigator.pop(context, _picked), child: const Text('Gotowe')),
+              FilledButton(onPressed: () => Navigator.pop(context, _picked), child: Text(context.l10n.commonDone)),
             ],
           ),
         ),

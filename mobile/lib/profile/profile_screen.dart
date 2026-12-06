@@ -40,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
                         style: style,
                         filled: false,
                         icon: Icons.tune,
-                        label: 'Edytuj profil',
+                        label: context.l10n.profileEdit,
                         onPressed: () => context.push('/profile/edit'),
                       )
                     : Wrap(
@@ -52,7 +52,7 @@ class ProfileScreen extends ConsumerWidget {
                             style: style,
                             filled: false,
                             icon: Icons.chat_bubble_outline,
-                            label: 'Napisz',
+                            label: context.l10n.profileMessage,
                             onPressed: () => context.push('/chats/$profileId'),
                           ),
                         ],
@@ -60,7 +60,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             onRetry: () => _reload(ref),
-            errorText: 'Nie udało się pobrać profilu. Spróbuj ponownie.',
+            errorText: context.l10n.profileLoadError,
           ),
           SafeArea(
             child: Padding(
@@ -69,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
                 decoration: const BoxDecoration(color: OnPhoto.scrim, shape: BoxShape.circle),
                 child: AppIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Wróć',
+                  tooltip: context.l10n.commonBack,
                   onPressed: () => context.pop(),
                   color: OnPhoto.light,
                 ),

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/ui.dart';
 import 'a11y_settings.dart';
 
-/// Theme, text size, color inversion and plain profiles; each change is saved at once.
+/// Language, theme, text size, color inversion and plain profiles; each change is saved at once.
 class AccessibilityScreen extends ConsumerWidget {
   const AccessibilityScreen({super.key});
 
@@ -13,6 +13,7 @@ class AccessibilityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(a11yProvider);
     final a11y = ref.read(a11yProvider.notifier);
+    final t = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -22,11 +23,11 @@ class AccessibilityScreen extends ConsumerWidget {
               children: [
                 AppIconButton(
                   icon: Icons.arrow_back,
-                  tooltip: 'Back',
+                  tooltip: t.commonBack,
                   onPressed: () => context.pop(),
                   color: context.colors.ink,
                 ),
-                Expanded(child: Text('Accessibility', style: context.display(24, weight: 600))),
+                Expanded(child: Text(t.a11yTitle, style: context.display(24, weight: 600))),
               ],
             ),
             Padding(
@@ -35,17 +36,20 @@ class AccessibilityScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: Space.l),
-                  _label(context, 'Theme'),
-                  _theme(s.themeMode, a11y.setThemeMode),
+                  _label(context, t.a11yLanguage),
+                  _language(s.language, a11y.setLanguage),
                   const SizedBox(height: Space.xl),
-                  _label(context, 'Text size'),
+                  _label(context, t.a11yTheme),
+                  _theme(t, s.themeMode, a11y.setThemeMode),
+                  const SizedBox(height: Space.xl),
+                  _label(context, t.a11yTextSize),
                   _textSize(context, s.textScale, a11y.setTextScale),
                   const SizedBox(height: Space.l),
-                  _switch(context, 'Invert colors', 'Artworks keep their true colors.', s.invert, a11y.setInvert),
+                  _switch(context, t.a11yInvert, t.a11yInvertHint, s.invert, a11y.setInvert),
                   _switch(
                     context,
-                    'Plain profiles',
-                    "Show every profile in the app's own look.",
+                    t.a11yPlainProfiles,
+                    t.a11yPlainProfilesHint,
                     s.plainProfiles,
                     a11y.setPlainProfiles,
                   ),
@@ -63,12 +67,23 @@ class AccessibilityScreen extends ConsumerWidget {
     child: Text(text, style: context.display(16, weight: 600)),
   );
 
-  Widget _theme(ThemeMode mode, ValueChanged<ThemeMode> onChanged) => SegmentedButton<ThemeMode>(
+  // Language names stay in their own language, so each is findable whatever is chosen.
+  Widget _language(String language, ValueChanged<String> onChanged) => SegmentedButton<String>(
     showSelectedIcon: false,
     segments: const [
-      ButtonSegment(value: ThemeMode.system, label: Text('System')),
-      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+      ButtonSegment(value: 'pl', label: Text('Polski')),
+      ButtonSegment(value: 'en', label: Text('English')),
+    ],
+    selected: {language},
+    onSelectionChanged: (selected) => onChanged(selected.first),
+  );
+
+  Widget _theme(AppLocalizations t, ThemeMode mode, ValueChanged<ThemeMode> onChanged) => SegmentedButton<ThemeMode>(
+    showSelectedIcon: false,
+    segments: [
+      ButtonSegment(value: ThemeMode.system, label: Text(t.a11yThemeSystem)),
+      ButtonSegment(value: ThemeMode.light, label: Text(t.a11yThemeLight)),
+      ButtonSegment(value: ThemeMode.dark, label: Text(t.a11yThemeDark)),
     ],
     selected: {mode},
     onSelectionChanged: (selected) => onChanged(selected.first),
@@ -89,7 +104,7 @@ class AccessibilityScreen extends ConsumerWidget {
           onChanged: onChanged,
         ),
         Text(
-          'Preview: art is long, life is short. ($percent)',
+          context.l10n.a11yPreview(percent),
           style: context.display(16),
         ),
       ],

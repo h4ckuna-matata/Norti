@@ -1,10 +1,11 @@
 import 'package:artapp/accessibility/a11y_settings.dart';
 import 'package:artapp/accessibility/accessibility_screen.dart';
-import 'package:artapp/ui/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -12,12 +13,12 @@ void main() {
   testWidgets('dark theme and invert are applied and saved', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
-        child: MaterialApp(theme: appLight, home: const AccessibilityScreen()),
+        child: polishApp(home: const AccessibilityScreen()),
       ),
     );
 
-    await tester.tap(find.text('Dark'));
-    await tester.tap(find.widgetWithText(SwitchListTile, 'Invert colors'));
+    await tester.tap(find.text('Ciemny'));
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Odwróć kolory'));
     await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(tester.element(find.byType(AccessibilityScreen)));

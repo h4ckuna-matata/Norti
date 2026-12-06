@@ -13,12 +13,13 @@ import 'profile_style.dart';
 const _pinnedHeight = 340.0;
 const _forSaleSide = 170.0;
 
-const sectionLabels = <ProfileThemeSectionsItem, String>{
-  ProfileThemeSectionsItem.bio: 'O mnie',
-  ProfileThemeSectionsItem.pinned: 'Wyróżnione',
-  ProfileThemeSectionsItem.gallery: 'Galeria',
-  ProfileThemeSectionsItem.forSale: 'Na sprzedaż',
-  ProfileThemeSectionsItem.links: 'Linki',
+/// In: the texts and a section. Out: the section's name.
+String sectionLabel(AppLocalizations t, ProfileThemeSectionsItem section) => switch (section) {
+  ProfileThemeSectionsItem.bio => t.profileSectionBio,
+  ProfileThemeSectionsItem.pinned => t.profileSectionPinned,
+  ProfileThemeSectionsItem.gallery => t.profileSectionGallery,
+  ProfileThemeSectionsItem.forSale => t.profileSectionForSale,
+  ProfileThemeSectionsItem.links => t.profileSectionLinks,
 };
 
 /// One section of the profile body, or null when it has nothing to show.
@@ -44,7 +45,7 @@ Widget? profileSection(
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _SectionTitle(label: sectionLabels[section]!, count: count, style: style),
+      _SectionTitle(section: section, count: count, style: style),
       body,
     ],
   );
@@ -54,9 +55,9 @@ Widget? _nonEmpty<T>(List<T> items, Widget Function(List<T>) build) => items.isE
 
 /// "GALERIA ——————— 24"
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.label, required this.count, required this.style});
+  const _SectionTitle({required this.section, required this.count, required this.style});
 
-  final String label;
+  final ProfileThemeSectionsItem section;
   final int? count;
   final ProfileStyle style;
 
@@ -66,7 +67,10 @@ class _SectionTitle extends StatelessWidget {
     child: Row(
       spacing: Space.m,
       children: [
-        Text(label.toUpperCase(), style: style.label(11, color: style.text).copyWith(letterSpacing: 2.4)),
+        Text(
+          sectionLabel(context.l10n, section).toUpperCase(),
+          style: style.label(11, color: style.text).copyWith(letterSpacing: 2.4),
+        ),
         Expanded(child: Container(height: 1, color: style.line)),
         if (count != null) Text('$count', style: style.label(11, color: style.accent)),
       ],
@@ -121,7 +125,7 @@ class _Pinned extends StatelessWidget {
                 children: [
                   Text((i + 1).toString().padLeft(2, '0'), style: style.heading(22, weight: 700, color: style.accent)),
                   Expanded(
-                    child: Text(titleOf(work), style: style.body(14), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(titleOf(context.l10n, work), style: style.body(14), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
@@ -168,7 +172,7 @@ class _ForSale extends StatelessWidget {
                 ],
               ),
             ),
-            Text(titleOf(works[i]), style: style.body(13), maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(titleOf(context.l10n, works[i]), style: style.body(13), maxLines: 2, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),
@@ -190,7 +194,7 @@ class _PriceTag extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Text(
-          reserved ? 'rezerwacja' : '${work.price} zł',
+          reserved ? context.l10n.profileReserved : context.l10n.profilePrice('${work.price}'),
           style: style.label(11, color: reserved ? style.text : style.onAccent),
         ),
       ),
@@ -207,7 +211,7 @@ class _Links extends StatelessWidget {
 
   void _copy(BuildContext context, String link) {
     Clipboard.setData(ClipboardData(text: link));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Skopiowano: $link')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileLinkCopied(link))));
   }
 
   @override

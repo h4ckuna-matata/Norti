@@ -26,14 +26,14 @@ class InboxScreen extends ConsumerWidget {
             Row(
               children: [
                 MenuButton(color: context.colors.ink),
-                Text('Wiadomości', style: context.display(24, weight: 600)),
+                Text(context.l10n.chatInboxTitle, style: context.display(24, weight: 600)),
               ],
             ),
             Expanded(
               child: AsyncView(
                 value: ref.watch(conversationsProvider),
                 isEmpty: (list) => list.isEmpty,
-                emptyText: 'Nie masz jeszcze rozmów.',
+                emptyText: context.l10n.chatInboxEmpty,
                 data: (list) => RefreshIndicator(
                   color: context.colors.ink,
                   onRefresh: () => ref.refresh(conversationsProvider.future),
@@ -43,7 +43,7 @@ class InboxScreen extends ConsumerWidget {
                   ),
                 ),
                 onRetry: () => ref.invalidate(conversationsProvider),
-                errorText: 'Nie udało się pobrać rozmów. Spróbuj ponownie.',
+                errorText: context.l10n.chatInboxError,
               ),
             ),
           ],
@@ -87,10 +87,10 @@ class _ConversationTile extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Text(shortTime(last.createdAt, DateTime.now()), style: context.mono(11)),
+                      Text(shortTime(last.createdAt, DateTime.now(), context.l10n), style: context.mono(11)),
                     ],
                   ),
-                  Text(previewOf(last, meId), style: context.mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(previewOf(last, meId, context.l10n), style: context.mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),

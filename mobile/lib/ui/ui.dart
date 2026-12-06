@@ -12,3 +12,4 @@ export 'page_dots.dart';
 export 'palette.dart';
 export 'theme.dart';
 export 'tokens.dart';
+export 'l10n.dart';

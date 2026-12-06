@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:artapp/upload/corner_editor.dart';
 import 'package:artapp/upload/corners.dart';
-import 'package:artapp/ui/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
 
 void main() {
   testWidgets('dragging next to a handle moves that corner, Wyprostuj returns the corners', (tester) async {
@@ -14,8 +15,7 @@ void main() {
     final corners = insetCorners(1000, 1000);
     final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: corners);
     List<Offset>? confirmed;
-    await tester.pumpWidget(MaterialApp(
-      theme: appLight,
+    await tester.pumpWidget(polishApp(
       home: Scaffold(
         body: CornerEditor(photo: photo, busy: false, onBack: () {}, onConfirm: (c) => confirmed = c),
       ),
@@ -38,8 +38,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: insetCorners(1000, 1000));
-    await tester.pumpWidget(MaterialApp(
-      theme: appLight,
+    await tester.pumpWidget(polishApp(
       home: Scaffold(body: CornerEditor(photo: photo, busy: false, onBack: () {}, onConfirm: (_) {})),
     ));
 
@@ -63,8 +62,7 @@ void main() {
     Future<Offset> drag(double then) async {
       final photo = (file: File('missing.jpg'), width: 1000, height: 1000, corners: insetCorners(1000, 1000));
       List<Offset>? confirmed;
-      await tester.pumpWidget(MaterialApp(
-      theme: appLight,
+      await tester.pumpWidget(polishApp(
         home: Scaffold(
           body: CornerEditor(key: UniqueKey(), photo: photo, busy: false, onBack: () {}, onConfirm: (c) => confirmed = c),
         ),

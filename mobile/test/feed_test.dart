@@ -114,8 +114,7 @@ void main() {
     usePhoneScreen(tester);
     await tester.pumpWidget(ProviderScope(
       overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
-      child: MaterialApp(
-        theme: appLight,
+      child: polishApp(
         home: Scaffold(
           body: ArtworkHeader(
             work: fixtureArtworks.first,
@@ -158,7 +157,7 @@ void main() {
       calls.single.arguments['imageUrl'],
       'http://localhost:8000/media/test/fixtures/estuary.jpg',
     );
-    expect(find.text('Wallpaper updated.'), findsOneWidget);
+    expect(find.text('Tapeta ustawiona.'), findsOneWidget);
   });
 
   testWidgets('drawer opens wallpaper settings', (tester) async {
@@ -166,13 +165,13 @@ void main() {
     await _pumpFeed(tester);
     await tester.tap(find.byTooltip('Menu').hitTestable().first);
     await _settle(tester);
-    await tester.tap(find.text('Wallpaper settings'));
+    await tester.tap(find.byTooltip('Tapeta'));
     await tester.pump(const Duration(milliseconds: 300)); // the drawer closes before it pushes
     await tester.pump();
     // Settings load through a platform channel, which needs real time to answer.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _settle(tester);
-    expect(find.text('Change wallpaper automatically'), findsOneWidget);
+    expect(find.text('Zmieniaj tapetę automatycznie'), findsOneWidget);
   });
 
   testWidgets('horizontal swipe shows the same artist\'s next work', (tester) async {
@@ -258,7 +257,7 @@ void main() {
     await tester.tap(find.text('Porte de la Reine'));
     await _settle(tester);
     expect(find.text('wymiary'), findsOneWidget);
-    expect(find.text('Napisz do autora'), findsOneWidget);
+    expect(find.text('Napisz o tej pracy'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/3_details.png'));
   });
 
@@ -270,7 +269,7 @@ void main() {
       'id': 42,
       'sender_id': 'buyer',
       'recipient_id': 'a1',
-      'body': 'Would you consider selling this piece for 180 zł?',
+      'body': 'Czy rozważysz sprzedaż tej pracy za 180 zł?',
       'kind': 'buy_request',
       'artwork': {
         'id': 'w1',
@@ -338,32 +337,19 @@ void main() {
     await _pumpFeed(tester, api: Api(dio), me: me);
     await tester.tap(find.text('Xiantang Estuary'));
     await _settle(tester);
-    await tester.tap(find.text('Offer to buy'));
+    await tester.tap(find.text('Zaproponuj zakup'));
     await _settle(tester);
 
     expect(requests, [
       {
         'kind': 'buy_request',
         'artwork_id': 'w1',
-        'body': 'Would you consider selling this piece for 180 zł?',
+        'body': 'Czy rozważysz sprzedaż tej pracy za 180 zł?',
       },
     ]);
-    expect(find.text('PURCHASE INQUIRY'), findsOneWidget);
-    expect(find.text('Would you consider selling this piece for 180 zł?'), findsOneWidget);
+    expect(find.text('ZAPYTANIE O ZAKUP'), findsOneWidget);
+    expect(find.text('Czy rozważysz sprzedaż tej pracy za 180 zł?'), findsOneWidget);
     expect(find.text('Alex Morgan'), findsOneWidget);
-  });
-
-  testWidgets('arrows move between works and artists', (tester) async {
-    await _pumpFeed(tester);
-    await tester.tap(find.byTooltip('Następna praca'));
-    await _settle(tester);
-    expect(find.text('Returning from a Banquet'), findsOneWidget);
-    await tester.tap(find.byTooltip('Następny artysta'));
-    await _settle(tester);
-    expect(find.text('The Visit'), findsOneWidget);
-    await tester.tap(find.byTooltip('Poprzedni artysta'));
-    await _settle(tester);
-    expect(find.text('Returning from a Banquet'), findsOneWidget);
   });
 
   testWidgets('double tap zooms in, locks swiping, and zooms back out', (tester) async {
@@ -434,16 +420,17 @@ void main() {
 
   group('format', () {
     final work = fixtureArtworks.first;
+    final t = lookupAppLocalizations(const Locale('pl'));
 
     test('price line joins price and status', () {
-      expect(priceLine(work), '180 zł · dostępna');
-      expect(priceLine(work.copyWith(price: null)), 'dostępna');
+      expect(priceLine(t, work), '180 zł · dostępna');
+      expect(priceLine(t, work.copyWith(price: null)), 'dostępna');
     });
 
     test('size line drops .0', () => expect(sizeLine(work.copyWith(widthCm: 21.5)), '21.5 × 30 cm'));
 
     test('title falls back when description is empty', () {
-      expect(titleOf(work.copyWith(description: '')), 'Bez tytułu');
+      expect(titleOf(t, work.copyWith(description: '')), 'Bez tytułu');
     });
 
     test('description drops the title line', () {

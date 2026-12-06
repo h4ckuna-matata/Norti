@@ -45,7 +45,7 @@ class _UploadScreenState extends State<UploadScreen> {
     } catch (e, stack) {
       debugPrint('Photo processing failed: $e\n$stack');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nie udało się wczytać zdjęcia.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.uploadPhotoFailed)));
       }
       return null;
     } finally {
@@ -90,26 +90,24 @@ class _Tips extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(28, Space.s, 28, 40),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xl, children: [
-      AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context)),
+      AppIconButton(icon: Icons.close, tooltip: context.l10n.commonClose, onPressed: () => Navigator.pop(context)),
       const Spacer(),
-      Text('Sfotografuj pracę', style: context.display(30, weight: 800)),
+      Text(context.l10n.uploadTipsTitle, style: context.display(30, weight: 800)),
       Text(
-        '1. Światło dzienne, bez lampy błyskowej.\n'
-        '2. Połóż pracę na ciemnym, gładkim tle.\n'
-        '3. Telefon równo nad pracą, cała praca w kadrze.',
+        context.l10n.uploadTipsSteps,
         style: context.mono(12).copyWith(height: 1.6),
       ),
       Text(
-        'Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.',
+        context.l10n.uploadTipsNote,
         style: context.mono(11).copyWith(height: 1.5),
       ),
       if (busy)
         const Center(child: CircularProgressIndicator())
       else ...[
-        AppButton(label: 'Zrób zdjęcie', onPressed: () => onPick(ImageSource.camera)),
+        AppButton(label: context.l10n.uploadTakePhoto, onPressed: () => onPick(ImageSource.camera)),
         Center(
           child: AppButton(
-            label: 'Wybierz z galerii',
+            label: context.l10n.uploadPickGallery,
             kind: AppButtonKind.quiet,
             onPressed: () => onPick(ImageSource.gallery),
           ),

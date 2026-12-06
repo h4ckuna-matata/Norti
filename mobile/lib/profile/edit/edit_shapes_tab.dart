@@ -9,18 +9,28 @@ import '../profile_style.dart';
 import 'edit_widgets.dart';
 
 // >------------------------------------------------------------------- Constants
-const _avatarLabels = {
-  ProfileThemeAvatarShape.circle: 'Koło',
-  ProfileThemeAvatarShape.rounded: 'Miękki',
-  ProfileThemeAvatarShape.square: 'Kwadrat',
-  ProfileThemeAvatarShape.arch: 'Łuk',
-  ProfileThemeAvatarShape.hexagon: 'Plaster',
-  ProfileThemeAvatarShape.blob: 'Kleks',
+const _avatarShapes = [
+  ProfileThemeAvatarShape.circle,
+  ProfileThemeAvatarShape.rounded,
+  ProfileThemeAvatarShape.square,
+  ProfileThemeAvatarShape.arch,
+  ProfileThemeAvatarShape.hexagon,
+  ProfileThemeAvatarShape.blob,
+];
+
+String _avatarLabel(AppLocalizations t, ProfileThemeAvatarShape shape) => switch (shape) {
+  ProfileThemeAvatarShape.circle => t.profileAvatarCircle,
+  ProfileThemeAvatarShape.rounded => t.profileAvatarRounded,
+  ProfileThemeAvatarShape.square => t.profileAvatarSquare,
+  ProfileThemeAvatarShape.arch => t.profileAvatarArch,
+  ProfileThemeAvatarShape.hexagon => t.profileAvatarHexagon,
+  ProfileThemeAvatarShape.blob => t.profileAvatarBlob,
 };
-const _artworkLabels = {
-  ProfileThemeArtworkShape.sharp: 'Ostre rogi',
-  ProfileThemeArtworkShape.rounded: 'Zaokrąglone',
-  ProfileThemeArtworkShape.arch: 'Okno (łuk)',
+
+String _artworkLabel(AppLocalizations t, ProfileThemeArtworkShape shape) => switch (shape) {
+  ProfileThemeArtworkShape.sharp => t.profileArtworkSharp,
+  ProfileThemeArtworkShape.rounded => t.profileArtworkRounded,
+  ProfileThemeArtworkShape.arch => t.profileArtworkArch,
 };
 
 /// Shape of the avatar and of the artwork tiles, each shown on the artist's own pictures.
@@ -41,14 +51,14 @@ class EditShapesTab extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: Space.xl * 2),
       children: [
         EditGroup(
-          title: 'Zdjęcie profilowe',
+          title: context.l10n.profileAvatar,
           child: Wrap(
             spacing: Space.m,
             runSpacing: Space.m,
             children: [
-              for (final MapEntry(key: shape, value: label) in _avatarLabels.entries)
+              for (final shape in _avatarShapes)
                 ChoiceCard(
-                  label: label,
+                  label: _avatarLabel(context.l10n, shape),
                   selected: theme.avatarShape == shape,
                   onTap: () => onChanged(theme.copyWith(avatarShape: shape)),
                   child: _Shaped(path: (s) => avatarPath(shape, s), image: avatar, color: style.accent),
@@ -57,15 +67,15 @@ class EditShapesTab extends ConsumerWidget {
           ),
         ),
         EditGroup(
-          title: 'Kształt prac',
-          hint: 'Obowiązuje w galerii, wyróżnionych i na sprzedaż.',
+          title: context.l10n.profileArtworkShape,
+          hint: context.l10n.profileArtworkShapeHint,
           child: Wrap(
             spacing: Space.m,
             runSpacing: Space.m,
             children: [
-              for (final MapEntry(key: shape, value: label) in _artworkLabels.entries)
+              for (final shape in ProfileThemeArtworkShape.values)
                 ChoiceCard(
-                  label: label,
+                  label: _artworkLabel(context.l10n, shape),
                   width: 96,
                   height: 120,
                   selected: theme.artworkShape == shape,

@@ -44,14 +44,14 @@ class MessageBubble extends StatelessWidget {
         if (purchaseRequest)
           Row(spacing: Space.xs, children: [
             Icon(Icons.shopping_bag_outlined, size: 15, color: line.mine ? context.colors.accentOnInk : context.colors.accent),
-            Text('PURCHASE INQUIRY', style: context.mono(10, color: line.mine ? context.colors.accentOnInk : context.colors.accent)),
+            Text(context.l10n.chatPurchaseInquiry.toUpperCase(), style: context.mono(10, color: line.mine ? context.colors.accentOnInk : context.colors.accent)),
           ]),
         if (artwork != null)
           GestureDetector(
             onTap: () => onArtworkTap(artwork),
             child: ArtworkThumb(path: artwork.thumbnailUrl, size: _thumbSize),
           ),
-        Text(line.body, style: context.display(15).copyWith(color: line.mine ? context.colors.paper : context.colors.ink, height: 1.3)),
+        Text(messageText(line.kind, line.body, artwork, context.l10n), style: context.display(15).copyWith(color: line.mine ? context.colors.paper : context.colors.ink, height: 1.3)),
       ]),
     );
     return Align(
@@ -69,12 +69,12 @@ class MessageBubble extends StatelessWidget {
               padding: const EdgeInsets.only(top: Space.xs),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 AppButton(
-                  label: 'Reserve',
+                  label: context.l10n.chatReserve,
                   kind: AppButtonKind.quiet,
                   onPressed: () => onSetArtworkStatus(artwork, ArtworkStatus.reserved),
                 ),
                 AppButton(
-                  label: 'Mark sold',
+                  label: context.l10n.chatMarkSold,
                   kind: AppButtonKind.quiet,
                   onPressed: () => onSetArtworkStatus(artwork, ArtworkStatus.sold),
                 ),
@@ -83,10 +83,10 @@ class MessageBubble extends StatelessWidget {
           if (failed)
             GestureDetector(
               onTap: onRetry,
-              child: _Note('Nie wysłano. Dotknij, by ponowić.', color: context.colors.accent),
+              child: _Note(context.l10n.chatNotSent, color: context.colors.accent),
             )
           else if (showTime)
-            _Note(sending ? 'wysyłanie…' : clock(line.at)),
+            _Note(sending ? context.l10n.chatSending : clock(line.at)),
         ],
       ),
     );

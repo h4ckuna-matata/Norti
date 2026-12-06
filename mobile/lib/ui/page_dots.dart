@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n.dart';
 import 'tokens.dart';
 
 // >------------------------------------------------------------------- Constants
@@ -16,7 +17,7 @@ class PageDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${index + 1} z $count',
+    label: context.l10n.uiPageOf(index + 1, count),
     child: count > _maxDots
         ? Text('${index + 1}/$count', style: context.mono(11, color: color))
         : Row(mainAxisSize: MainAxisSize.min, children: [

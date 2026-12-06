@@ -26,27 +26,28 @@ class DetailSheet extends ConsumerWidget {
     final rest = descriptionOf(work);
     final meId = ref.watch(meProvider).value?.id;
     final city = ref.watch(cityNameProvider(work.cityId));
+    final t = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.s, Space.s, Space.xl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
         Row(children: [
-          Expanded(child: Text(titleOf(work), style: context.display(20, weight: 600))),
-          AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: () => Navigator.pop(context), color: context.colors.ink),
+          Expanded(child: Text(titleOf(t, work), style: context.display(20, weight: 600))),
+          AppIconButton(icon: Icons.close, tooltip: t.commonClose, onPressed: () => Navigator.pop(context), color: context.colors.ink),
         ]),
         Padding(
           padding: const EdgeInsets.only(right: Space.m),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
-            InfoRow(label: 'autor', value: work.artist.displayName),
-            if (city != null) InfoRow(label: 'miasto', value: city),
-            InfoRow(label: 'wymiary', value: sizeLine(work)),
-            InfoRow(label: 'cena', value: priceLine(work)),
-            if (work.tags.isNotEmpty) InfoRow(label: 'tagi', value: tagsLine(work.tags)),
-            if (rest.isNotEmpty) InfoRow(label: 'opis', value: rest),
+            InfoRow(label: t.feedDetailArtist, value: work.artist.displayName),
+            if (city != null) InfoRow(label: t.feedDetailCity, value: city),
+            InfoRow(label: t.feedDetailSize, value: sizeLine(work)),
+            InfoRow(label: t.feedDetailPrice, value: priceLine(t, work)),
+            if (work.tags.isNotEmpty) InfoRow(label: t.feedDetailTags, value: tagsLine(work.tags)),
+            if (rest.isNotEmpty) InfoRow(label: t.feedDetailDescription, value: rest),
           ]),
         ),
         Padding(
           padding: const EdgeInsets.only(right: Space.m),
-          child: AppButton(label: 'Napisz do autora', onPressed: () {
+          child: AppButton(label: t.feedMessageArtist, onPressed: () {
             final router = GoRouter.of(context);
             Navigator.pop(context);
             router.push(chatAboutWork(work));
@@ -84,8 +85,8 @@ class _BuyRequestButtonState extends ConsumerState<_BuyRequestButton> {
           kind: MessageKind.buyRequest,
           artworkId: widget.work.id,
           body: widget.work.price == null
-              ? 'Would you consider selling this piece?'
-              : 'Would you consider selling this piece for ${widget.work.price} zł?',
+              ? context.l10n.feedOfferMessage
+              : context.l10n.feedOfferMessageWithPrice('${widget.work.price}'),
         ),
       );
       ref.invalidate(buyRequestStatusProvider(widget.work.id));
@@ -97,9 +98,9 @@ class _BuyRequestButtonState extends ConsumerState<_BuyRequestButton> {
       ref.invalidate(buyRequestStatusProvider(widget.work.id));
       if (!mounted) return;
       final message = switch (error.response?.statusCode) {
-        400 => 'This artwork is no longer available.',
-        409 => 'You already sent an offer for this artwork.',
-        _ => 'Could not send your offer. Please try again.',
+        400 => context.l10n.feedOfferUnavailable,
+        409 => context.l10n.feedOfferAlreadySent,
+        _ => context.l10n.feedOfferFailed,
       };
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     } finally {
@@ -109,9 +110,10 @@ class _BuyRequestButtonState extends ConsumerState<_BuyRequestButton> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     if (ref.watch(tokenProvider) == null) {
       return AppButton(
-        label: 'Sign in to offer',
+        label: t.feedOfferSignIn,
         onPressed: () => GoRouter.of(context).push('/login'),
       );
     }
@@ -119,13 +121,13 @@ class _BuyRequestButtonState extends ConsumerState<_BuyRequestButton> {
     final status = ref.watch(buyRequestStatusProvider(widget.work.id));
     return status.when(
       data: (request) => AppButton(
-        label: request.sent ? 'Offer sent' : 'Offer to buy',
+        label: request.sent ? t.feedOfferSent : t.feedOfferToBuy,
         onPressed: request.sent || _sending ? null : _sendOffer,
       ),
       loading: () =>
-          const AppButton(label: 'Checking offer status...', onPressed: null),
+          AppButton(label: t.feedOfferChecking, onPressed: null),
       error: (_, _) => AppButton(
-        label: 'Could not check offer status. Retry.',
+        label: t.feedOfferCheckFailed,
         kind: AppButtonKind.quiet,
         onPressed: () =>
             ref.invalidate(buyRequestStatusProvider(widget.work.id)),

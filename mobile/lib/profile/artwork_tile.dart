@@ -48,7 +48,7 @@ class ArtworkTile extends ConsumerWidget {
       index: index,
       child: Semantics(
         button: true,
-        label: titleOf(work),
+        label: titleOf(context.l10n, work),
         child: GestureDetector(
           onTap: () => openArtwork(context, work: work, style: style, heroTag: tag),
           child: Hero(

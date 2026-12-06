@@ -43,8 +43,7 @@ void main() {
           mediaImageProvider.overrideWith((ref, path) => null),
           meProvider.overrideWith((ref) => Future.error('offline')),
         ],
-        child: MaterialApp(
-          theme: appLight,
+        child: polishApp(
           home: Scaffold(
             body: ProfileView(profile: profileWith(_loud), works: profileWorks),
           ),

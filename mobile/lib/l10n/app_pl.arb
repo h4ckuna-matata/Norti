@@ -1,0 +1,457 @@
+{
+  "@@locale": "pl",
+  "commonBack": "Wstecz",
+  "a11yTitle": "Dostępność",
+  "a11yLanguage": "Język",
+  "a11yTheme": "Motyw",
+  "a11yThemeSystem": "Systemowy",
+  "a11yThemeLight": "Jasny",
+  "a11yThemeDark": "Ciemny",
+  "a11yTextSize": "Rozmiar tekstu",
+  "a11yPreview": "Podgląd: sztuka jest długa, życie krótkie. ({percent})",
+  "@a11yPreview": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "a11yInvert": "Odwróć kolory",
+  "a11yInvertHint": "Prace zachowują swoje prawdziwe kolory.",
+  "a11yPlainProfiles": "Proste profile",
+  "a11yPlainProfilesHint": "Pokazuj każdy profil w wyglądzie aplikacji.",
+  "commonClose": "Zamknij",
+  "commonRetry": "Spróbuj ponownie",
+  "commonDone": "Gotowe",
+  "drawerMenu": "Menu",
+  "drawerSignOutLocalFailed": "Nie udało się usunąć zapisanego logowania.",
+  "drawerSignOutServerFailed": "Wylogowano na tym urządzeniu, ale serwer nie potwierdził wylogowania.",
+  "drawerArtworks": "Prace",
+  "drawerChats": "Czaty",
+  "drawerAddArtwork": "Dodaj pracę",
+  "drawerFeedCity": "Miasto feedu",
+  "drawerAllPoland": "Cała Polska",
+  "drawerSearchPeople": "Szukaj ludzi",
+  "drawerMyProfile": "Mój profil",
+  "drawerWallpaper": "Tapeta",
+  "drawerEditProfile": "Edytuj profil",
+  "drawerSigningOut": "Wylogowywanie…",
+  "drawerSignOut": "Wyloguj",
+  "uiAsyncEmpty": "Jeszcze nic tu nie ma.",
+  "uiPageOf": "{current} z {count}",
+  "@uiPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadSizeMissing": "Podaj wymiary pracy w cm.",
+  "uploadSendFailed": "Nie udało się wysłać. Sprawdź internet; formularz zostaje.",
+  "uploadPublish": "Opublikuj",
+  "uploadNewArtwork": "nowa praca",
+  "uploadRescan": "skanuj ponownie",
+  "uploadDescriptionLabel": "opis · pierwsza linia to tytuł, #tagi",
+  "uploadWidthLabel": "szerokość cm",
+  "uploadHeightLabel": "wysokość cm",
+  "uploadHeightFromScan": "wysokość z proporcji skanu · możesz zmienić",
+  "uploadForSale": "na sprzedaż",
+  "uploadJustShowing": "tylko pokazuję",
+  "uploadPriceLabel": "cena zł · puste = do negocjacji",
+  "uploadCityLabel": "miasto",
+  "uploadSending": "Wysyłam pracę…",
+  "uploadPhotoFailed": "Nie udało się wczytać zdjęcia.",
+  "uploadTipsTitle": "Sfotografuj pracę",
+  "uploadTipsSteps": "1. Światło dzienne, bez lampy błyskowej.\n2. Połóż pracę na ciemnym, gładkim tle.\n3. Telefon równo nad pracą, cała praca w kadrze.",
+  "uploadTipsNote": "Potem zaznaczysz rogi pracy, a aplikacja wyprostuje zdjęcie. Kolorów nie zmienia.",
+  "uploadTakePhoto": "Zrób zdjęcie",
+  "uploadPickGallery": "Wybierz z galerii",
+  "uploadCornersHint": "Przesuń rogi na rogi pracy",
+  "uploadStraighten": "Wyprostuj",
+  "commonCancel": "Anuluj",
+  "chatSelfProfile": "To twój profil. Nie możesz pisać do siebie.",
+  "chatEmpty": "Napisz pierwszą wiadomość.",
+  "chatLoadError": "Nie udało się pobrać wiadomości. Spróbuj ponownie.",
+  "chatInputHint": "Napisz wiadomość",
+  "chatSend": "Wyślij",
+  "chatPinnedArtwork": "Praca w wiadomości",
+  "chatUnpinArtwork": "Odepnij pracę",
+  "chatInboxTitle": "Wiadomości",
+  "chatInboxEmpty": "Nie masz jeszcze rozmów.",
+  "chatInboxError": "Nie udało się pobrać rozmów. Spróbuj ponownie.",
+  "chatPurchaseInquiry": "Zapytanie o zakup",
+  "chatReserve": "Zarezerwuj",
+  "chatMarkSold": "Oznacz jako sprzedaną",
+  "chatNotSent": "Nie wysłano. Dotknij, by ponowić.",
+  "chatSending": "wysyłanie…",
+  "chatConfirmSoldTitle": "Oznaczyć pracę jako sprzedaną?",
+  "chatConfirmReserveTitle": "Zarezerwować tę pracę?",
+  "chatConfirmSoldBody": "Praca nie będzie już widoczna jako dostępna.",
+  "chatConfirmReserveBody": "Praca zostanie oznaczona jako zarezerwowana.",
+  "chatMarkedSold": "Praca oznaczona jako sprzedana.",
+  "chatReserved": "Praca zarezerwowana.",
+  "chatStatusForbidden": "Status pracy może zmienić tylko jej właściciel.",
+  "chatStatusGone": "Ta praca już nie istnieje.",
+  "chatStatusError": "Nie udało się zmienić statusu pracy. Spróbuj ponownie.",
+  "chatToday": "Dziś",
+  "chatYesterday": "Wczoraj",
+  "chatYesterdayShort": "wczoraj",
+  "chatPreviewMine": "Ty: {body}",
+  "@chatPreviewMine": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Szukaj po @nazwie",
+  "searchPrompt": "Wpisz @nazwę lub imię.",
+  "searchEmpty": "Nikogo nie znaleziono.",
+  "searchError": "Nie udało się wyszukać. Spróbuj ponownie.",
+  "authTagline": "Miejsce na sztukę, którą warto przekazać dalej.",
+  "authSignUpTitle": "Załóż konto",
+  "authSignInTitle": "Witaj ponownie",
+  "authSignUpSubtitle": "Dołącz, by odkrywać i udostępniać prace.",
+  "authSignInSubtitle": "Zaloguj się, by odkrywać i udostępniać prace.",
+  "authUsername": "Nazwa użytkownika",
+  "authUsernameInvalid": "Użyj 3–30 liter, cyfr, podkreśleń lub kropek.",
+  "authPassword": "Hasło",
+  "authShowPassword": "Pokaż hasło",
+  "authHidePassword": "Ukryj hasło",
+  "authPasswordInvalid": "Hasło musi mieć od 8 do 128 znaków.",
+  "authPleaseWait": "Chwileczkę…",
+  "authSignUp": "Załóż konto",
+  "authSignIn": "Zaloguj się",
+  "authHaveAccount": "Masz już konto? Zaloguj się",
+  "authNoAccount": "Nie masz konta? Załóż je",
+  "authWrongCredentials": "Nieprawidłowa nazwa użytkownika lub hasło.",
+  "authUsernameTaken": "Ta nazwa użytkownika jest już zajęta.",
+  "authInvalidInput": "Podaj poprawną nazwę użytkownika i hasło od 8 do 128 znaków.",
+  "authConnectTimeout": "Przekroczono czas połączenia z {url}. Sprawdź adres API i backend.",
+  "@authConnectTimeout": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "authReceiveTimeout": "API pod adresem {url} nie odpowiedziało na czas.",
+  "@authReceiveTimeout": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "authUnreachable": "Brak połączenia z {url}. Na telefonie użyj adresu IP komputera w sieci LAN.",
+  "@authUnreachable": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignUpFailed": "Nie udało się założyć konta. Spróbuj ponownie.",
+  "authSignInFailed": "Nie udało się zalogować. Spróbuj ponownie.",
+  "authSignUpSaveFailed": "Nie udało się bezpiecznie zapisać konta. Spróbuj ponownie.",
+  "authSignInSaveFailed": "Nie udało się bezpiecznie zapisać logowania. Spróbuj ponownie.",
+  "feedUntitled": "Bez tytułu",
+  "feedStatusAvailable": "dostępna",
+  "feedStatusReserved": "zarezerwowana",
+  "feedStatusSold": "sprzedana",
+  "feedStatusNotForSale": "nie na sprzedaż",
+  "feedPriceLine": "{price} zł · {status}",
+  "@feedPriceLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "feedViewOnWall": "Zobacz na ścianie",
+  "feedSetWallpaper": "Ustaw jako tapetę",
+  "feedMessageArtist": "Napisz o tej pracy",
+  "feedNoImage": "Ta praca nie ma obrazu.",
+  "feedWallpaperSet": "Tapeta ustawiona.",
+  "feedWallpaperFailed": "Nie udało się ustawić tapety.",
+  "feedWallpaperAndroidOnly": "Tapeta działa tylko na Androidzie.",
+  "feedDetailArtist": "autor",
+  "feedDetailCity": "miasto",
+  "feedDetailSize": "wymiary",
+  "feedDetailPrice": "cena",
+  "feedDetailTags": "tagi",
+  "feedDetailDescription": "opis",
+  "feedOfferMessage": "Czy rozważysz sprzedaż tej pracy?",
+  "feedOfferMessageWithPrice": "Czy rozważysz sprzedaż tej pracy za {price} zł?",
+  "@feedOfferMessageWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "feedOfferUnavailable": "Ta praca nie jest już dostępna.",
+  "feedOfferAlreadySent": "Oferta na tę pracę została już wysłana.",
+  "feedOfferFailed": "Nie udało się wysłać oferty. Spróbuj ponownie.",
+  "feedOfferSignIn": "Zaloguj się, aby złożyć ofertę",
+  "feedOfferSent": "Oferta wysłana",
+  "feedOfferToBuy": "Zaproponuj zakup",
+  "feedOfferChecking": "Sprawdzam status oferty…",
+  "feedOfferCheckFailed": "Nie udało się sprawdzić statusu oferty. Spróbuj ponownie.",
+  "feedLoadFailed": "Nie udało się pobrać prac. Spróbuj ponownie.",
+  "feedCityTitle": "Skąd pokazywać prace?",
+  "feedCityHint": "Najpierw to miasto, potem coraz dalej.",
+  "feedCityMine": "Moje miasto",
+  "feedCityMineUnset": "ustaw w edycji profilu",
+  "wallIntroTitle": "Zrób zdjęcie ściany",
+  "wallIntroBody": "Ten telefon nie obsługuje AR. Sfotografuj ścianę na wprost i ułóż na niej pracę.",
+  "wallTakePhoto": "Zrób zdjęcie",
+  "wallPickFromGallery": "Wybierz z galerii",
+  "wallShare": "Udostępnij",
+  "wallGestureHint": "przeciągnij · dwa palce: rozmiar i obrót",
+  "wallFrameNone": "brak",
+  "wallFrameBlack": "czarna",
+  "wallFrameWhite": "biała",
+  "wallFrameOak": "dąb",
+  "wallFrameWalnut": "orzech",
+  "wallFrameGold": "złota",
+  "wallFrameMetal": "metal",
+  "wallFrameMat": "passe-partout",
+  "wallFrameWhiteMat": "biała z passe-partout",
+  "wallLoadFailed": "Nie udało się pobrać pracy. Spróbuj ponownie.",
+  "wallpaperSettingsTitle": "Ustawienia",
+  "wallpaperTitle": "Tapeta",
+  "wallpaperAutoTitle": "Zmieniaj tapetę automatycznie",
+  "wallpaperAutoSubtitle": "Losowa praca z feedu.",
+  "wallpaperUnitMinutes": "Minuty",
+  "wallpaperUnitHours": "Godziny",
+  "wallpaperUnitDays": "Dni",
+  "wallpaperInterval": "Co ile",
+  "wallpaperIntervalDecrease": "Krótszy odstęp",
+  "wallpaperIntervalIncrease": "Dłuższy odstęp",
+  "wallpaperIntervalMinutes": "{count} min",
+  "@wallpaperIntervalMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wallpaperIntervalHours": "{count, plural, one{{count} godzina} few{{count} godziny} many{{count} godzin} other{{count} godziny}}",
+  "@wallpaperIntervalHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wallpaperIntervalDays": "{count, plural, one{{count} dzień} few{{count} dni} many{{count} dni} other{{count} dnia}}",
+  "@wallpaperIntervalDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wallpaperIntervalNote": "Android może opóźniać zmiany. Najkrótszy odstęp to 15 minut.",
+  "wallpaperLoadFailed": "Nie udało się wczytać ustawień tapety.",
+  "wallpaperUpdateFailed": "Nie udało się zmienić ustawień tapety.",
+  "wallpaperSaveFailed": "Nie udało się zapisać ustawień tapety: {error}",
+  "@wallpaperSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "wallpaperAndroidOnly": "Automatyczna tapeta działa tylko na Androidzie.",
+  "commonDelete": "Usuń",
+  "commonSave": "Zapisz",
+  "profileEdit": "Edytuj profil",
+  "profileMessage": "Napisz",
+  "profileMessageAboutWork": "Napisz o tej pracy",
+  "profileLoadError": "Nie udało się wczytać profilu. Spróbuj ponownie.",
+  "profileFollow": "Obserwuj",
+  "profileFollowing": "Obserwujesz",
+  "profileFollowSignIn": "Zaloguj się, żeby obserwować.",
+  "profileFollowError": "Nie udało się. Sprawdź połączenie.",
+  "profileWorksCount": "{count, plural, one{{count} praca} few{{count} prace} many{{count} prac} other{{count} pracy}}",
+  "@profileWorksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileForSaleCount": "{count} na sprzedaż",
+  "@profileForSaleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFollowersCount": "{count, plural, one{{count} obserwujący} few{{count} obserwujących} many{{count} obserwujących} other{{count} obserwujących}}",
+  "@profileFollowersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileOpenForCommissions": "Przyjmuję zlecenia",
+  "profileSectionBio": "O mnie",
+  "profileSectionPinned": "Wyróżnione",
+  "profileSectionGallery": "Galeria",
+  "profileSectionForSale": "Na sprzedaż",
+  "profileSectionLinks": "Linki",
+  "profileReserved": "rezerwacja",
+  "profilePrice": "{price} zł",
+  "@profilePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLinkCopied": "Skopiowano: {link}",
+  "@profileLinkCopied": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAvatar": "Zdjęcie profilowe",
+  "profileBanner": "Baner",
+  "profileBannerPickWork": "Która praca na baner?",
+  "profilePictureWrongType": "To nie wygląda na zdjęcie JPEG, PNG ani WebP.",
+  "profilePictureTooBig": "Zdjęcie jest za duże (max 15 MB).",
+  "profilePictureUploadError": "Nie udało się wysłać zdjęcia.",
+  "profilePictureFromPhone": "Z galerii telefonu",
+  "profilePictureFromWork": "Jedna z moich prac",
+  "profileLayoutGrid": "Siatka",
+  "profileLayoutMasonry": "Mozaika",
+  "profileLayoutColumn": "Katalog",
+  "profileLayoutStrip": "Taśma",
+  "profilePinnedWorks": "Wyróżnione prace",
+  "profilePinnedHint": "Do {max} prac na górze profilu. Zapisuje się od razu.",
+  "@profilePinnedHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profilePinnedEmpty": "Nic jeszcze nie wyróżniono.",
+  "profilePinnedChoose": "Wybierz",
+  "profilePinnedSaveError": "Nie udało się zapisać wyróżnionych prac.",
+  "profileGalleryLayout": "Układ galerii",
+  "profileGalleryColumns": "Kolumny",
+  "profileGalleryGap": "Odstęp między pracami",
+  "profilePictures": "Zdjęcia",
+  "profilePicturesHint": "Zmieniają się od razu, bez zapisywania.",
+  "profileAboutYou": "O tobie",
+  "profileName": "Imię lub pseudonim",
+  "profileUsername": "Nazwa użytkownika",
+  "profileUsernameHint": "litery, cyfry, _ i .",
+  "profileHeadline": "Hasło przewodnie",
+  "profileHeadlineHint": "np. Olej, kurz i powolne popołudnia",
+  "profileAffiliation": "Uczelnia, pracownia lub miasto",
+  "profileAffiliationHint": "np. ASP Kraków · II rok",
+  "profileHomeCity": "Twoje miasto",
+  "profileHomeCityHint": "Feed pokazuje najpierw prace z okolicy.",
+  "profileCity": "Miasto",
+  "profileCityHint": "wybierz z listy",
+  "profileCommissions": "Zlecenia",
+  "profileCommissionsHint": "Pulsująca plakietka przy twoim zdjęciu",
+  "profileLinksHint": "Portfolio, Instagram, sklep. Do {max}.",
+  "@profileLinksHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLinkField": "Link {number}",
+  "@profileLinkField": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSectionOrder": "Kolejność sekcji",
+  "profileSectionOrderHint": "Przytrzymaj i przeciągnij. Wyłączone sekcje znikają z profilu.",
+  "profileAvatarCircle": "Koło",
+  "profileAvatarRounded": "Miękki",
+  "profileAvatarSquare": "Kwadrat",
+  "profileAvatarArch": "Łuk",
+  "profileAvatarHexagon": "Plaster",
+  "profileAvatarBlob": "Kleks",
+  "profileArtworkShape": "Kształt prac",
+  "profileArtworkShapeHint": "Obowiązuje w galerii, wyróżnionych i na sprzedaż.",
+  "profileArtworkSharp": "Ostre rogi",
+  "profileArtworkRounded": "Zaokrąglone",
+  "profileArtworkArch": "Okno (łuk)",
+  "profilePresets": "Gotowe motywy",
+  "profileFont": "Czcionka",
+  "profileColors": "Kolory",
+  "profileColorsHint": "Przeciągaj w próbniku: podgląd zmienia się na żywo.",
+  "profileColorBackground": "Tło",
+  "profileColorText": "Tekst",
+  "profileColorAccent": "Akcent",
+  "profileColorPickerTitle": "Kolor: {color}",
+  "@profileColorPickerTitle": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTexture": "Faktura tła",
+  "profileTextureNone": "Gładkie",
+  "profileTextureGrain": "Ziarno",
+  "profileTextureDots": "Kropki",
+  "profileTextureGrid": "Kratka",
+  "profileContrastWarning": "Tekst może być słabo czytelny na tym tle.",
+  "profileContrastFix": "Popraw",
+  "profilePresetPaper": "Papier",
+  "profilePresetTerracotta": "Terakota",
+  "profilePresetNight": "Noc",
+  "profilePresetPink": "Róż",
+  "profilePresetArcade": "Arcade",
+  "profilePresetSage": "Szałwia",
+  "profilePresetInk": "Atrament",
+  "profilePresetSketchbook": "Szkicownik",
+  "profilePresetMustard": "Musztarda",
+  "profilePresetLavender": "Lawenda",
+  "profilePresetRed": "Czerwień",
+  "profilePresetGraphite": "Grafit",
+  "profileTabText": "Tekst",
+  "profileTabStyle": "Styl",
+  "profileTabShapes": "Kształty",
+  "profileTabGallery": "Galeria",
+  "profileTabSections": "Sekcje",
+  "profileSaved": "Zapisano. Wygląda świetnie!",
+  "profileUsernameTaken": "Ta nazwa użytkownika jest już zajęta.",
+  "profileInvalidFields": "Sprawdź pola: nazwa użytkownika to 3–30 liter, cyfr, _ lub ., a linki zaczynają się od https://",
+  "profileSaveError": "Nie udało się zapisać. Sprawdź połączenie.",
+  "profileLeaveTitle": "Wyjść bez zapisywania?",
+  "profileLeaveBody": "Zmiany wyglądu i tekstów przepadną.",
+  "profileLeaveStay": "Zostań",
+  "profileLeaveGo": "Wyjdź",
+  "profileClosePreview": "Zamknij podgląd",
+  "profileRandomLook": "Losuj wygląd",
+  "profileFullPreview": "Pełny podgląd",
+  "profileUndoChanges": "Cofnij zmiany",
+  "profileYourProfile": "Twój profil",
+  "profileUnsaved": "Niezapisane zmiany",
+  "profileAllSaved": "Wszystko zapisane"
+}

@@ -46,8 +46,8 @@ class EditSectionsTab extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Space.xl * 2),
       children: [
         EditGroup(
-          title: 'Kolejność sekcji',
-          hint: 'Przytrzymaj i przeciągnij. Wyłączone sekcje znikają z profilu.',
+          title: context.l10n.profileSectionOrder,
+          hint: context.l10n.profileSectionOrderHint,
           padChild: false,
           child: ReorderableListView(
             shrinkWrap: true,
@@ -101,7 +101,7 @@ class _SectionRow extends StatelessWidget {
               ),
             ),
             Icon(_icons[section], color: context.colors.ink),
-            Expanded(child: Text(sectionLabels[section]!, style: context.display(16, weight: 500))),
+            Expanded(child: Text(sectionLabel(context.l10n, section), style: context.display(16, weight: 500))),
             Switch(value: shown, activeTrackColor: context.colors.accent, onChanged: onToggle),
           ],
         ),

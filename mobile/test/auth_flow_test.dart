@@ -32,10 +32,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Menu').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign out'));
+    await tester.tap(find.byTooltip('Wyloguj'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Witaj ponownie'), findsOneWidget);
     final signOut = adapter.requests.singleWhere((r) => r.path == '/auth/sign-out');
     expect(signOut.method, 'POST');
     expect(signOut.headers['Authorization'], 'Bearer session-token');
