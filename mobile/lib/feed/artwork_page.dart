@@ -40,7 +40,10 @@ class ArtworkPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final top = MediaQuery.viewPaddingOf(context).top;
     final image = ref.watch(artworkImageProvider(work));
-    final background = image == null ? paper : ref.watch(dominantColorProvider(image)).value ?? paper;
+    final blur = artworkBlurOf(work);
+    // The blur's color is ready at once; the full image's, a truer pick, replaces it when decoded.
+    Color? colorOf(ImageProvider? i) => i == null ? null : ref.watch(dominantColorProvider(i)).value;
+    final background = colorOf(image) ?? colorOf(blur) ?? paper;
     final colors = onColor(background);
     final visible = !chromeHidden && !zoomed;
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -57,6 +60,7 @@ class ArtworkPage extends ConsumerWidget {
                 ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggleChrome)
                 : ZoomableArtwork(
                     image: image,
+                    placeholder: blur,
                     label: titleOf(work),
                     onTap: onToggleChrome,
                     onZoomChanged: onZoomChanged,

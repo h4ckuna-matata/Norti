@@ -5,6 +5,7 @@ import '../app/app_drawer.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_page.dart';
+import 'feed_prefetch.dart';
 import 'feed_provider.dart';
 
 // >------------------------------------------------------------------- Constants
@@ -26,7 +27,11 @@ class FeedScreen extends ConsumerWidget {
         AsyncView(
           value: feed,
           isEmpty: (artists) => artists.isEmpty,
-          data: (artists) => FeedView(artists: artists),
+          data: (artists) => RefreshIndicator(
+            color: ink,
+            onRefresh: () => ref.refresh(feedProvider.future),
+            child: FeedView(artists: artists),
+          ),
           onRetry: () => ref.invalidate(feedProvider),
           errorText: 'Nie udało się pobrać prac. Spróbuj ponownie.',
         ),
@@ -37,25 +42,36 @@ class FeedScreen extends ConsumerWidget {
 }
 
 /// Vertical swipe changes the artist, horizontal swipe their works. Zoom locks both.
-class FeedView extends StatefulWidget {
+class FeedView extends ConsumerStatefulWidget {
   const FeedView({super.key, required this.artists});
 
   final List<ArtistFeed> artists;
 
   @override
-  State<FeedView> createState() => _FeedViewState();
+  ConsumerState<FeedView> createState() => _FeedViewState();
 }
 
-class _FeedViewState extends State<FeedView> {
+class _FeedViewState extends ConsumerState<FeedView> {
   final _artists = PageController();
   final _positions = <String, int>{};
   var _chromeHidden = false;
   var _zoomed = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prefetchAround(0));
+  }
+
+  @override
   void dispose() {
     _artists.dispose();
     super.dispose();
+  }
+
+  void _prefetchAround(int artist) {
+    if (!mounted || artist >= widget.artists.length) return;
+    prefetchAround(context, ref, widget.artists, artist, (feed) => _positions[feed.artist.id] ?? 0);
   }
 
   void _turnArtist(int by) => _artists.animateToPage(_artists.page!.round() + by, duration: Motion.grow, curve: Curves.easeOut);
@@ -67,6 +83,7 @@ class _FeedViewState extends State<FeedView> {
       controller: _artists,
       scrollDirection: Axis.vertical,
       physics: _zoomed ? _locked : _pagePhysics,
+      onPageChanged: _prefetchAround,
       itemCount: count,
       itemBuilder: (context, i) {
         final feed = widget.artists[i];
@@ -74,7 +91,10 @@ class _FeedViewState extends State<FeedView> {
           key: ValueKey(feed.artist.id),
           feed: feed,
           initialPage: _positions[feed.artist.id] ?? 0,
-          onPageChanged: (page) => _positions[feed.artist.id] = page,
+          onPageChanged: (page) {
+            _positions[feed.artist.id] = page;
+            _prefetchAround(i);
+          },
           locked: _zoomed,
           pageBuilder: (work, index, workCount, works) => ArtworkPage(
             work: work,

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,7 @@ final profilePageProvider = FutureProvider.family<ProfilePage, String>((ref, id)
 /// Image of a path the API stores under /media; null path gives null.
 final mediaImageProvider = Provider.family<ImageProvider?, String?>((ref, path) {
   if (path == null) return null;
-  return NetworkImage(artworkImageUrl(ref.read(dioProvider).options.baseUrl, path));
+  return CachedNetworkImageProvider(artworkImageUrl(ref.read(dioProvider).options.baseUrl, path));
 });
 
 List<ArtworkOut> pinnedOf(List<ArtworkOut> works) =>
