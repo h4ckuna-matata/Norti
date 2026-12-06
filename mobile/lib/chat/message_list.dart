@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../feed/detail_sheet.dart';
 import '../feed/feed_provider.dart';
+import '../profile/profile_provider.dart';
 import '../ui/ui.dart';
 import 'chat_format.dart';
 import 'chat_provider.dart';
@@ -98,6 +99,8 @@ class _MessageListState extends ConsumerState<MessageList> {
     final chat = widget.chat;
     final lines = chatLines(chat, widget.meId, now);
     final notifier = ref.read(chatProvider(widget.profileId).notifier);
+    final myName = ref.watch(meProvider).value?.displayName ?? '';
+    final theirName = ref.watch(profileProvider(widget.profileId)).value?.displayName ?? '';
     return ListView.builder(
       controller: _scroll,
       reverse: true,
@@ -118,6 +121,7 @@ class _MessageListState extends ConsumerState<MessageList> {
             padding: EdgeInsets.only(top: joinsOlder ? 3 : Space.m),
             child: MessageBubble(
               line: line,
+              senderName: line.mine ? myName : theirName,
               showTime: showTime,
               onArtworkTap: _openArtwork,
               onRetry: () => notifier.retry(line.pending!),

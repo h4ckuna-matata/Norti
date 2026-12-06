@@ -220,6 +220,26 @@ class AppLocalizationsPl extends AppLocalizations {
   String get chatPurchaseInquiry => 'Zapytanie o zakup';
 
   @override
+  String chatLikeHeader(String name) {
+    return '$name polubił';
+  }
+
+  @override
+  String get chatLikeMessage => 'Ta praca mi się podoba.';
+
+  @override
+  String get feedLike => 'Polub';
+
+  @override
+  String get feedLiked => 'Polubiono';
+
+  @override
+  String get feedLikeAlreadySent => 'Ta praca jest już polubiona.';
+
+  @override
+  String get feedLikeFailed => 'Nie udało się polubić pracy. Spróbuj ponownie.';
+
+  @override
   String get chatReserve => 'Zarezerwuj';
 
   @override

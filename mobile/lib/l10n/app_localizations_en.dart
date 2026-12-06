@@ -221,6 +221,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatPurchaseInquiry => 'Purchase inquiry';
 
   @override
+  String chatLikeHeader(String name) {
+    return '$name liked';
+  }
+
+  @override
+  String get chatLikeMessage => 'I like this piece.';
+
+  @override
+  String get feedLike => 'Like';
+
+  @override
+  String get feedLiked => 'Liked';
+
+  @override
+  String get feedLikeAlreadySent => 'You already liked this artwork.';
+
+  @override
+  String get feedLikeFailed => 'Couldn\'t like the artwork. Please try again.';
+
+  @override
   String get chatReserve => 'Reserve';
 
   @override

@@ -129,3 +129,21 @@ def test_buy_request_errors(client):
     assert client.post(f"/chats/{ewa}/messages", json={}, headers=ola_auth).status_code == 422
     assert send(client, ewa_auth, ola, "x", kind="buy_request", artwork_id=art["id"]).status_code == 400
     assert send(client, ola_auth, ewa, "x", kind="buy_request", artwork_id=art["id"]).status_code == 400
+
+
+def test_like(client):
+    ola, ola_auth = sign_up(client, "ola")
+    ewa, ewa_auth = sign_up(client, "ewa")
+    art = client.post(
+        "/artworks", json={"city_id": 1, "width_cm": 30, "height_cm": 40, "status": "sold"}, headers=ewa_auth
+    ).json()
+
+    status_url = f"/chats/buy-requests/{art['id']}?kind=like"
+    assert client.get(status_url, headers=ola_auth).json() == {"sent": False}
+    msg = client.post(f"/chats/{ewa}/messages", json={"kind": "like", "artwork_id": art["id"]}, headers=ola_auth)
+    assert msg.json()["kind"] == "like" and msg.json()["body"] == "I like this artwork."
+    assert client.get(status_url, headers=ola_auth).json() == {"sent": True}
+    assert client.get(f"/chats/buy-requests/{art['id']}", headers=ola_auth).json() == {"sent": False}
+    assert send(client, ola_auth, ewa, "x", kind="like", artwork_id=art["id"]).status_code == 409
+    assert send(client, ola_auth, ewa, "x", kind="like").status_code == 422
+    assert send(client, ewa_auth, ola, "x", kind="like", artwork_id=art["id"]).status_code == 400
