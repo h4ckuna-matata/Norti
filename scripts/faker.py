@@ -16,7 +16,7 @@ from app.core.auth import hasher
 from app.core.db import SessionLocal
 from app.models import Artwork, ArtworkStatus, City, Profile
 from app.services.hashtags import set_artwork_tags
-from app.services.images import save_artwork_image
+from app.services.images import save_artwork_image, save_profile_image
 
 # >------------------------------------------------------------------- Constants
 DEFAULT_USER_COUNT = 5
@@ -31,6 +31,31 @@ PROFILE_BIOS = (
     "Collecting ideas from walks, books, and conversations.",
 )
 ARTWORK_TAGS = ("abstract", "portrait", "landscape", "study", "color", "light")
+PROFILE_HEADLINES = (
+    "Oil, dust and slow afternoons",
+    "Drawing every single day",
+    "Studies first, masterpieces later",
+    "Color is a mood",
+    "Small canvases, big feelings",
+)
+PROFILE_AFFILIATIONS = ("ASP Kraków · II rok", "ASP Warszawa · IV rok", "Self-taught", "ASP Gdańsk · alumni", None)
+PINNED_COUNT = 3
+# Hand-picked looks, so the demo shows how different profiles can be.
+PROFILE_THEMES = (
+    {"font": "fraunces", "bg_color": "#F3EADB", "text_color": "#3B2416", "accent_color": "#C2522D",
+     "texture": "grain", "avatar_shape": "arch", "artwork_shape": "arch", "gallery_layout": "masonry"},
+    {"font": "unbounded", "bg_color": "#0E0E10", "text_color": "#F2F2F2", "accent_color": "#C6FF3D",
+     "texture": "grid", "avatar_shape": "square", "artwork_shape": "sharp", "gallery_layout": "grid",
+     "gallery_columns": 3, "gallery_gap": 2},
+    {"font": "caveat", "bg_color": "#FBE7EC", "text_color": "#5A1F33", "accent_color": "#E0457B",
+     "texture": "dots", "avatar_shape": "blob", "artwork_shape": "rounded", "gallery_layout": "masonry",
+     "gallery_gap": 10, "sections": ["bio", "gallery", "pinned", "for_sale", "links"]},
+    {"font": "pixel", "bg_color": "#1B1F5E", "text_color": "#FFE45C", "accent_color": "#FF6FB5",
+     "texture": "grid", "avatar_shape": "hexagon", "artwork_shape": "sharp", "gallery_layout": "strip"},
+    {"font": "instrument_serif", "bg_color": "#E4E9E1", "text_color": "#1F3324", "accent_color": "#3E7B4F",
+     "texture": "none", "avatar_shape": "rounded", "artwork_shape": "rounded", "gallery_layout": "column",
+     "gallery_gap": 16, "sections": ["pinned", "bio", "for_sale", "gallery", "links"]},
+)
 
 
 def read_paintings(images_dir: Path) -> list[dict]:
@@ -51,17 +76,33 @@ def describe(row: dict, randomizer: random.Random) -> str:
     return f"{row['title']}\n{details} #{randomizer.choice(ARTWORK_TAGS)}"
 
 
-def create_profile(randomizer: random.Random, password_hash: str) -> Profile:
+def create_profile(randomizer: random.Random, password_hash: str, index: int) -> Profile:
+    """In: index of the profile. Out: profile with text and one of PROFILE_THEMES (images come later)."""
     profile_id = uuid.uuid4()
+    username = f"artist_{profile_id.hex[:20]}"
     return Profile(
         id=profile_id,
-        username=f"artist_{profile_id.hex[:20]}",
+        username=username,
         display_name=randomizer.choice(PROFILE_NAMES),
-        avatar_url=None,
         bio=randomizer.choice(PROFILE_BIOS),
-        link=None,
+        headline=PROFILE_HEADLINES[index % len(PROFILE_HEADLINES)],
+        affiliation=PROFILE_AFFILIATIONS[index % len(PROFILE_AFFILIATIONS)],
+        open_for_commissions=index % 2 == 0,
+        links=[f"https://example.com/{username}"],
+        theme=PROFILE_THEMES[index % len(PROFILE_THEMES)],
         password_hash=password_hash,
     )
+
+
+def decorate_profile(profile: Profile, artworks: list[tuple[Artwork, Path]], randomizer: random.Random) -> None:
+    """In: profile and its (artwork, original image file). Sets avatar and banner crops and pins a few works."""
+    if not artworks:
+        return
+    picks = randomizer.sample(artworks, min(PINNED_COUNT, len(artworks)))
+    profile.avatar_url = save_profile_image(picks[0][1].read_bytes(), "avatar")
+    profile.banner_url = save_profile_image(picks[-1][1].read_bytes(), "banner")
+    for order, (artwork, _) in enumerate(picks):
+        artwork.pin_order = order
 
 
 def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> tuple[int, int]:
@@ -81,17 +122,20 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
 
     randomizer = random.Random()
     password_hash = hasher.hash(FAKE_PASSWORD)
-    profiles = [create_profile(randomizer, password_hash) for _ in range(user_count)]
+    profiles = [create_profile(randomizer, password_hash, i) for i in range(user_count)]
     db.add_all(profiles)
+    works_by_profile: dict[uuid.UUID, list[tuple[Artwork, Path]]] = {p.id: [] for p in profiles}
 
     for index, row in enumerate(rows):
         # Same processing as an upload: 2048 px JPEG + 512 px thumbnail, metadata stripped.
-        image_path, thumb_path, width, height = save_artwork_image((images_dir / row["filename"]).read_bytes())
+        image_file = images_dir / row["filename"]
+        image_path, thumb_path, width, height = save_artwork_image(image_file.read_bytes())
         # Random longer side; the other follows the image, so the stated size never stretches it.
         long_cm = randomizer.uniform(20, 100)
         width_cm, height_cm = (long_cm, long_cm * height / width) if width >= height else (long_cm * width / height, long_cm)
+        artist = profiles[index % len(profiles)]
         artwork = Artwork(
-            artist=profiles[index % len(profiles)],
+            artist=artist,
             city_id=randomizer.choice(cities).id,
             image_url=image_path,
             thumbnail_url=thumb_path,
@@ -105,7 +149,10 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
         )
         db.add(artwork)
         set_artwork_tags(db, artwork)
+        works_by_profile[artist.id].append((artwork, image_file))
 
+    for profile in profiles:
+        decorate_profile(profile, works_by_profile[profile.id], randomizer)
     db.commit()
     return len(profiles), len(rows)
 

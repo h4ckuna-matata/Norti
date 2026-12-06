@@ -3,6 +3,7 @@ export 'app_button.dart';
 export 'app_icon_button.dart';
 export 'app_sheet.dart';
 export 'async_view.dart';
+export 'color_picker.dart';
 export 'fade_visibility.dart';
 export 'info_row.dart';
 export 'on_color.dart';

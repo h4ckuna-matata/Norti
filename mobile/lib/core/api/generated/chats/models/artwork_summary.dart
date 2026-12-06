@@ -2,7 +2,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../artworks/models/artwork_status.dart';
+import '../../profiles/models/artwork_status.dart';
 
 part 'artwork_summary.freezed.dart';
 part 'artwork_summary.g.dart';

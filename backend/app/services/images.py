@@ -11,7 +11,10 @@ MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 FULL_SIZE_PX = 2048
 THUMB_SIZE_PX = 512
+AVATAR_SIZE_PX = 512
+BANNER_SIZE_PX = 1600
 ARTWORKS_SUBDIR = "artworks"
+PROFILES_SUBDIR = "profiles"
 
 
 class InvalidImage(ValueError):
@@ -51,8 +54,23 @@ def save_artwork_image(data: bytes) -> tuple[str, str, int, int]:
     return image_path, thumb_path, width, height
 
 
-def delete_artwork_files(*rel_paths: str | None) -> None:
+def save_profile_image(data: bytes, kind: str) -> str:
+    """kind "avatar": square crop; "banner": longer side capped. Returns the media path."""
+    img = open_clean_image(data)
+    if kind == "avatar":
+        img = ImageOps.fit(img, (AVATAR_SIZE_PX, AVATAR_SIZE_PX))
+    (MEDIA_DIR / PROFILES_SUBDIR).mkdir(parents=True, exist_ok=True)
+    rel_path = f"{PROFILES_SUBDIR}/{kind}_{uuid.uuid4().hex}.jpg"
+    save_jpeg(img, BANNER_SIZE_PX, rel_path)
+    return rel_path
+
+
+def read_media_file(rel_path: str) -> bytes:
+    return (MEDIA_DIR / rel_path).read_bytes()
+
+
+def delete_media_files(*rel_paths: str | None) -> None:
     for rel_path in rel_paths:
-        # Only files this module created; seeded paths (e.g. faker) are left alone.
-        if rel_path and rel_path.startswith(f"{ARTWORKS_SUBDIR}/"):
+        # Only files this module created; other paths are left alone.
+        if rel_path and rel_path.startswith((f"{ARTWORKS_SUBDIR}/", f"{PROFILES_SUBDIR}/")):
             (MEDIA_DIR / rel_path).unlink(missing_ok=True)

@@ -53,6 +53,7 @@ class ArtworkOut(BaseModel):
     height_cm: float
     price: int | None
     status: ArtworkStatus
+    pin_order: int | None
     created_at: datetime
     tags: list[str]
 

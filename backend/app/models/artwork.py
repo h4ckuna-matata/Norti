@@ -32,6 +32,7 @@ class Artwork(Base):
     width_cm: Mapped[float]
     height_cm: Mapped[float]
     price: Mapped[int | None]
+    pin_order: Mapped[int | None]  # position among the artist's pinned works; null = not pinned
     status: Mapped[ArtworkStatus] = mapped_column(
         Enum(ArtworkStatus, native_enum=False, length=20), default=ArtworkStatus.available, index=True
     )

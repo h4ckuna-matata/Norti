@@ -27,9 +27,9 @@ import 'package:retrofit/retrofit.dart'
         Part,
         Path;
 
+import '../profiles/models/artwork_out.dart' show ArtworkOut;
+import '../profiles/models/artwork_status.dart' as models show ArtworkStatus;
 import 'models/artwork_create.dart' show ArtworkCreate;
-import 'models/artwork_out.dart' show ArtworkOut;
-import 'models/artwork_status.dart' as models show ArtworkStatus;
 import 'models/artwork_update.dart' show ArtworkUpdate;
 
 part 'artworks_client.g.dart';

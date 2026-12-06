@@ -333,6 +333,335 @@
         }
       }
     },
+    "/profiles/{profile_id}/avatar": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Upload Avatar",
+        "operationId": "uploadAvatar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadAvatar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Delete Avatar",
+        "operationId": "deleteAvatar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{profile_id}/banner": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Upload Banner",
+        "operationId": "uploadBanner",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadBanner"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Delete Banner",
+        "operationId": "deleteBanner",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{profile_id}/banner/from-artwork/{artwork_id}": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Set Banner From Artwork",
+        "operationId": "setBannerFromArtwork",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "artwork_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artwork Id"
+            }
+          },
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{profile_id}/pinned": {
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Set Pinned Artworks",
+        "description": "In: ordered artwork ids (own, up to 6). Out: the pinned artworks in that order.",
+        "operationId": "setPinnedArtworks",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinnedUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtworkOut"
+                  },
+                  "title": "Response Setpinnedartworks"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cities": {
       "get": {
         "tags": [
@@ -1193,6 +1522,17 @@
           "status": {
             "$ref": "#/components/schemas/ArtworkStatus"
           },
+          "pin_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Order"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1221,6 +1561,7 @@
           "height_cm",
           "price",
           "status",
+          "pin_order",
           "created_at",
           "tags"
         ],
@@ -1371,6 +1712,36 @@
           "file"
         ],
         "title": "Body_uploadArtworkImage"
+      },
+      "Body_uploadAvatar": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadAvatar"
+      },
+      "Body_uploadBanner": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadBanner"
       },
       "BuyRequestStatus": {
         "properties": {
@@ -1589,6 +1960,24 @@
         ],
         "title": "MessageOut"
       },
+      "PinnedUpdate": {
+        "properties": {
+          "artwork_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Artwork Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artwork_ids"
+        ],
+        "title": "PinnedUpdate"
+      },
       "ProfileOut": {
         "properties": {
           "id": {
@@ -1615,6 +2004,17 @@
             ],
             "title": "Avatar Url"
           },
+          "banner_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Banner Url"
+          },
           "bio": {
             "anyOf": [
               {
@@ -1626,7 +2026,7 @@
             ],
             "title": "Bio"
           },
-          "link": {
+          "headline": {
             "anyOf": [
               {
                 "type": "string"
@@ -1635,7 +2035,32 @@
                 "type": "null"
               }
             ],
-            "title": "Link"
+            "title": "Headline"
+          },
+          "affiliation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affiliation"
+          },
+          "open_for_commissions": {
+            "type": "boolean",
+            "title": "Open For Commissions"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ProfileTheme"
           },
           "created_at": {
             "type": "string",
@@ -1649,11 +2074,136 @@
           "username",
           "display_name",
           "avatar_url",
+          "banner_url",
           "bio",
-          "link",
+          "headline",
+          "affiliation",
+          "open_for_commissions",
+          "links",
+          "theme",
           "created_at"
         ],
         "title": "ProfileOut"
+      },
+      "ProfileTheme": {
+        "properties": {
+          "font": {
+            "type": "string",
+            "enum": [
+              "bricolage",
+              "plex_mono",
+              "fraunces",
+              "instrument_serif",
+              "caveat",
+              "unbounded",
+              "syne",
+              "pixel"
+            ],
+            "title": "Font",
+            "default": "bricolage"
+          },
+          "bg_color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Bg Color",
+            "default": "#EFEEEA"
+          },
+          "text_color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Text Color",
+            "default": "#121212"
+          },
+          "accent_color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "title": "Accent Color",
+            "default": "#2F3BFF"
+          },
+          "texture": {
+            "type": "string",
+            "enum": [
+              "none",
+              "grain",
+              "dots",
+              "grid"
+            ],
+            "title": "Texture",
+            "default": "none"
+          },
+          "avatar_shape": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "square",
+              "rounded",
+              "arch",
+              "hexagon",
+              "blob"
+            ],
+            "title": "Avatar Shape",
+            "default": "circle"
+          },
+          "artwork_shape": {
+            "type": "string",
+            "enum": [
+              "sharp",
+              "rounded",
+              "arch"
+            ],
+            "title": "Artwork Shape",
+            "default": "sharp"
+          },
+          "gallery_layout": {
+            "type": "string",
+            "enum": [
+              "grid",
+              "masonry",
+              "column",
+              "strip"
+            ],
+            "title": "Gallery Layout",
+            "default": "grid"
+          },
+          "gallery_columns": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 2.0,
+            "title": "Gallery Columns",
+            "default": 2
+          },
+          "gallery_gap": {
+            "type": "integer",
+            "maximum": 16.0,
+            "minimum": 0.0,
+            "title": "Gallery Gap",
+            "default": 4
+          },
+          "sections": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bio",
+                "pinned",
+                "gallery",
+                "for_sale",
+                "links"
+              ]
+            },
+            "type": "array",
+            "title": "Sections",
+            "default": [
+              "bio",
+              "pinned",
+              "gallery",
+              "for_sale",
+              "links"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ProfileTheme",
+        "description": "Look of a profile page; every field has a default, so a stored {} is a valid theme."
       },
       "ProfileUpdate": {
         "properties": {
@@ -1668,21 +2218,11 @@
             "minLength": 1,
             "title": "Display Name"
           },
-          "avatar_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Avatar Url"
-          },
           "bio": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 500
               },
               {
                 "type": "null"
@@ -1690,16 +2230,46 @@
             ],
             "title": "Bio"
           },
-          "link": {
+          "headline": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 80
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Link"
+            "title": "Headline"
+          },
+          "affiliation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affiliation"
+          },
+          "open_for_commissions": {
+            "type": "boolean",
+            "title": "Open For Commissions"
+          },
+          "links": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^https?://\\S+$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Links"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ProfileTheme"
           }
         },
         "type": "object",

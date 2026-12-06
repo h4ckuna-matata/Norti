@@ -12,7 +12,7 @@ Fields the feed design uses that `ArtworkOut` / `ArtistSummary` don't have yet. 
 
 ## Assumptions to confirm
 
-- `image_url` is always a path under `/media`, like `artworks/<hex>.jpg` (the app builds `API_BASE_URL/media/<path>`).
+- `image_url`, `avatar_url` and `banner_url` are always paths under `/media`, like `artworks/<hex>.jpg` (the app builds `API_BASE_URL/media/<path>`).
 - `price` is in whole złoty, not grosze.
 - `GET /artworks` order (newest first) is fine for the feed; the app groups works by artist in that order.
 
@@ -22,5 +22,4 @@ Fields the feed design uses that `ArtworkOut` / `ArtistSummary` don't have yet. 
 |---|---|---|
 | Unread badge in the inbox and on the feed's inbox icon | none | `unread_count` on `ConversationOut` + `POST /chats/{id}/read` |
 | "Seen" under own messages | none | `read_at` on `MessageOut` |
-| Profile pictures | initial letter (`Avatar`); `avatar_url` format is not defined | say whether `avatar_url` is a `/media` path like `image_url` |
 | Typing indicator | none | a client → server event on `/chats/ws` |

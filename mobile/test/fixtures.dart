@@ -22,6 +22,7 @@ ArtworkOut _work(String id, ArtistSummary artist, String file, String descriptio
       heightCm: heightCm,
       price: price,
       status: status,
+      pinOrder: null,
       createdAt: DateTime.utc(2026, 12, 1),
       tags: tags,
     );

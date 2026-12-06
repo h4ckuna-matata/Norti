@@ -1,13 +1,21 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.auth import get_current_profile
 from app.core.db import get_db, get_or_404
-from app.models import Profile
-from app.schemas.profile import ProfileOut, ProfileUpdate
+from app.models import Artwork, Profile
+from app.schemas.artwork import ArtworkOut
+from app.schemas.profile import PinnedUpdate, ProfileOut, ProfileUpdate
+from app.services.images import (
+    MAX_UPLOAD_BYTES,
+    InvalidImage,
+    delete_media_files,
+    read_media_file,
+    save_profile_image,
+)
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
@@ -21,6 +29,34 @@ def get_own_profile(profile_id: uuid.UUID, me: Profile = Depends(get_current_pro
 def ensure_username_free(db: Session, username: str) -> None:
     if db.scalar(select(Profile.id).where(Profile.username == username)):
         raise HTTPException(409, "Username taken")
+
+
+def read_upload(file: UploadFile) -> bytes:
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image too large")
+    return data
+
+
+def set_profile_image(db: Session, profile: Profile, field: str, data: bytes) -> Profile:
+    """Saves data as the avatar or banner (field), replacing and deleting the old file."""
+    try:
+        path = save_profile_image(data, field.removesuffix("_url"))
+    except InvalidImage as e:
+        raise HTTPException(400, str(e))
+    old = getattr(profile, field)
+    setattr(profile, field, path)
+    db.commit()
+    delete_media_files(old)
+    return profile
+
+
+def clear_profile_image(db: Session, profile: Profile, field: str) -> Profile:
+    old = getattr(profile, field)
+    setattr(profile, field, None)
+    db.commit()
+    delete_media_files(old)
+    return profile
 
 
 @router.get("/by-username/{username}", operation_id="getProfileByUsername")
@@ -49,8 +85,71 @@ def update_profile(
     return profile
 
 
+@router.post("/{profile_id}/avatar", operation_id="uploadAvatar")
+def upload_avatar(
+    file: UploadFile, profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)
+) -> ProfileOut:
+    return set_profile_image(db, profile, "avatar_url", read_upload(file))
+
+
+@router.delete("/{profile_id}/avatar", operation_id="deleteAvatar")
+def delete_avatar(profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)) -> ProfileOut:
+    return clear_profile_image(db, profile, "avatar_url")
+
+
+@router.post("/{profile_id}/banner", operation_id="uploadBanner")
+def upload_banner(
+    file: UploadFile, profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)
+) -> ProfileOut:
+    return set_profile_image(db, profile, "banner_url", read_upload(file))
+
+
+@router.post("/{profile_id}/banner/from-artwork/{artwork_id}", operation_id="setBannerFromArtwork")
+def set_banner_from_artwork(
+    artwork_id: uuid.UUID, profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)
+) -> ProfileOut:
+    artwork = get_or_404(db, Artwork, artwork_id, "Artwork")
+    if artwork.artist_id != profile.id:
+        raise HTTPException(403, "Not your artwork")
+    if artwork.image_url is None:
+        raise HTTPException(400, "Artwork has no image")
+    # A copy, so deleting the artwork later does not take the banner with it.
+    return set_profile_image(db, profile, "banner_url", read_media_file(artwork.image_url))
+
+
+@router.delete("/{profile_id}/banner", operation_id="deleteBanner")
+def delete_banner(profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)) -> ProfileOut:
+    return clear_profile_image(db, profile, "banner_url")
+
+
+@router.put("/{profile_id}/pinned", operation_id="setPinnedArtworks")
+def set_pinned_artworks(
+    body: PinnedUpdate, profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)
+) -> list[ArtworkOut]:
+    """In: ordered artwork ids (own, up to 6). Out: the pinned artworks in that order."""
+    if len(set(body.artwork_ids)) != len(body.artwork_ids):
+        raise HTTPException(422, "Artworks must not repeat")
+    artworks = {a.id: a for a in db.scalars(select(Artwork).where(Artwork.id.in_(body.artwork_ids)))}
+    if len(artworks) != len(body.artwork_ids) or any(a.artist_id != profile.id for a in artworks.values()):
+        raise HTTPException(403, "Only your own artworks can be pinned")
+    db.execute(update(Artwork).where(Artwork.artist_id == profile.id).values(pin_order=None))
+    for order, artwork_id in enumerate(body.artwork_ids):
+        artworks[artwork_id].pin_order = order
+    db.commit()
+    query = (
+        select(Artwork)
+        .options(selectinload(Artwork.artist), selectinload(Artwork.tags))
+        .where(Artwork.artist_id == profile.id, Artwork.pin_order.is_not(None))
+        .order_by(Artwork.pin_order)
+    )
+    return db.scalars(query).all()
+
+
 @router.delete("/{profile_id}", operation_id="deleteProfile", status_code=204)
 def delete_profile(profile: Profile = Depends(get_own_profile), db: Session = Depends(get_db)) -> Response:
+    files = [profile.avatar_url, profile.banner_url]
+    files += [path for a in profile.artworks for path in (a.image_url, a.thumbnail_url)]
     db.delete(profile)
     db.commit()
+    delete_media_files(*files)
     return Response(status_code=204)

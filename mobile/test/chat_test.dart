@@ -34,7 +34,8 @@ MessageOut _msg(int id, String from, String body, DateTime at, {String? artworkI
 
 Map<String, Object?> _profile(String id, String name) => {
   'id': id, 'username': name.split(' ').first.toLowerCase(), 'display_name': name, 'avatar_url': null,
-  'bio': null, 'link': null, 'created_at': '2026-01-01T00:00:00Z',
+  'banner_url': null, 'bio': null, 'headline': null, 'affiliation': null, 'open_for_commissions': false,
+  'links': <String>[], 'theme': <String, Object?>{}, 'created_at': '2026-01-01T00:00:00Z',
 };
 
 /// Newest first, like the API. Fixed past dates keep the golden stable.
@@ -103,6 +104,7 @@ Dio _buyRequestDio(List<String> updates) {
           'height_cm': 30,
           'price': 180,
           'status': status,
+          'pin_order': null,
           'created_at': '2026-12-01T00:00:00Z',
           'tags': [],
         };
