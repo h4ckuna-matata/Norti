@@ -141,7 +141,7 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
     for index, row in enumerate(rows):
         # Same processing as an upload: 2048 px JPEG + 512 px thumbnail, metadata stripped.
         image_file = images_dir / row["filename"]
-        image_path, thumb_path, width, height = save_artwork_image(image_file.read_bytes())
+        image_path, thumb_path, width, height, blurhash = save_artwork_image(image_file.read_bytes())
         # Random longer side; the other follows the image, so the stated size never stretches it.
         long_cm = randomizer.uniform(20, 100)
         width_cm, height_cm = (long_cm, long_cm * height / width) if width >= height else (long_cm * width / height, long_cm)
@@ -153,6 +153,7 @@ def seed_data(db: Session, images_dir: Path, user_count: int | None = None) -> t
             thumbnail_url=thumb_path,
             image_width_px=width,
             image_height_px=height,
+            blurhash=blurhash,
             description=describe(row, randomizer),
             width_cm=round(width_cm, 1),
             height_cm=round(height_cm, 1),
