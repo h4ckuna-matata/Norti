@@ -8,9 +8,10 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 // >------------------------------------------------------------------- Constants
 
 const _detectEdge = 800;
-const _minAreaShare = 0.2;
+const _minAreaShare = 0.1;
 const _maxAreaShare = 0.95;
 const _borderPx = 8; // at the 800 px detection size
+const _epsilons = [0.01, 0.02, 0.03, 0.05, 0.08]; // of the hull perimeter, tightest first
 const _insetShare = 0.1;
 const _jpegQuality = 92;
 
@@ -38,8 +39,8 @@ Photo preparePhoto(String path) {
   return (file: file, width: image.cols, height: image.rows, corners: corners);
 }
 
-/// In: a color image. Out: corners of the largest 4-sided (hull of a) shape covering 20-95% of the
-/// image and not touching its border, in image pixels (TL, TR, BR, BL), or null when there is none.
+/// In: a color image. Out: corners of the largest 4-sided (hull of a) shape covering 10-95% of the
+/// image with at most one corner on its border, in image pixels (TL, TR, BR, BL), or null when there is none.
 List<Offset>? detectCorners(cv.Mat image) {
   final scale = _detectEdge / max(image.cols, image.rows);
   final small = cv.resize(image, ((image.cols * scale).round(), (image.rows * scale).round()),
@@ -50,7 +51,8 @@ List<Offset>? detectCorners(cv.Mat image) {
 }
 
 // Edges per color channel (gray alone loses e.g. a red painting on a grey floor), plus Otsu
-// thresholds both ways (light work on dark background, and dark work on light).
+// thresholds both ways (light work on dark background, and dark work on light), plus low-threshold
+// gray edges for faint contrast under uneven light (light paper on a light wall).
 List<cv.Mat> _masks(cv.Mat small) {
   final kernel = cv.getStructuringElement(cv.MORPH_RECT, (5, 5));
   final gray = cv.gaussianBlur(cv.cvtColor(small, cv.COLOR_BGR2GRAY), (5, 5), 0);
@@ -58,6 +60,7 @@ List<cv.Mat> _masks(cv.Mat small) {
   final edges = channels.map((c) => cv.canny(c, 30, 90)).reduce(cv.bitwiseOR);
   return [
     cv.morphologyEx(edges, cv.MORPH_CLOSE, kernel, iterations: 2),
+    cv.morphologyEx(cv.canny(gray, 10, 30), cv.MORPH_CLOSE, kernel, iterations: 2),
     cv.threshold(gray, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU).$2,
     cv.threshold(gray, 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU).$2,
   ];
@@ -72,15 +75,27 @@ List<cv.Point>? _largestQuad(List<cv.Mat> masks, int width, int height) {
     for (final contour in contours) {
       // The hull fills notches where strokes of the work touch its edge.
       final hull = cv.VecPoint.fromMat(cv.convexHull(contour));
-      final quad = cv.approxPolyDP(hull, 0.02 * cv.arcLength(hull, true), true);
+      final quad = _toQuad(hull);
+      if (quad == null) continue;
       final quadArea = cv.contourArea(quad);
-      if (quad.length != 4 || quadArea < bestArea || quadArea > area * _maxAreaShare) continue;
-      if (quad.any((p) => _onBorder(p, width, height))) continue;
+      if (quadArea < bestArea || quadArea > area * _maxAreaShare) continue;
+      // Two corners on the border: a wall, table or floor running out of the frame.
+      if (quad.where((p) => _onBorder(p, width, height)).length > 1) continue;
       best = quad.toList();
       bestArea = quadArea;
     }
   }
   return best;
+}
+
+// Bent edges or a stroke on the edge add hull points; a looser fit drops them.
+cv.VecPoint? _toQuad(cv.VecPoint hull) {
+  final perimeter = cv.arcLength(hull, true);
+  for (final epsilon in _epsilons) {
+    final quad = cv.approxPolyDP(hull, epsilon * perimeter, true);
+    if (quad.length == 4) return quad;
+  }
+  return null;
 }
 
 bool _onBorder(cv.Point p, int width, int height) =>

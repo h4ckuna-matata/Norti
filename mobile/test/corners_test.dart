@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:artapp/upload/corners.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,46 @@ void main() {
     _expectNear(preparePhoto(_save(image)).corners, quad);
   });
 
+  // Lens distortion or a wavy sheet bends an edge, so the hull has a fifth point.
+  test('finds a quad with one bulging edge', () {
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(image, _poly([quad[0], quad[1], const Offset(790, 625), quad[2], quad[3]]), cv.Scalar.all(230));
+    _expectNear(preparePhoto(_save(image)).corners, quad);
+  });
+
+  test('finds a tightly framed quad with one corner at the photo edge', () {
+    const tight = [Offset(6, 200), Offset(750, 250), Offset(700, 1000), Offset(200, 950)];
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(image, _poly(tight), cv.Scalar.all(230));
+    _expectNear(preparePhoto(_save(image)).corners, tight);
+  });
+
+  // Light falling from one side defeats a single global threshold.
+  test('finds a light sheet on a slightly darker, unevenly lit, noisy wall', () {
+    final wall = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    for (var y = 0; y < 1200; y++) {
+      cv.line(wall, cv.Point(0, y), cv.Point(899, y), cv.Scalar.all(150 + y * 60 / 1200));
+    }
+    final sheet = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(sheet, _poly(quad), cv.Scalar.all(15));
+    final image = cv.add(cv.add(wall, sheet), _speckles());
+    _expectNear(preparePhoto(_save(image)).corners, quad);
+  });
+
+  test('finds a small quad shot from further away', () {
+    const small = [Offset(300, 400), Offset(620, 420), Offset(600, 830), Offset(310, 810)];
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(image, _poly(small), cv.Scalar.all(230));
+    _expectNear(preparePhoto(_save(image)).corners, small);
+  });
+
+  test('ignores a table running past the photo edges', () {
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(image, _poly(const [Offset(0, 700), Offset(899, 650), Offset(899, 1199), Offset(0, 1199)]),
+        cv.Scalar.all(230));
+    expect(preparePhoto(_save(image)).corners, insetCorners(900, 1200));
+  });
+
   test('a photo without a clear shape falls back to the inset rectangle', () {
     final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
     image.setTo(cv.Scalar.all(128));
@@ -59,6 +100,18 @@ void main() {
 cv.VecVecPoint _poly(List<Offset> points) =>
     cv.VecVecPoint.fromList([[for (final p in points) cv.Point(p.dx.round(), p.dy.round())]]);
 
+// Faint dots all over, like wall texture and sensor noise: added on top of a picture.
+cv.Mat _speckles() {
+  final dots = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+  final random = Random(1);
+  for (var i = 0; i < 4000; i++) {
+    final shade = random.nextInt(12).toDouble();
+    cv.circle(dots, cv.Point(random.nextInt(900), random.nextInt(1200)), 1 + random.nextInt(3), cv.Scalar.all(shade),
+        thickness: -1);
+  }
+  return dots;
+}
+
 String _save(cv.Mat image) {
   final path = '${Directory.systemTemp.createTempSync('corners').path}/photo.jpg';
   cv.imwrite(path, image);
@@ -67,6 +120,6 @@ String _save(cv.Mat image) {
 
 void _expectNear(List<Offset> found, List<Offset> expected) {
   for (var i = 0; i < 4; i++) {
-    expect((found[i] - expected[i]).distance, lessThan(12), reason: 'corner $i: ${found[i]}');
+    expect((found[i] - expected[i]).distance, lessThan(12), reason: 'corner $i of $found');
   }
 }
