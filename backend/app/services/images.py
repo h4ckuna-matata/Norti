@@ -1,6 +1,7 @@
 import io
 import uuid
 
+import blurhash
 from PIL import Image, ImageCms, ImageOps
 
 from app.core.config import MEDIA_DIR
@@ -15,6 +16,7 @@ AVATAR_SIZE_PX = 512
 BANNER_SIZE_PX = 1600
 JPEG_QUALITY = 90
 SRGB = ImageCms.createProfile("sRGB")
+BLURHASH_SAMPLE_PX = 64
 ARTWORKS_SUBDIR = "artworks"
 PROFILES_SUBDIR = "profiles"
 
@@ -59,7 +61,15 @@ def save_jpeg(img: Image.Image, max_px: int, rel_path: str) -> tuple[int, int]:
     return copy.size
 
 
-def save_artwork_image(data: bytes) -> tuple[str, str, int, int]:
+def blurhash_of(img: Image.Image) -> str:
+    """4x3 components for landscape, 3x4 for portrait; a small copy encodes just as well, much faster."""
+    small = img.convert("RGB")
+    small.thumbnail((BLURHASH_SAMPLE_PX, BLURHASH_SAMPLE_PX))
+    x, y = (4, 3) if small.width >= small.height else (3, 4)
+    return blurhash.encode(small, x_components=x, y_components=y)
+
+
+def save_artwork_image(data: bytes) -> tuple[str, str, int, int, str]:
     img = open_clean_image(data)
     (MEDIA_DIR / ARTWORKS_SUBDIR).mkdir(parents=True, exist_ok=True)
     name = uuid.uuid4().hex
@@ -67,7 +77,7 @@ def save_artwork_image(data: bytes) -> tuple[str, str, int, int]:
     thumb_path = f"{ARTWORKS_SUBDIR}/{name}_thumb.jpg"
     width, height = save_jpeg(img, FULL_SIZE_PX, image_path)
     save_jpeg(img, THUMB_SIZE_PX, thumb_path)
-    return image_path, thumb_path, width, height
+    return image_path, thumb_path, width, height, blurhash_of(img)
 
 
 def save_profile_image(data: bytes, kind: str) -> str:

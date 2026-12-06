@@ -35,6 +35,7 @@ def test_upload_replace_and_delete(client, tmp_path):
     full = Image.open(tmp_path / art["image_url"])
     assert full.format == "JPEG" and not full.getexif()
     assert max(Image.open(tmp_path / art["thumbnail_url"]).size) == 1024
+    assert len(art["blurhash"]) == 28  # 4 + 2 * 4x3 components
     assert client.get(f"/artworks/{art['id']}").json()["image_url"] == art["image_url"]
 
     new = upload(client, art["id"], png_bytes((100, 100))).json()
@@ -81,3 +82,9 @@ def test_upload_rejects_bad_input(client, monkeypatch):
     assert upload(client, art_id, png_bytes()).status_code == 403
     client.headers.pop("Authorization")
     assert upload(client, art_id, png_bytes()).status_code == 401
+
+
+def test_blurhash_follows_orientation():
+    # The first char encodes the component counts: (x - 1) + (y - 1) * 9.
+    assert images.blurhash_of(Image.new("RGB", (300, 100), "red"))[0] == "L"  # 4x3
+    assert images.blurhash_of(Image.new("RGB", (100, 300), "red"))[0] == "T"  # 3x4
