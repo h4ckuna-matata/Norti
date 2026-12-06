@@ -1,6 +1,6 @@
 import io
 
-from PIL import Image
+from PIL import Image, ImageCms
 
 from app.services import images
 from tests.conftest import sign_up
@@ -31,10 +31,10 @@ def test_upload_replace_and_delete(client, tmp_path):
     assert res.status_code == 200
     art = res.json()
     assert art["image_url"].startswith("artworks/") and art["image_url"].endswith(".jpg")
-    assert (art["image_width_px"], art["image_height_px"]) == (2048, 683)
+    assert (art["image_width_px"], art["image_height_px"]) == (3000, 1000)
     full = Image.open(tmp_path / art["image_url"])
     assert full.format == "JPEG" and not full.getexif()
-    assert max(Image.open(tmp_path / art["thumbnail_url"]).size) == 512
+    assert max(Image.open(tmp_path / art["thumbnail_url"]).size) == 1024
     assert client.get(f"/artworks/{art['id']}").json()["image_url"] == art["image_url"]
 
     new = upload(client, art["id"], png_bytes((100, 100))).json()
@@ -43,6 +43,25 @@ def test_upload_replace_and_delete(client, tmp_path):
 
     assert client.delete(f"/artworks/{art['id']}").status_code == 204
     assert not (tmp_path / new["image_url"]).exists()
+
+
+def jpeg_with_icc(icc: bytes) -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 40), (200, 30, 60)).save(buf, "JPEG", quality=100, icc_profile=icc)
+    return buf.getvalue()
+
+
+def test_upload_color_profiles(client, tmp_path):
+    sign_up(client, "ola")
+    art_id = client.post("/artworks", json=ARTWORK).json()["id"]
+    srgb = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+
+    for icc in (srgb, b"not a profile"):
+        art = upload(client, art_id, jpeg_with_icc(icc), filename="a.jpg").json()
+        full = Image.open(tmp_path / art["image_url"])
+        assert "icc_profile" not in full.info
+        r, g, b = full.getpixel((20, 20))
+        assert abs(r - 200) < 6 and abs(g - 30) < 6 and abs(b - 60) < 6
 
 
 def test_upload_rejects_bad_input(client, monkeypatch):
