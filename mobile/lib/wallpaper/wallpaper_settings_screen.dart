@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../chat/artwork_thumb.dart';
 import '../core/api.dart';
+import '../feed/artwork_format.dart';
+import '../feed/feed_provider.dart';
 import '../ui/ui.dart';
 import 'wallpaper_service.dart';
 
@@ -46,6 +50,7 @@ class _WallpaperSettingsScreenState
   var _intervalValue = 1;
   var _loading = true;
   var _saving = false;
+  String? _currentId;
   SharedPreferences? _preferences;
 
   @override
@@ -55,6 +60,7 @@ class _WallpaperSettingsScreenState
   }
 
   Future<void> _load() async {
+    final currentId = WallpaperService.currentWallpaperArtworkId();
     final preferences = await SharedPreferences.getInstance();
     final storedUnit = preferences.getString(_intervalUnitKey);
     final unit = switch (storedUnit) {
@@ -82,8 +88,10 @@ class _WallpaperSettingsScreenState
         syncError = (t) => t.wallpaperAndroidOnly;
       }
     }
+    final id = await currentId;
     if (!mounted) return;
     setState(() {
+      _currentId = id;
       _preferences = preferences;
       _enabled = enabled;
       _intervalUnit = unit;
@@ -91,6 +99,12 @@ class _WallpaperSettingsScreenState
       _loading = false;
     });
     if (syncError != null) _showError(syncError);
+  }
+
+  Future<void> _openCurrent(String id) async {
+    await context.push('/artwork/$id');
+    final currentId = await WallpaperService.currentWallpaperArtworkId();
+    if (mounted) setState(() => _currentId = currentId);
   }
 
   int _toMinutes(WallpaperIntervalUnit unit, int value) => switch (unit) {
@@ -168,6 +182,10 @@ class _WallpaperSettingsScreenState
               children: [
                 Text(t.wallpaperTitle, style: context.display(24, weight: 600)),
                 const SizedBox(height: Space.l),
+                if (_currentId case final id?) ...[
+                  _CurrentWallpaper(artworkId: id, onTap: () => _openCurrent(id)),
+                  const SizedBox(height: Space.l),
+                ],
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(t.wallpaperAutoTitle),
@@ -233,6 +251,43 @@ class _WallpaperSettingsScreenState
                 Text(t.wallpaperIntervalNote, style: context.mono(12)),
               ],
             ),
+    );
+  }
+}
+
+/// In: the wallpaper's artwork id. Out: a label and a tappable row with its thumb, title and artist; nothing until loaded.
+class _CurrentWallpaper extends ConsumerWidget {
+  const _CurrentWallpaper({required this.artworkId, required this.onTap});
+
+  final String artworkId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final work = ref.watch(artworkProvider(artworkId)).value;
+    if (work == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(context.l10n.wallpaperCurrent, style: context.mono(12)),
+        const SizedBox(height: Space.s),
+        InkWell(
+          onTap: onTap,
+          child: Row(children: [
+            ArtworkThumb(path: work.imageUrl, size: 56),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titleOf(context.l10n, work), style: context.display(17, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(work.artist.displayName, style: context.mono(12)),
+                ],
+              ),
+            ),
+          ]),
+        ),
+      ],
     );
   }
 }

@@ -81,7 +81,7 @@ Future<void> _setWallpaper(BuildContext context, WidgetRef ref, ArtworkOut work)
   final path = work.imageUrl;
   if (path == null) return say(t.feedNoImage);
   try {
-    await WallpaperService.setCurrent(artworkImageUrl(ref.read(baseUrlProvider), path));
+    await WallpaperService.setCurrent(artworkImageUrl(ref.read(baseUrlProvider), path), work.id);
     say(t.feedWallpaperSet);
   } on PlatformException {
     say(t.feedWallpaperFailed);

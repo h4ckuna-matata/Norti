@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../accessibility/a11y_settings.dart';
+import '../core/api.dart';
 import '../ui/ui.dart';
+import '../wallpaper/wallpaper_service.dart';
 import 'router.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -18,6 +20,23 @@ class _AppState extends ConsumerState<App> {
   late final _router = createRouter(widget.initialLocation);
   // Keeps the navigation state when the inversion is switched on or off.
   final _appKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WallpaperService.onOpenArtwork(_openArtwork);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WallpaperService.takeLaunchArtwork().then((id) {
+        if (id != null) _openArtwork(id);
+      });
+    });
+  }
+
+  // Pushed over the current screen, so Back returns to it (the feed on a cold start).
+  void _openArtwork(String id) {
+    if (ref.read(tokenProvider) == null) return;
+    _router.push('/artwork/$id');
+  }
 
   @override
   Widget build(BuildContext context) {

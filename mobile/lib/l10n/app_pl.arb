@@ -238,6 +238,7 @@
   "wallLoadFailed": "Nie udało się pobrać pracy. Spróbuj ponownie.",
   "wallpaperSettingsTitle": "Ustawienia",
   "wallpaperTitle": "Tapeta",
+  "wallpaperCurrent": "Obecna tapeta",
   "wallpaperAutoTitle": "Zmieniaj tapetę automatycznie",
   "wallpaperAutoSubtitle": "Losowa praca z feedu.",
   "wallpaperUnitMinutes": "Minuty",

@@ -4,6 +4,7 @@ import '../accessibility/accessibility_screen.dart';
 import '../auth/login_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/inbox_screen.dart';
+import '../feed/artwork_screen.dart';
 import '../feed/feed_screen.dart';
 import '../profile/edit/profile_edit_screen.dart';
 import '../profile/profile_screen.dart';
@@ -39,6 +40,10 @@ GoRouter createRouter(String initialLocation) => GoRouter(
     GoRoute(
       path: '/profile/:id',
       builder: (context, state) => ProfileScreen(profileId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/artwork/:id',
+      builder: (context, state) => ArtworkScreen(artworkId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/wall',

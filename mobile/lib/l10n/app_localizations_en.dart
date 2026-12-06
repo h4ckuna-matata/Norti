@@ -561,6 +561,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wallpaperTitle => 'Wallpaper';
 
   @override
+  String get wallpaperCurrent => 'Current wallpaper';
+
+  @override
   String get wallpaperAutoTitle => 'Change wallpaper automatically';
 
   @override

@@ -1121,6 +1121,12 @@ abstract class AppLocalizations {
   /// **'Tapeta'**
   String get wallpaperTitle;
 
+  /// No description provided for @wallpaperCurrent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obecna tapeta'**
+  String get wallpaperCurrent;
+
   /// No description provided for @wallpaperAutoTitle.
   ///
   /// In pl, this message translates to:
