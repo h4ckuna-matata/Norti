@@ -26,13 +26,13 @@ class MainActivity : FlutterActivity() {
                     }
                     "setRandomSchedule" -> {
                         val enabled = call.argument<Boolean>("enabled")
-                        val intervalDays = call.argument<Int>("intervalDays")
+                        val intervalMinutes = call.argument<Int>("intervalMinutes")
                         val apiBaseUrl = call.argument<String>("apiBaseUrl")
                         val setNow = call.argument<Boolean>("setNow") ?: false
                         if (
                             enabled == null ||
-                            intervalDays == null ||
-                            intervalDays !in 1..30 ||
+                            intervalMinutes == null ||
+                            intervalMinutes !in 15..(30 * 24 * 60) ||
                             apiBaseUrl.isNullOrBlank()
                         ) {
                             result.error("invalid_settings", "Wallpaper settings are invalid.", null)
@@ -42,7 +42,7 @@ class MainActivity : FlutterActivity() {
                                     RandomWallpaperWorker.schedule(
                                         applicationContext,
                                         apiBaseUrl,
-                                        intervalDays,
+                                        intervalMinutes,
                                         setNow,
                                     )
                                 } else {

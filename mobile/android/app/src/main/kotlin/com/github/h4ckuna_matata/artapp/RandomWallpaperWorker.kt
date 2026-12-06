@@ -78,7 +78,7 @@ class RandomWallpaperWorker(
         fun schedule(
             context: Context,
             apiBaseUrl: String,
-            intervalDays: Int,
+            intervalMinutes: Int,
             setNow: Boolean,
         ) {
             val input = Data.Builder()
@@ -92,8 +92,8 @@ class RandomWallpaperWorker(
                 PERIODIC_WORK,
                 ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<RandomWallpaperWorker>(
-                    intervalDays.toLong(),
-                    TimeUnit.DAYS,
+                    intervalMinutes.toLong(),
+                    TimeUnit.MINUTES,
                 ).setInputData(input).setConstraints(constraints).build(),
             )
             if (setNow) {

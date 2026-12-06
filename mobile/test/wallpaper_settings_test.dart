@@ -25,9 +25,7 @@ void main() {
         .setMockMethodCallHandler(_wallpaperChannel, null);
   });
 
-  testWidgets('enables random wallpapers and persists the selected interval', (
-    tester,
-  ) async {
+  testWidgets('selects minute intervals and persists them', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: WallpaperSettingsScreen())),
     );
@@ -39,6 +37,7 @@ void main() {
     expect(calls.single.method, 'setRandomSchedule');
     expect(calls.single.arguments['enabled'], isTrue);
     expect(calls.single.arguments['setNow'], isTrue);
+    expect(calls.single.arguments['intervalMinutes'], 1440);
     expect(
       (await SharedPreferences.getInstance()).getBool(
         'random_wallpaper_enabled',
@@ -46,17 +45,39 @@ void main() {
       isTrue,
     );
 
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.tap(find.text('Minutes'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('3').last);
+    expect(find.text('15 min'), findsOneWidget);
+    expect(calls.last.arguments['intervalMinutes'], 15);
+
+    await tester.tap(find.byTooltip('Increase interval'));
     await tester.pumpAndSettle();
 
-    expect(
-      (await SharedPreferences.getInstance()).getInt(
-        'random_wallpaper_interval_days',
-      ),
-      3,
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('random_wallpaper_interval_unit'), 'minutes');
+    expect(preferences.getInt('random_wallpaper_interval_value'), 16);
+    expect(preferences.getInt('random_wallpaper_interval_days'), isNull);
+    expect(calls.last.arguments['intervalMinutes'], 16);
+  });
+
+  testWidgets('migrates the existing saved day interval', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'random_wallpaper_enabled': true,
+      'random_wallpaper_interval_days': 3,
+    });
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: WallpaperSettingsScreen())),
     );
-    expect(calls.last.arguments['intervalDays'], 3);
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 days'), findsOneWidget);
+    await tester.tap(find.text('Hours'));
+    await tester.pumpAndSettle();
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('random_wallpaper_interval_unit'), 'hours');
+    expect(preferences.getInt('random_wallpaper_interval_value'), 3);
+    expect(preferences.getInt('random_wallpaper_interval_days'), isNull);
+    expect(calls.last.arguments['intervalMinutes'], 180);
   });
 }

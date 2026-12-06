@@ -8,12 +8,12 @@ class WallpaperService {
 
   static Future<void> setRandomSchedule({
     required bool enabled,
-    required int intervalDays,
+    required int intervalMinutes,
     required String apiBaseUrl,
     required bool setNow,
   }) => _channel.invokeMethod<void>('setRandomSchedule', {
     'enabled': enabled,
-    'intervalDays': intervalDays,
+    'intervalMinutes': intervalMinutes,
     'apiBaseUrl': apiBaseUrl,
     'setNow': setNow,
   });

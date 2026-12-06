@@ -19,7 +19,7 @@ Sign in with an existing username and password or create an account; the app sto
 
 ## Wallpapers (Android)
 
-Use the wallpaper action on an artwork to set it as the home-screen wallpaper. The temporary settings shortcut is below sign-out on the feed; there, enable random wallpapers and choose an interval from 1 to 30 days. Enabling the schedule requests an initial random wallpaper update, then Android may defer it or later changes while the app is in the background. iOS is not supported.
+Use the wallpaper action on an artwork to set it as the home-screen wallpaper. The temporary settings shortcut is below sign-out on the feed; there, enable random wallpapers and choose Minutes, Hours, or Days. Intervals range from 15 minutes to 30 days. Enabling the schedule requests an initial random wallpaper update, then Android may defer it or later changes while the app is in the background. iOS is not supported.
 
 ## Tests
 
