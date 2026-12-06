@@ -30,7 +30,7 @@ class ProfileScreen extends ConsumerWidget {
             // Pull to refresh reloads the page's dependencies; keep the profile on screen meanwhile.
             keepDataOnReload: true,
             data: (page) => RefreshIndicator(
-              color: ink,
+              color: context.colors.ink,
               onRefresh: () => _reload(ref),
               child: ProfileView(
                 profile: page.profile,
@@ -66,12 +66,12 @@ class ProfileScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(Space.s),
               child: DecoratedBox(
-                decoration: const BoxDecoration(color: scrim, shape: BoxShape.circle),
+                decoration: const BoxDecoration(color: OnPhoto.scrim, shape: BoxShape.circle),
                 child: AppIconButton(
                   icon: Icons.arrow_back,
                   tooltip: 'Wróć',
                   onPressed: () => context.pop(),
-                  color: paper,
+                  color: OnPhoto.light,
                 ),
               ),
             ),

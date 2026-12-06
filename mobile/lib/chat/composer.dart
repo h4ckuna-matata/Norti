@@ -52,7 +52,7 @@ class _ComposerState extends ConsumerState<Composer> {
     final pinned = _pinned;
     final work = pinned == null ? null : ref.watch(artworkProvider(pinned)).value;
     return Container(
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: ink))),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.ink))),
       padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.xs, Space.s),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (work != null) _PinnedArtwork(work: work, onRemove: () => setState(() => _pinned = null)),
@@ -64,7 +64,7 @@ class _ComposerState extends ConsumerState<Composer> {
               maxLines: 5,
               maxLength: _maxChars,
               textCapitalization: TextCapitalization.sentences,
-              style: display(15).copyWith(height: 1.3),
+              style: context.display(15).copyWith(height: 1.3),
               decoration: const InputDecoration(hintText: 'Napisz wiadomość', counterText: '', border: InputBorder.none),
             ),
           ),
@@ -93,10 +93,10 @@ class _PinnedArtwork extends StatelessWidget {
     ArtworkThumb(path: work.thumbnailUrl, size: 44),
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('PRACA W WIADOMOŚCI', style: mono(10, color: accent).copyWith(letterSpacing: 1)),
-        Text(titleOf(work), style: display(15, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text('PRACA W WIADOMOŚCI', style: context.mono(10, color: context.colors.accent).copyWith(letterSpacing: 1)),
+        Text(titleOf(work), style: context.display(15, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     ),
-    AppIconButton(icon: Icons.close, tooltip: 'Odepnij pracę', onPressed: onRemove, color: ink),
+    AppIconButton(icon: Icons.close, tooltip: 'Odepnij pracę', onPressed: onRemove, color: context.colors.ink),
   ]);
 }

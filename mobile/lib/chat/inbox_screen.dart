@@ -25,8 +25,8 @@ class InboxScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const MenuButton(color: ink),
-                Text('Wiadomości', style: display(24, weight: 600)),
+                MenuButton(color: context.colors.ink),
+                Text('Wiadomości', style: context.display(24, weight: 600)),
               ],
             ),
             Expanded(
@@ -35,7 +35,7 @@ class InboxScreen extends ConsumerWidget {
                 isEmpty: (list) => list.isEmpty,
                 emptyText: 'Nie masz jeszcze rozmów.',
                 data: (list) => RefreshIndicator(
-                  color: ink,
+                  color: context.colors.ink,
                   onRefresh: () => ref.refresh(conversationsProvider.future),
                   child: ListView.builder(
                     itemCount: list.length,
@@ -82,15 +82,15 @@ class _ConversationTile extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           profile.displayName,
-                          style: display(16, weight: 600),
+                          style: context.display(16, weight: 600),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Text(shortTime(last.createdAt, DateTime.now()), style: mono(11)),
+                      Text(shortTime(last.createdAt, DateTime.now()), style: context.mono(11)),
                     ],
                   ),
-                  Text(previewOf(last, meId), style: mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(previewOf(last, meId), style: context.mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),

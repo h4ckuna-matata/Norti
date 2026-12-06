@@ -160,7 +160,7 @@ class _WallpaperSettingsScreenState
         : ListView(
             padding: const EdgeInsets.all(Space.xl),
             children: [
-              Text('Wallpaper', style: display(24, weight: 600)),
+              Text('Wallpaper', style: context.display(24, weight: 600)),
               const SizedBox(height: Space.l),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -185,7 +185,7 @@ class _WallpaperSettingsScreenState
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Interval', style: display(16, weight: 600)),
+                  Text('Interval', style: context.display(16, weight: 600)),
                   Row(
                     children: [
                       IconButton(
@@ -201,7 +201,7 @@ class _WallpaperSettingsScreenState
                         child: Text(
                           _intervalLabel,
                           textAlign: TextAlign.center,
-                          style: mono(13),
+                          style: context.mono(13),
                         ),
                       ),
                       IconButton(
@@ -219,7 +219,7 @@ class _WallpaperSettingsScreenState
               const SizedBox(height: Space.m),
               Text(
                 'Android may delay updates. Minimum interval is 15 minutes.',
-                style: mono(12),
+                style: context.mono(12),
               ),
             ],
           ),

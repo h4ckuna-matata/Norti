@@ -46,7 +46,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: paper,
+    backgroundColor: context.colors.paper,
     body: SafeArea(
       child: FutureBuilder(
         future: _page,
@@ -190,19 +190,19 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
           children: [
             HeroMode(
               enabled: false,
-              child: ProfileView(profile: _draft, works: _works),
+              child: ProfileView(profile: _draft, works: _works, allowPlain: false),
             ),
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(Space.s),
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(color: scrim, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(color: OnPhoto.scrim, shape: BoxShape.circle),
                   child: Builder(
                     builder: (context) => AppIconButton(
                       icon: Icons.close,
                       tooltip: 'Zamknij podgląd',
                       onPressed: () => Navigator.pop(context),
-                      color: paper,
+                      color: OnPhoto.light,
                     ),
                   ),
                 ),
@@ -253,29 +253,29 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
           ),
         ),
         Container(
-          decoration: const BoxDecoration(
-            color: paper,
-            border: Border(top: BorderSide(color: ink)),
+          decoration: BoxDecoration(
+            color: context.colors.paper,
+            border: Border(top: BorderSide(color: context.colors.ink)),
           ),
           child: TabBar(
             controller: _tabs,
-            labelColor: ink,
-            unselectedLabelColor: inkSoft,
-            indicatorColor: accent,
+            labelColor: context.colors.ink,
+            unselectedLabelColor: context.colors.inkSoft,
+            indicatorColor: context.colors.accent,
             indicatorWeight: 3,
             labelPadding: EdgeInsets.zero,
-            labelStyle: display(12.5, weight: 600),
-            unselectedLabelStyle: display(12.5, weight: 500),
+            labelStyle: context.display(12.5, weight: 600),
+            unselectedLabelStyle: context.display(12.5, weight: 500),
             tabs: [
               for (final (icon, label) in _tabLabels)
-                Tab(height: 58, icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
+                Tab(height: textHeight(context, 58, 14), icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
             ],
           ),
         ),
         Expanded(
           flex: 11,
           child: ColoredBox(
-            color: paper,
+            color: context.colors.paper,
             child: TabBarView(
               controller: _tabs,
               children: [
@@ -325,18 +325,18 @@ class _TopBar extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.l, Space.xs),
     child: Row(
       children: [
-        AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: onClose, color: ink),
+        AppIconButton(icon: Icons.close, tooltip: 'Zamknij', onPressed: onClose, color: context.colors.ink),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Twój profil', style: display(20, weight: 700)),
+              Text('Twój profil', style: context.display(20, weight: 700)),
               AnimatedSwitcher(
                 duration: Motion.fade,
                 child: Text(
                   dirty ? 'Niezapisane zmiany' : 'Wszystko zapisane',
                   key: ValueKey(dirty),
-                  style: mono(11, color: dirty ? accent : inkSoft),
+                  style: context.mono(11, color: dirty ? context.colors.accent : context.colors.inkSoft),
                 ),
               ),
             ],
@@ -347,11 +347,11 @@ class _TopBar extends StatelessWidget {
           duration: Motion.fade,
           child: FilledButton.icon(
             onPressed: dirty && !saving ? onSave : null,
-            style: FilledButton.styleFrom(backgroundColor: accent, shape: const StadiumBorder()),
+            style: FilledButton.styleFrom(backgroundColor: context.colors.accent, shape: const StadiumBorder()),
             icon: saving
-                ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: paper))
+                ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.paper))
                 : const Icon(Icons.check_rounded, size: 18),
-            label: Text('Zapisz', style: display(15, weight: 600).copyWith(color: paper)),
+            label: Text('Zapisz', style: context.display(15, weight: 600).copyWith(color: context.colors.paper)),
           ),
         ),
       ],
@@ -368,10 +368,10 @@ class _RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: paper,
-    shape: const CircleBorder(side: BorderSide(color: ink)),
+    color: context.colors.paper,
+    shape: CircleBorder(side: BorderSide(color: context.colors.ink)),
     child: IconButton(
-      icon: Icon(icon, color: ink),
+      icon: Icon(icon, color: context.colors.ink),
       tooltip: tooltip,
       onPressed: onTap,
     ),

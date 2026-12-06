@@ -16,8 +16,8 @@ class InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
     SizedBox(
       width: _labelWidth,
-      child: Padding(padding: const EdgeInsets.only(top: 2), child: Text(label, style: mono(11))),
+      child: Padding(padding: const EdgeInsets.only(top: 2), child: Text(label, style: context.mono(11))),
     ),
-    Expanded(child: Text(value, style: display(14))),
+    Expanded(child: Text(value, style: context.display(14))),
   ]);
 }

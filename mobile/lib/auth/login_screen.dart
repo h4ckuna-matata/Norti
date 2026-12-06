@@ -99,23 +99,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('artapp', style: display(40, weight: 700)),
+                      Text('artapp', style: context.display(40, weight: 700)),
                       const SizedBox(height: Space.s),
                       Text(
                         'A place for art worth passing on.',
-                        style: mono(13),
+                        style: context.mono(13),
                       ),
                       const SizedBox(height: Space.xl * 2),
                       Text(
                         _isRegistering ? 'Create your account' : 'Welcome back',
-                        style: display(28, weight: 600),
+                        style: context.display(28, weight: 600),
                       ),
                       const SizedBox(height: Space.s),
                       Text(
                         _isRegistering
                             ? 'Join to discover and share artwork.'
                             : 'Sign in to discover and share artwork.',
-                        style: mono(12),
+                        style: context.mono(12),
                       ),
                       const SizedBox(height: Space.xl),
                       TextFormField(
@@ -127,7 +127,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                         textInputAction: TextInputAction.next,
                         autocorrect: false,
-                        style: display(15),
+                        style: context.display(15),
                         decoration: const InputDecoration(
                           labelText: 'Username',
                           border: OutlineInputBorder(),
@@ -153,7 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         obscureText: _hidePassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submitCredentials(),
-                        style: display(15),
+                        style: context.display(15),
                         decoration: InputDecoration(
                           labelText: 'Password',
                           border: const OutlineInputBorder(),
@@ -182,7 +182,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: Space.l),
                         Text(
                           _errorMessage!,
-                          style: mono(12, color: Colors.red.shade800),
+                          style: context.mono(12, color: Theme.of(context).colorScheme.error),
                         ),
                       ],
                       const SizedBox(height: Space.xl),

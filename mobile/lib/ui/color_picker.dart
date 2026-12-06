@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
+
 import 'app_sheet.dart';
 import 'tokens.dart';
 
@@ -62,7 +64,7 @@ class _ColorPickerState extends State<_ColorPicker> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.title, style: display(20, weight: 600)),
+        Text(widget.title, style: context.display(20, weight: 600)),
         const SizedBox(height: Space.l),
         LayoutBuilder(
           builder: (context, box) {
@@ -91,14 +93,14 @@ class _ColorPickerState extends State<_ColorPicker> {
               height: 44,
               decoration: BoxDecoration(
                 color: _hsv.toColor(),
-                border: Border.all(color: ink.withValues(alpha: 0.2)),
+                border: Border.all(color: context.colors.ink.withValues(alpha: 0.2)),
               ),
             ),
             Expanded(
               child: TextField(
                 controller: _hex,
                 onChanged: _onHex,
-                style: mono(16, color: ink),
+                style: context.mono(16, color: context.colors.ink),
                 decoration: const InputDecoration(labelText: 'HEX', isDense: true),
               ),
             ),

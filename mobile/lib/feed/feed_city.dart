@@ -42,11 +42,11 @@ class _CitySheet extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.xl, Space.xs),
-            child: Text('Skąd pokazywać prace?', style: display(20, weight: 600)),
+            child: Text('Skąd pokazywać prace?', style: context.display(20, weight: 600)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.s),
-            child: Text('Najpierw to miasto, potem coraz dalej.', style: mono(11)),
+            child: Text('Najpierw to miasto, potem coraz dalej.', style: context.mono(11)),
           ),
           _option(
             context,
@@ -56,7 +56,7 @@ class _CitySheet extends ConsumerWidget {
             selected: current == null,
             city: null,
           ),
-          const Divider(color: inkSoft, thickness: 0.5, height: 1),
+          Divider(color: context.colors.inkSoft, thickness: 0.5, height: 1),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.only(bottom: Space.s),
@@ -79,13 +79,13 @@ class _CitySheet extends ConsumerWidget {
     required CityOut? city,
     String? detail,
   }) {
-    final color = selected ? accent : ink;
+    final color = selected ? context.colors.accent : context.colors.ink;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
       leading: Icon(icon, color: color),
-      title: Text(label, style: display(16, weight: selected ? 700 : 500).copyWith(color: color)),
-      subtitle: detail == null ? null : Text(detail, style: mono(11)),
-      trailing: selected ? const Icon(Icons.check, color: accent) : null,
+      title: Text(label, style: context.display(16, weight: selected ? 700 : 500).copyWith(color: color)),
+      subtitle: detail == null ? null : Text(detail, style: context.mono(11)),
+      trailing: selected ? Icon(Icons.check, color: context.colors.accent) : null,
       onTap: () => Navigator.pop(context, (city: city)),
     );
   }

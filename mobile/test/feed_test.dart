@@ -115,14 +115,14 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [cityNameProvider.overrideWith((ref, id) => 'Kraków')],
       child: MaterialApp(
-        theme: appTheme,
+        theme: appLight,
         home: Scaffold(
           body: ArtworkHeader(
             work: fixtureArtworks.first,
             index: 0,
             count: 100,
             top: 0,
-            on: onColor(paper),
+            on: onColor(OnPhoto.light),
           ),
         ),
       ),

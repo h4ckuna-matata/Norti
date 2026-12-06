@@ -94,7 +94,7 @@ Future<_Source?> _askSource(BuildContext context, String title, {required bool h
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.xl, Space.l, Space.xl, Space.s),
-            child: Text(title, style: display(20, weight: 600)),
+            child: Text(title, style: context.display(20, weight: 600)),
           ),
           _option(context, Icons.photo_library_outlined, 'Z galerii telefonu', _Source.phone),
           if (canUseWork) _option(context, Icons.brush_outlined, 'Jedna z moich prac', _Source.artwork),
@@ -106,7 +106,7 @@ Future<_Source?> _askSource(BuildContext context, String title, {required bool h
 
 Widget _option(BuildContext context, IconData icon, String label, _Source source) => ListTile(
   contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
-  leading: Icon(icon, color: ink),
-  title: Text(label, style: display(16, weight: 500)),
+  leading: Icon(icon, color: context.colors.ink),
+  title: Text(label, style: context.display(16, weight: 500)),
   onTap: () => Navigator.pop(context, source),
 );

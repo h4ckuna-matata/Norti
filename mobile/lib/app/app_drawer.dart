@@ -95,7 +95,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider).value;
     return Drawer(
-      backgroundColor: paper,
+      backgroundColor: context.colors.paper,
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
         child: Padding(
@@ -116,8 +116,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(me?.displayName ?? '', style: display(22, weight: 600)),
-                            Text(me == null ? '' : '@${me.username}', style: mono(12)),
+                            Text(me?.displayName ?? '', style: context.display(22, weight: 600)),
+                            Text(me == null ? '' : '@${me.username}', style: context.mono(12)),
                           ],
                         ),
                       ),
@@ -126,7 +126,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 ),
               ),
               const SizedBox(height: Space.xl),
-              const Divider(color: inkSoft, thickness: 0.5, height: 1),
+              Divider(color: context.colors.inkSoft, thickness: 0.5, height: 1),
               const SizedBox(height: Space.s),
               _section(Icons.image_outlined, 'Artworks', '/'),
               _Item(
@@ -139,6 +139,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               _Item(icon: Icons.search, label: 'Search people', onTap: () => _push('/search')),
               _Item(icon: Icons.add_a_photo_outlined, label: 'Add artwork', onTap: () => _push('/upload')),
               _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: () => _push('/settings')),
+              _Item(icon: Icons.accessibility_new, label: 'Accessibility', onTap: () => _push('/accessibility')),
               _Item(
                 icon: Icons.person_outline,
                 label: 'My profile',
@@ -169,16 +170,16 @@ class _Item extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = onTap == null ? ink.withValues(alpha: 0.35) : ink;
+    final color = onTap == null ? context.colors.ink.withValues(alpha: 0.35) : context.colors.ink;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
       leading: Icon(icon, color: color),
       title: Text(
         label,
-        style: display(17, weight: selected ? 700 : 500).copyWith(color: color),
+        style: context.display(17, weight: selected ? 700 : 500).copyWith(color: color),
       ),
-      subtitle: detail == null ? null : Text(detail!, style: mono(12)),
-      tileColor: selected ? ink.withValues(alpha: 0.06) : null,
+      subtitle: detail == null ? null : Text(detail!, style: context.mono(12)),
+      tileColor: selected ? context.colors.ink.withValues(alpha: 0.06) : null,
       onTap: onTap,
     );
   }

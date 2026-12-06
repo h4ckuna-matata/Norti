@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/api/generated/api.dart';
 import '../feed/artwork_format.dart';
+import '../ui/ui.dart';
 import 'artwork_viewer.dart';
 import 'profile_provider.dart';
 import 'profile_shapes.dart';
@@ -56,7 +57,7 @@ class ArtworkTile extends ConsumerWidget {
               path: (size) => artworkPath(style.theme.artworkShape, size),
               child: ColoredBox(
                 color: style.line,
-                child: image == null ? const SizedBox.expand() : _FadeInImage(image: image),
+                child: image == null ? const SizedBox.expand() : TrueColors(child: _FadeInImage(image: image)),
               ),
             ),
           ),

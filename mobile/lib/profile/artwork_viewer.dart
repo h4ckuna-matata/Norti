@@ -57,7 +57,7 @@ class ArtworkViewer extends ConsumerWidget {
                 child: Center(
                   child: Hero(
                     tag: heroTag,
-                    child: image == null ? const SizedBox() : Image(image: image, fit: BoxFit.contain),
+                    child: image == null ? const SizedBox() : TrueColors(child: Image(image: image, fit: BoxFit.contain)),
                   ),
                 ),
               ),

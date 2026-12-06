@@ -18,7 +18,7 @@ class PageDots extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: '${index + 1} z $count',
     child: count > _maxDots
-        ? Text('${index + 1}/$count', style: mono(11, color: color))
+        ? Text('${index + 1}/$count', style: context.mono(11, color: color))
         : Row(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < count; i++)
               Container(

@@ -42,24 +42,24 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
         children: [
           Row(
             children: [
-              AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => context.pop(), color: ink),
+              AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: () => context.pop(), color: context.colors.ink),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(right: Space.xl),
                   child: TextField(
                     autofocus: true,
                     onChanged: _onChanged,
-                    style: display(16),
+                    style: context.display(16),
                     decoration: InputDecoration(
                       hintText: 'Szukaj po @nazwie',
-                      hintStyle: mono(13, color: inkSoft.withValues(alpha: 0.5)),
+                      hintStyle: context.mono(13, color: context.colors.inkSoft.withValues(alpha: 0.5)),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          Expanded(child: _query.isEmpty ? Center(child: Text('Wpisz @nazwę lub imię.', style: mono(13))) : _results()),
+          Expanded(child: _query.isEmpty ? Center(child: Text('Wpisz @nazwę lub imię.', style: context.mono(13))) : _results()),
         ],
       ),
     ),
@@ -98,8 +98,8 @@ class _PersonTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                Text(person.displayName, style: display(16, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text('@${person.username}', style: mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(person.displayName, style: context.display(16, weight: 600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text('@${person.username}', style: context.mono(12), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),

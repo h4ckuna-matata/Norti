@@ -9,7 +9,7 @@ import 'profile_style.dart';
 
 /// A whole styled profile page. Used by the profile screen and, live, by the editor's preview.
 class ProfileView extends StatefulWidget {
-  const ProfileView({super.key, required this.profile, required this.works, this.actions, this.controller});
+  const ProfileView({super.key, required this.profile, required this.works, this.actions, this.controller, this.allowPlain = true});
 
   final ProfileOut profile;
   final List<ArtworkOut> works;
@@ -19,6 +19,9 @@ class ProfileView extends StatefulWidget {
 
   /// Lets the editor's preview scroll the page; the view makes its own when null.
   final ScrollController? controller;
+
+  /// False in the editor: the artist must see their real style even with plain profiles on.
+  final bool allowPlain;
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
@@ -38,6 +41,7 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) => AnimatedProfileStyle(
     theme: widget.profile.theme,
+    allowPlain: widget.allowPlain,
     builder: (context, style) => ColoredBox(
       color: style.bg,
       child: Stack(

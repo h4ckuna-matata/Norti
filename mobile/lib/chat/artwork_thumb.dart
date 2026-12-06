@@ -16,7 +16,9 @@ class ArtworkThumb extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SizedBox.square(
     dimension: size,
     child: path == null
-        ? ColoredBox(color: inkSoft, child: Icon(Icons.image_outlined, color: paper, size: size / 3))
-        : Image(image: CachedNetworkImageProvider(mediaUrl(ref.watch(baseUrlProvider), path!)), fit: BoxFit.cover),
+        ? ColoredBox(color: context.colors.inkSoft, child: Icon(Icons.image_outlined, color: context.colors.paper, size: size / 3))
+        : TrueColors(
+            child: Image(image: CachedNetworkImageProvider(mediaUrl(ref.watch(baseUrlProvider), path!)), fit: BoxFit.cover),
+          ),
   );
 }

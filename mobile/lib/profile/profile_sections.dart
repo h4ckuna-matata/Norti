@@ -141,7 +141,7 @@ class _ForSale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: _forSaleSide + 56,
+    height: textHeight(context, _forSaleSide + 56, 37), // 37 = two title lines of body(13)
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: Space.xl),

@@ -15,7 +15,9 @@ import 'feed_provider.dart';
 
 // >------------------------------------------------------------------- Constants
 const headerHeight = 64.0;
-const footerHeight = 120.0;
+
+/// In: context. Out: footer height, grown with the text size (54 = its three lines at 100%).
+double footerHeightOf(BuildContext context) => textHeight(context, 120, 54);
 
 /// Artist name and page dots above the artwork.
 class ArtworkHeader extends StatelessWidget {
@@ -42,7 +44,7 @@ class ArtworkHeader extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               work.artist.displayName,
-              style: display(16, weight: 600).copyWith(color: on.main),
+              style: context.display(16, weight: 600).copyWith(color: on.main),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -68,7 +70,7 @@ class _HandleAndCity extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final city = ref.watch(cityNameProvider(work.cityId));
-    final style = mono(11, color: on.soft);
+    final style = context.mono(11, color: on.soft);
     return Row(children: [
       Flexible(child: Text('@${work.artist.username}', style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
       if (city != null) ...[
@@ -133,7 +135,7 @@ class ArtworkFooter extends ConsumerWidget {
     Widget action(IconData icon, String tooltip, VoidCallback? onPressed) =>
         AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed, color: on.main);
     return SizedBox(
-      height: footerHeight,
+      height: footerHeightOf(context),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.xl, 10, Space.s, 14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -145,9 +147,9 @@ class ArtworkFooter extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 3, children: [
                   Text('${sizeLine(work)}  $tags'.toUpperCase(),
-                      style: mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(titleOf(work), style: display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(priceLine(work), style: mono(12, color: on.soft)),
+                      style: context.mono(11, color: on.accent).copyWith(letterSpacing: 1), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(titleOf(work), style: context.display(22, weight: 600).copyWith(color: on.main), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(priceLine(work), style: context.mono(12, color: on.soft), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
               ),
             ),

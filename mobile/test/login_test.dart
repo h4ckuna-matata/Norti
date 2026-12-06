@@ -1,4 +1,5 @@
 import 'package:artapp/auth/login_screen.dart';
+import 'package:artapp/ui/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: LoginScreen())),
+      ProviderScope(child: MaterialApp(theme: appLight, home: const LoginScreen())),
     );
 
     final fields = find.byType(TextFormField);
@@ -36,7 +37,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: LoginScreen())),
+      ProviderScope(child: MaterialApp(theme: appLight, home: const LoginScreen())),
     );
 
     await tester.tap(find.text('Create an account'));

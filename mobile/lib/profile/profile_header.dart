@@ -48,11 +48,13 @@ class ProfileBanner extends ConsumerWidget {
                           ),
                         ),
                       )
-                    : Image(
-                        image: image,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const SizedBox(),
+                    : TrueColors(
+                        child: Image(
+                          image: image,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, _, _) => const SizedBox(),
+                        ),
                       ),
               ),
               // The banner melts into the page instead of ending on a hard edge.
@@ -97,7 +99,7 @@ class ProfileAvatar extends ConsumerWidget {
           child: PathClip(
             path: (s) => avatarPath(shape, s),
             child: image != null
-                ? Image(image: image, fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true)
+                ? TrueColors(child: Image(image: image, fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true))
                 : ColoredBox(
                     color: style.accent,
                     child: Center(
@@ -191,7 +193,7 @@ class _Meta extends StatelessWidget {
     spacing: 6,
     children: [
       Icon(icon, size: 15, color: style.soft),
-      Text(text, style: style.label(12)),
+      Flexible(child: Text(text, style: style.label(12))),
     ],
   );
 }
