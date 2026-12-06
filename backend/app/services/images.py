@@ -1,7 +1,7 @@
 import io
 import uuid
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageCms, ImageOps
 
 from app.core.config import MEDIA_DIR
 
@@ -9,10 +9,12 @@ from app.core.config import MEDIA_DIR
 ALLOWED_FORMATS = ["JPEG", "PNG", "WEBP"]
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 40_000_000
-FULL_SIZE_PX = 2048
-THUMB_SIZE_PX = 512
+FULL_SIZE_PX = 3072
+THUMB_SIZE_PX = 1024
 AVATAR_SIZE_PX = 512
 BANNER_SIZE_PX = 1600
+JPEG_QUALITY = 90
+SRGB = ImageCms.createProfile("sRGB")
 ARTWORKS_SUBDIR = "artworks"
 PROFILES_SUBDIR = "profiles"
 
@@ -29,17 +31,31 @@ def open_clean_image(data: bytes) -> Image.Image:
         img.load()
     except (OSError, Image.DecompressionBombError) as e:
         raise InvalidImage("Not a valid JPEG, PNG or WebP image") from e
-    img = ImageOps.exif_transpose(img).convert("RGBA")
+    icc = img.info.get("icc_profile")
+    img = to_srgb(ImageOps.exif_transpose(img), icc).convert("RGBA")
     # Fresh RGB canvas: only pixels survive, so no EXIF/GPS or extra payload is kept.
     clean = Image.new("RGB", img.size, "white")
     clean.paste(img, mask=img.getchannel("A"))
     return clean
 
 
+def to_srgb(img: Image.Image, icc: bytes | None) -> Image.Image:
+    # Phones save Display P3; dropping the profile without converting makes colors dull.
+    if not icc:
+        return img
+    mode = "RGBA" if "A" in img.getbands() else "RGB"
+    try:
+        source = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+        return ImageCms.profileToProfile(img.convert(mode), source, SRGB, outputMode=mode)
+    except (ImageCms.PyCMSError, OSError):
+        return img
+
+
 def save_jpeg(img: Image.Image, max_px: int, rel_path: str) -> tuple[int, int]:
     copy = img.copy()
     copy.thumbnail((max_px, max_px))
-    copy.save(MEDIA_DIR / rel_path, "JPEG", quality=85)
+    # subsampling=0 (4:4:4) keeps thin colored lines sharp.
+    copy.save(MEDIA_DIR / rel_path, "JPEG", quality=JPEG_QUALITY, subsampling=0)
     return copy.size
 
 

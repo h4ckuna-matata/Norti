@@ -47,6 +47,7 @@ def list_artworks(
 ) -> list[ArtworkOut]:
     query = (
         select(Artwork)
+        .where(Artwork.image_url.is_not(None))
         .options(selectinload(Artwork.artist), selectinload(Artwork.tags))
         .order_by(Artwork.created_at.desc())
         .limit(limit)

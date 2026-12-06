@@ -1,0 +1,217 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/api.dart';
+import '../core/api/generated/api.dart';
+import '../feed/feed_provider.dart';
+import '../ui/ui.dart';
+import 'corners.dart';
+import 'upload_artwork.dart';
+
+final citiesProvider = FutureProvider<List<CityOut>>((ref) => ref.watch(apiProvider).cities.listCities());
+
+/// Form for a scanned artwork; publishes it and goes back to the feed.
+class UploadForm extends ConsumerStatefulWidget {
+  const UploadForm({super.key, required this.scan, required this.onBack, required this.onRescan});
+
+  final ScannedImage scan;
+  final VoidCallback onBack;
+  final VoidCallback onRescan;
+
+  @override
+  ConsumerState<UploadForm> createState() => _UploadFormState();
+}
+
+class _UploadFormState extends ConsumerState<UploadForm> {
+  final _description = TextEditingController();
+  final _width = TextEditingController();
+  final _height = TextEditingController();
+  final _price = TextEditingController();
+  var _heightFromScan = true;
+  var _selling = true;
+  int? _cityId;
+  var _sending = false;
+  var _failed = false;
+
+  @override
+  void dispose() {
+    for (final c in [_description, _width, _height, _price]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // Typing the width fills the height from the scan's proportions until the user edits the height.
+  void _onWidth(String value) {
+    final width = parseCm(value);
+    if (!_heightFromScan || width == null) return;
+    final height = width * widget.scan.height / widget.scan.width;
+    setState(() => _height.text = formatCm(height));
+  }
+
+  Future<void> _publish(int cityId) async {
+    final width = parseCm(_width.text), height = parseCm(_height.text);
+    if (width == null || height == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Podaj wymiary pracy w cm.')));
+      return;
+    }
+    final body = ArtworkCreate(
+      cityId: cityId,
+      description: _description.text.trim(),
+      widthCm: width,
+      heightCm: height,
+      price: _selling ? int.tryParse(_price.text.trim()) : null,
+      status: _selling ? ArtworkStatus.available : ArtworkStatus.notForSale,
+    );
+    setState(() => _sending = true);
+    try {
+      await uploadArtwork(ref.read(apiProvider), body, widget.scan.file);
+      ref.invalidate(feedProvider);
+      if (mounted) context.go('/');
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _failed = true;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cities = ref.watch(citiesProvider).value ?? const <CityOut>[];
+    final cityId = _cityId ?? (cities.isEmpty ? null : cities.first.id);
+    return PopScope(
+      canPop: !_sending,
+      child: Stack(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _topBar(),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, Space.l), children: [
+              _preview(),
+              const SizedBox(height: Space.l),
+              _fields(cities, cityId),
+            ]),
+          ),
+          if (_failed)
+            Container(
+              margin: const EdgeInsets.fromLTRB(24, 0, 24, Space.m),
+              padding: const EdgeInsets.all(Space.m),
+              color: ink,
+              child: Text('Nie udało się wysłać. Sprawdź internet; formularz zostaje.', style: mono(12, color: paper)),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: AppButton(
+              label: _failed ? 'Spróbuj ponownie' : 'Opublikuj',
+              onPressed: _sending || cityId == null ? null : () => _publish(cityId),
+            ),
+          ),
+        ]),
+        if (_sending) const _SendingOverlay(),
+      ]),
+    );
+  }
+
+  Widget _topBar() => Row(children: [
+    AppIconButton(icon: Icons.arrow_back, tooltip: 'Wróć', onPressed: _sending ? null : widget.onBack),
+    Expanded(child: Text('nowa praca', style: mono(12), textAlign: TextAlign.center)),
+    AppButton(label: 'skanuj ponownie', kind: AppButtonKind.quiet, onPressed: _sending ? null : widget.onRescan),
+  ]);
+
+  Widget _preview() => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [
+    Container(
+      height: 236,
+      color: const Color(0xFF2B2622),
+      padding: const EdgeInsets.all(Space.m),
+      child: Image.file(widget.scan.file, fit: BoxFit.contain, cacheHeight: 600),
+    ),
+    Text('${widget.scan.width} × ${widget.scan.height} px', style: mono(10)),
+  ]);
+
+  Widget _fields(List<CityOut> cities, int? cityId) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.l,
+    children: [
+      TextField(
+        controller: _description,
+        minLines: 2,
+        maxLines: 5,
+        decoration: _label('opis · pierwsza linia to tytuł, #tagi'),
+      ),
+      Row(spacing: Space.m, children: [
+        Expanded(child: _number(_width, 'szerokość cm', onChanged: _onWidth)),
+        Expanded(
+          child: _number(_height, 'wysokość cm', onChanged: (_) => setState(() => _heightFromScan = false)),
+        ),
+      ]),
+      if (_heightFromScan && _height.text.isNotEmpty)
+        Text('wysokość z proporcji skanu · możesz zmienić', style: mono(10, color: accent)),
+      Row(spacing: Space.s, children: [
+        _choice('na sprzedaż', _selling, () => setState(() => _selling = true)),
+        _choice('tylko pokazuję', !_selling, () => setState(() => _selling = false)),
+      ]),
+      if (_selling) _number(_price, 'cena zł · puste = do negocjacji', decimal: false),
+      DropdownButtonFormField<int>(
+        initialValue: cityId,
+        decoration: _label('miasto'),
+        items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name))],
+        onChanged: (id) => setState(() => _cityId = id),
+      ),
+    ],
+  );
+
+  Widget _number(TextEditingController c, String label, {ValueChanged<String>? onChanged, bool decimal = true}) =>
+      TextField(
+        controller: c,
+        keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+        style: display(18),
+        decoration: _label(label),
+        onChanged: onChanged,
+      );
+
+  Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
+    label: Text(label, style: mono(12, color: selected ? paper : ink)),
+    selected: selected,
+    onSelected: (_) => onTap(),
+    showCheckmark: false,
+    selectedColor: ink,
+    backgroundColor: paper,
+    shape: const RoundedRectangleBorder(side: BorderSide(color: ink)),
+  );
+
+  InputDecoration _label(String text) => InputDecoration(labelText: text, labelStyle: mono(11));
+}
+
+class _SendingOverlay extends StatelessWidget {
+  const _SendingOverlay();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: scrim,
+    alignment: Alignment.center,
+    child: Container(
+      width: 270,
+      padding: const EdgeInsets.all(22),
+      color: paper,
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
+        Text('Wysyłam pracę…', style: display(18, weight: 600)),
+        const LinearProgressIndicator(color: accent, backgroundColor: Color(0xFFD6D4CE)),
+      ]),
+    ),
+  );
+}
+
+/// In: "35", "35,5" or "35.5". Out: a positive number of cm, or null.
+double? parseCm(String text) {
+  final value = double.tryParse(text.trim().replaceAll(',', '.'));
+  return value != null && value > 0 ? value : null;
+}
+
+/// In: 50.04. Out: "50" or "50,4" (one decimal, Polish comma).
+String formatCm(double cm) {
+  final rounded = (cm * 10).round() / 10;
+  return rounded == rounded.roundToDouble() ? '${rounded.round()}' : '$rounded'.replaceAll('.', ',');
+}

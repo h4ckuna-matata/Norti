@@ -1,0 +1,72 @@
+import 'dart:io';
+
+import 'package:artapp/upload/corners.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:opencv_dart/opencv_dart.dart' as cv;
+
+void main() {
+  const quad = [Offset(150, 200), Offset(750, 250), Offset(700, 1000), Offset(200, 950)];
+
+  test('orderCorners returns TL, TR, BR, BL from shuffled points', () {
+    expect(orderCorners([quad[2], quad[0], quad[3], quad[1]]), quad);
+  });
+
+  test('outputSize averages opposite edges', () {
+    const rect = [Offset(0, 0), Offset(400, 0), Offset(400, 300), Offset(0, 300)];
+    expect(outputSize(rect), (400, 300));
+  });
+
+  test('insetCorners keeps 10% margins', () {
+    expect(insetCorners(1000, 800), const [Offset(100, 80), Offset(900, 80), Offset(900, 720), Offset(100, 720)]);
+  });
+
+  test('finds and straightens a light skewed quad on a dark background, off the UI isolate', () async {
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    cv.fillPoly(image, _poly(quad), cv.Scalar.all(230));
+
+    final photo = await preparePhotoInBackground(_save(image));
+    expect((photo.width, photo.height), (900, 1200));
+    _expectNear(photo.corners, quad);
+
+    final scan = await straightenInBackground(photo, photo.corners);
+    final (width, height) = outputSize(quad);
+    expect(scan.width, closeTo(width, width * 0.03));
+    expect(scan.height, closeTo(height, height * 0.03));
+    expect(scan.file.existsSync(), isTrue);
+  });
+
+  // A red painting is nearly as bright as a grey floor, and floor lines and paint strokes touch its edge.
+  test('finds a colored painting on grey with lines touching its edges', () {
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    image.setTo(cv.Scalar.all(120));
+    for (var y = 40; y < 1200; y += 90) {
+      cv.line(image, cv.Point(0, y), cv.Point(899, y + 20), cv.Scalar.all(95), thickness: 6);
+    }
+    cv.fillPoly(image, _poly(quad), cv.Scalar(60, 90, 170, 0));
+    cv.line(image, cv.Point(400, 600), cv.Point(380, 980), cv.Scalar(200, 220, 40, 0), thickness: 12);
+    cv.line(image, cv.Point(300, 400), cv.Point(160, 420), cv.Scalar(20, 20, 20, 0), thickness: 10);
+
+    _expectNear(preparePhoto(_save(image)).corners, quad);
+  });
+
+  test('a photo without a clear shape falls back to the inset rectangle', () {
+    final image = cv.Mat.zeros(1200, 900, cv.MatType.CV_8UC3);
+    image.setTo(cv.Scalar.all(128));
+    expect(preparePhoto(_save(image)).corners, insetCorners(900, 1200));
+  });
+}
+
+cv.VecVecPoint _poly(List<Offset> points) =>
+    cv.VecVecPoint.fromList([[for (final p in points) cv.Point(p.dx.round(), p.dy.round())]]);
+
+String _save(cv.Mat image) {
+  final path = '${Directory.systemTemp.createTempSync('corners').path}/photo.jpg';
+  cv.imwrite(path, image);
+  return path;
+}
+
+void _expectNear(List<Offset> found, List<Offset> expected) {
+  for (var i = 0; i < 4; i++) {
+    expect((found[i] - expected[i]).distance, lessThan(12), reason: 'corner $i: ${found[i]}');
+  }
+}

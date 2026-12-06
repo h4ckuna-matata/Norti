@@ -124,6 +124,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               const SizedBox(height: Space.s),
               _section(Icons.image_outlined, 'Artworks', '/'),
               _section(Icons.forum_outlined, 'Chats', '/chats'),
+              _Item(icon: Icons.add_a_photo_outlined, label: 'Add artwork', onTap: () => _push('/upload')),
               _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: () => _push('/settings')),
               _Item(
                 icon: Icons.person_outline,

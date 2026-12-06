@@ -1,4 +1,5 @@
 from tests.conftest import sign_up
+from tests.test_artwork_image import png_bytes, upload
 
 
 def test_artwork_flow(client):
@@ -12,6 +13,8 @@ def test_artwork_flow(client):
     art = client.post("/artworks", json=body).json()
     assert art["tags"] == ["akt", "węgiel"] and art["status"] == "available"
     assert art["artist"] == {k: profile[k] for k in ("id", "username", "display_name", "avatar_url")}
+    assert client.get("/artworks").json() == []  # hidden until it has an image
+    upload(client, art["id"], png_bytes((10, 10)))
 
     listed = client.get("/artworks", params={"tag": "WĘGIEL", "city": "krakow"}).json()
     assert [a["artist"]["username"] for a in listed] == ["ola"]
