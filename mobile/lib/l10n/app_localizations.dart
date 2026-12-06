@@ -1942,6 +1942,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Wszystko zapisane'**
   String get profileAllSaved;
+
+  /// No description provided for @feedTipDetails.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kliknij opis pracy, aby zobaczyć szczegóły'**
+  String get feedTipDetails;
 }
 
 class _AppLocalizationsDelegate

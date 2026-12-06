@@ -1040,4 +1040,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileAllSaved => 'Wszystko zapisane';
+
+  @override
+  String get feedTipDetails => 'Kliknij opis pracy, aby zobaczyć szczegóły';
 }

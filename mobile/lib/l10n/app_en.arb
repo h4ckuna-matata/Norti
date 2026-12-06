@@ -307,5 +307,6 @@
   "profileUndoChanges": "Undo changes",
   "profileYourProfile": "Your profile",
   "profileUnsaved": "Unsaved changes",
-  "profileAllSaved": "All saved"
+  "profileAllSaved": "All saved",
+  "feedTipDetails": "Tap the description to see the details"
 }

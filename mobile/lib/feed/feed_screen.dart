@@ -7,6 +7,7 @@ import '../ui/ui.dart';
 import 'artwork_page.dart';
 import 'feed_prefetch.dart';
 import 'feed_provider.dart';
+import 'feed_tip.dart';
 import 'page_physics.dart';
 
 // >------------------------------------------------------------------- Constants
@@ -15,6 +16,12 @@ const _bounce = BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 const _locked = NeverScrollableScrollPhysics();
 // Dark gutter between pages, seen only mid-swipe, as in Photos.
 const _gap = 16.0;
+// Tutorial nudge on every app start (hackathon demo), showing both swipe axes.
+const _peekDelay = Duration(milliseconds: 700);
+const _peekLeg = Duration(milliseconds: 450);
+const _peekShare = 0.18; // of a page
+const _tipTime = Duration(seconds: 4);
+var _peekShown = false; // once per app run, not per FeedView (a city change rebuilds it)
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -61,10 +68,18 @@ class _FeedViewState extends ConsumerState<FeedView> {
   final _positions = <String, int>{};
   var _chromeHidden = false;
   var _zoomed = false;
+  // The first artist's works, reachable for the tutorial nudge; keyed by id so a refresh can't move it.
+  final _firstWorks = GlobalKey<_ArtistWorksState>();
+  late final _firstId = widget.artists.first.artist.id;
+  var _tipVisible = false;
 
   @override
   void initState() {
     super.initState();
+    if (!_peekShown) {
+      _peekShown = true;
+      _tutorial();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _prefetchAround(0));
   }
 
@@ -74,12 +89,31 @@ class _FeedViewState extends ConsumerState<FeedView> {
     super.dispose();
   }
 
+  /// Nudges down and back, then the first artist's works right and back, then shows the tip.
+  Future<void> _tutorial() async {
+    await Future.delayed(_peekDelay);
+    if (!mounted) return;
+    final works = _firstWorks.currentState;
+    if (await _peek(_artists) && works != null && works.mounted) await _peek(works._controller);
+    _showTip();
+  }
+
+  void _showTip() {
+    if (!mounted) return;
+    setState(() => _tipVisible = true);
+    Future.delayed(_tipTime, () {
+      if (mounted) setState(() => _tipVisible = false);
+    });
+  }
+
   void _prefetchAround(int artist) {
     if (!mounted || artist >= widget.artists.length) return;
     prefetchAround(context, ref, widget.artists, artist, (feed) => _positions[feed.artist.id] ?? 0);
   }
 
   bool _onScroll(ScrollNotification n) {
+    // The user is swiping: the tip has done its job.
+    if (_tipVisible && n is ScrollStartNotification && n.dragDetails != null) setState(() => _tipVisible = false);
     // Flutter blocks touches to a pager's pages while it settles, so a side swipe right after an
     // artist swipe was lost. Let them through, as iOS does; a drag itself still blocks them.
     if (n is ScrollUpdateNotification && n.depth == 0 && n.dragDetails == null) {
@@ -97,7 +131,10 @@ class _FeedViewState extends ConsumerState<FeedView> {
       color: OnPhoto.dark, // backdrop behind artworks, dark in both themes
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: _Gapped(axis: Axis.vertical, child: _artistPager(count)),
+        child: Stack(fit: StackFit.expand, children: [
+          _Gapped(axis: Axis.vertical, child: _artistPager(count)),
+          FeedTip(visible: _tipVisible && !_chromeHidden && !_zoomed),
+        ]),
       ),
     );
   }
@@ -111,7 +148,7 @@ class _FeedViewState extends ConsumerState<FeedView> {
       itemBuilder: (context, i) {
         final feed = widget.artists[i];
         return _gapAfter(Axis.vertical, _ArtistWorks(
-          key: ValueKey(feed.artist.id),
+          key: feed.artist.id == _firstId ? _firstWorks : ValueKey(feed.artist.id),
           feed: feed,
           initialPage: _positions[feed.artist.id] ?? 0,
           onPageChanged: (page) => _positions[feed.artist.id] = page,
@@ -208,3 +245,18 @@ class _Gapped extends StatelessWidget {
 
 Widget _gapAfter(Axis axis, Widget page) =>
     Padding(padding: axis == Axis.horizontal ? const EdgeInsets.only(right: _gap) : const EdgeInsets.only(bottom: _gap), child: page);
+
+/// In: a pager. Out: it slides [_peekShare] of a page forward and back. Completes false if a touch
+/// cut it short (the touch then wins), true when done or when there is no next page.
+Future<bool> _peek(PageController c) async {
+  if (!c.hasClients) return false;
+  final p = c.position;
+  if (p.maxScrollExtent - p.pixels < 1) return true;
+  final start = p.pixels;
+  final out = start + p.viewportDimension * _peekShare;
+  await c.animateTo(out, duration: _peekLeg, curve: Curves.easeOut);
+  // A drag stops the animation mid-way; going on would yank the page from under the finger.
+  if (!c.hasClients || (c.position.pixels - out).abs() > 1) return false;
+  await c.animateTo(start, duration: _peekLeg, curve: Curves.easeInOut);
+  return c.hasClients && (c.position.pixels - start).abs() <= 1;
+}
