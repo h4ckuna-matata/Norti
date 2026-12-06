@@ -14,6 +14,7 @@ class AsyncView<T> extends StatelessWidget {
     required this.errorText,
     this.isEmpty,
     this.emptyText = 'Jeszcze nic tu nie ma.',
+    this.keepDataOnReload = false,
   });
 
   final AsyncValue<T> value;
@@ -23,8 +24,12 @@ class AsyncView<T> extends StatelessWidget {
   final bool Function(T data)? isEmpty;
   final String emptyText;
 
+  /// Keeps showing the old data while a dependency reloads, instead of the spinner.
+  final bool keepDataOnReload;
+
   @override
   Widget build(BuildContext context) => value.when(
+    skipLoadingOnReload: keepDataOnReload,
     data: (d) => isEmpty?.call(d) ?? false ? Center(child: Text(emptyText, style: mono(13))) : data(d),
     loading: () => const Center(child: CircularProgressIndicator(color: ink)),
     error: (_, _) => Center(child: AppButton(label: errorText, onPressed: onRetry, kind: AppButtonKind.quiet)),

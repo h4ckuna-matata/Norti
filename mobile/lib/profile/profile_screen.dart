@@ -14,6 +14,11 @@ class ProfileScreen extends ConsumerWidget {
 
   final String profileId;
 
+  // Refreshing the dependencies rebuilds profilePageProvider; refreshing only it would reuse their cached values.
+  Future<void> _reload(WidgetRef ref) async {
+    await (ref.refresh(profileProvider(profileId).future), ref.refresh(profileWorksProvider(profileId).future)).wait;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMine = ref.watch(meProvider).value?.id == profileId;
@@ -22,36 +27,39 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           AsyncView(
             value: ref.watch(profilePageProvider(profileId)),
-            data: (page) => ProfileView(
-              profile: page.profile,
-              works: page.works,
-              actions: (style) => isMine
-                  ? ProfileButton(
-                      style: style,
-                      filled: false,
-                      icon: Icons.tune,
-                      label: 'Edytuj profil',
-                      onPressed: () => context.push('/profile/edit'),
-                    )
-                  : Wrap(
-                      spacing: Space.s,
-                      runSpacing: Space.s,
-                      children: [
-                        FollowButton(profile: page.profile, style: style),
-                        ProfileButton(
-                          style: style,
-                          filled: false,
-                          icon: Icons.chat_bubble_outline,
-                          label: 'Napisz',
-                          onPressed: () => context.push('/chats/$profileId'),
-                        ),
-                      ],
-                    ),
+            // Pull to refresh reloads the page's dependencies; keep the profile on screen meanwhile.
+            keepDataOnReload: true,
+            data: (page) => RefreshIndicator(
+              color: ink,
+              onRefresh: () => _reload(ref),
+              child: ProfileView(
+                profile: page.profile,
+                works: page.works,
+                actions: (style) => isMine
+                    ? ProfileButton(
+                        style: style,
+                        filled: false,
+                        icon: Icons.tune,
+                        label: 'Edytuj profil',
+                        onPressed: () => context.push('/profile/edit'),
+                      )
+                    : Wrap(
+                        spacing: Space.s,
+                        runSpacing: Space.s,
+                        children: [
+                          FollowButton(profile: page.profile, style: style),
+                          ProfileButton(
+                            style: style,
+                            filled: false,
+                            icon: Icons.chat_bubble_outline,
+                            label: 'Napisz',
+                            onPressed: () => context.push('/chats/$profileId'),
+                          ),
+                        ],
+                      ),
+              ),
             ),
-            onRetry: () {
-              ref.invalidate(profileProvider(profileId));
-              ref.invalidate(profileWorksProvider(profileId));
-            },
+            onRetry: () => _reload(ref),
             errorText: 'Nie udało się pobrać profilu. Spróbuj ponownie.',
           ),
           SafeArea(

@@ -8,6 +8,8 @@ import 'core/api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fits ~7 decoded full-size artworks: the feed's neighbors plus the ones just left.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20;
   await dotenv.load(fileName: '.env');
   const fromDefine = String.fromEnvironment('API_BASE_URL');
   final baseUrl = resolveApiBaseUrl(
