@@ -15,6 +15,12 @@ Easiest: run `./dev.sh` (Windows: `.\dev.ps1`) from the project root and pick fr
 The backend must be running (see the root `README.md`).
 Sign in with an existing username and password or create an account; the app stores the returned bearer token securely for authenticated API requests.
 
+## Wallpapers (Android)
+
+Use the wallpaper action on an artwork to set it as the home-screen wallpaper. The temporary settings shortcut is below sign-out on the feed; there, enable random wallpapers and choose Minutes, Hours, or Days. Intervals range from 15 minutes to 30 days. Enabling the schedule requests an initial random wallpaper update, then Android may defer it or later changes while the app is in the background.
+
+Add the **artapp artwork** widget from the Android launcher to show a rotating artwork with its title and artist. It follows the same interval and continues updating when automatic wallpaper changes are off. When automatic wallpaper changes are on, the widget selects a different artwork; if no alternative is available, it keeps its previous image. Visit Settings once before adding the widget so it can use the configured API address. iOS is not supported.
+
 ## Tests
 
 ```bash

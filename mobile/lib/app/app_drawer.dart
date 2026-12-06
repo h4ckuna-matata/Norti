@@ -76,6 +76,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     if (path != widget.current) Future.delayed(_drawerClose, () => router.go(path));
   }
 
+  // Settings is pushed on top so its back button returns here.
+  void _openSettings() {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    Future.delayed(_drawerClose, () => router.push('/settings'));
+  }
+
   Widget _section(IconData icon, String label, String path) =>
       _Item(icon: icon, label: label, selected: path == widget.current, onTap: () => _open(path));
 
@@ -101,6 +108,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             const SizedBox(height: Space.s),
             _section(Icons.image_outlined, 'Artworks', '/'),
             _section(Icons.forum_outlined, 'Chats', '/chats'),
+            _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: _openSettings),
             // Edit profile page is not built yet.
             const _Item(icon: Icons.person_outline, label: 'Edit profile', onTap: null),
             _Item(
