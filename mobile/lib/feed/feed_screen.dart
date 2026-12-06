@@ -79,14 +79,27 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             top: 0,
             left: 0,
             child: SafeArea(
-              child: Material(
-                color: paper,
-                shape: const CircleBorder(),
-                child: AppIconButton(
-                  icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
-                  tooltip: _isSigningOut ? 'Signing out' : 'Sign out',
-                  onPressed: _isSigningOut ? null : _signOut,
-                ),
+              child: Column(
+                children: [
+                  Material(
+                    color: paper,
+                    shape: const CircleBorder(),
+                    child: AppIconButton(
+                      icon: _isSigningOut ? Icons.hourglass_top : Icons.logout,
+                      tooltip: _isSigningOut ? 'Signing out' : 'Sign out',
+                      onPressed: _isSigningOut ? null : _signOut,
+                    ),
+                  ),
+                  Material(
+                    color: paper,
+                    shape: const CircleBorder(),
+                    child: AppIconButton(
+                      icon: Icons.settings_outlined,
+                      tooltip: 'Settings',
+                      onPressed: () => context.push('/settings'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

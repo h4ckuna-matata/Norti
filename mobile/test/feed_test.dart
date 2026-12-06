@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures.dart';
 import 'helpers.dart';
@@ -90,6 +91,41 @@ void main() {
     expect(find.text('Alex Morgan'), findsOneWidget);
     expect(find.text('Xiantang Estuary'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/1_feed.png'));
+  });
+
+  testWidgets('wallpaper action sends the shown artwork image to Android', (
+    tester,
+  ) async {
+    const channel = MethodChannel('artapp/wallpaper');
+    final calls = <MethodCall>[];
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return null;
+        });
+
+    await _pumpFeed(tester);
+    await tester.tap(find.byTooltip('Ustaw jako tapetę'));
+    await tester.pumpAndSettle();
+
+    expect(calls.single.method, 'setCurrent');
+    expect(
+      calls.single.arguments['imageUrl'],
+      'http://localhost:8000/media/test/fixtures/estuary.jpg',
+    );
+    expect(find.text('Wallpaper updated.'), findsOneWidget);
+  });
+
+  testWidgets('settings shortcut opens wallpaper settings', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await _pumpFeed(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await _settle(tester);
+    expect(find.text('Change wallpaper automatically'), findsOneWidget);
   });
 
   testWidgets('horizontal swipe shows the same artist\'s next work', (tester) async {

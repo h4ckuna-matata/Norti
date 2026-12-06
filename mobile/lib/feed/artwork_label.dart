@@ -1,10 +1,15 @@
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
+import '../wallpaper/wallpaper_service.dart';
 import 'artwork_format.dart';
 import 'detail_sheet.dart';
+import 'feed_provider.dart';
 
 // >------------------------------------------------------------------- Constants
 const headerHeight = 64.0;
@@ -47,17 +52,55 @@ class ArtworkHeader extends StatelessWidget {
 }
 
 /// Size, tags, title and price below the artwork; tap opens the details.
-class ArtworkFooter extends StatelessWidget {
+class ArtworkFooter extends ConsumerWidget {
   const ArtworkFooter({super.key, required this.work, required this.on});
 
   final ArtworkOut work;
   final OnColor on;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tags = tagsLine(work.tags.take(2));
+    Future<void> setWallpaper() async {
+      final path = work.imageUrl;
+      if (path == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This artwork has no image to set as wallpaper.'),
+          ),
+        );
+        return;
+      }
+
+      try {
+        await WallpaperService.setCurrent(
+          artworkImageUrl(ref.read(baseUrlProvider), path),
+        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Wallpaper updated.')));
+        }
+      } on PlatformException catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(error.message ?? 'Could not set wallpaper.'),
+            ),
+          );
+        }
+      } on MissingPluginException {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Wallpaper is only available on Android.'),
+            ),
+          );
+        }
+      }
+    }
+
     Widget action(IconData icon, String tooltip, [VoidCallback? onPressed]) =>
-        // AR and wallpaper come later; their buttons only show the layout.
         AppIconButton(icon: icon, tooltip: tooltip, onPressed: onPressed ?? () {}, color: on.main);
     return SizedBox(
       height: footerHeight,
@@ -80,7 +123,7 @@ class ArtworkFooter extends StatelessWidget {
             ),
           ),
           action(Icons.view_in_ar_outlined, 'Zobacz na ścianie'),
-          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę'),
+          action(Icons.wallpaper_outlined, 'Ustaw jako tapetę', setWallpaper),
           action(Icons.chat_bubble_outline, 'Napisz do autora', () => context.push(chatAboutWork(work))),
         ]),
       ),

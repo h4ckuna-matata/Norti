@@ -5,12 +5,14 @@ import '../chat/chat_screen.dart';
 import '../chat/inbox_screen.dart';
 import '../feed/feed_screen.dart';
 import '../profile/profile_screen.dart';
+import '../wallpaper/wallpaper_settings_screen.dart';
 
 GoRouter createRouter(String initialLocation) => GoRouter(
   initialLocation: initialLocation,
   routes: [
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/', builder: (context, state) => const FeedScreen()),
+    GoRoute(path: '/settings', builder: (context, state) => const WallpaperSettingsScreen()),
     GoRoute(path: '/chats', builder: (context, state) => const InboxScreen()),
     GoRoute(
       path: '/chats/:id',

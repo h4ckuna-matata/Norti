@@ -17,6 +17,10 @@ The live chat (WebSocket) does not work through `10.0.2.2`: the emulator's netwo
 The backend must be running (see the root `README.md`).
 Sign in with an existing username and password or create an account; the app stores the returned bearer token securely for authenticated API requests.
 
+## Wallpapers (Android)
+
+Use the wallpaper action on an artwork to set it as the home-screen wallpaper. The temporary settings shortcut is below sign-out on the feed; there, enable random wallpapers and choose an interval from 1 to 30 days. Enabling the schedule requests an initial random wallpaper update, then Android may defer it or later changes while the app is in the background. iOS is not supported.
+
 ## Tests
 
 ```bash
