@@ -111,12 +111,14 @@ class _ZoomableArtworkState extends State<ZoomableArtwork> with SingleTickerProv
           transformationController: _transform,
           maxScale: _maxScale,
           panEnabled: _zoomed,
-          child: SizedBox.expand(
-            child: Image(
-              image: widget.image,
-              fit: BoxFit.contain,
-              semanticLabel: widget.label,
-              frameBuilder: _withPlaceholder,
+          child: TrueColors(
+            child: SizedBox.expand(
+              child: Image(
+                image: widget.image,
+                fit: BoxFit.contain,
+                semanticLabel: widget.label,
+                frameBuilder: _withPlaceholder,
+              ),
             ),
           ),
         ),

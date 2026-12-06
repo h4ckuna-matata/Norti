@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../accessibility/a11y_settings.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 
@@ -32,6 +34,14 @@ class ProfileStyle {
     bg: hexColor(theme.bgColor),
     text: hexColor(theme.textColor),
     accent: hexColor(theme.accentColor),
+  );
+
+  /// The artist's layout and shapes in the app's own colors and font, so dark mode and the like apply.
+  factory ProfileStyle.plain(ProfileTheme theme, AppColors c) => ProfileStyle(
+    theme: theme.copyWith(font: ProfileThemeFont.bricolage, texture: ProfileThemeTexture.none),
+    bg: c.paper,
+    text: c.ink,
+    accent: c.accent,
   );
 
   final ProfileTheme theme;
@@ -78,16 +88,19 @@ class ProfileStyleTween extends Tween<ProfileStyle> {
   ProfileStyle lerp(double t) => ProfileStyle.lerp(begin!, end!, t);
 }
 
-/// Rebuilds [builder] with colors easing from the old theme to [theme].
-class AnimatedProfileStyle extends StatelessWidget {
-  const AnimatedProfileStyle({super.key, required this.theme, required this.builder});
+/// Rebuilds [builder] with colors easing from the old theme to [theme]; plain when the a11y setting asks.
+class AnimatedProfileStyle extends ConsumerWidget {
+  const AnimatedProfileStyle({super.key, required this.theme, required this.builder, this.allowPlain = true});
 
   final ProfileTheme theme;
+  final bool allowPlain;
   final Widget Function(BuildContext context, ProfileStyle style) builder;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<ProfileStyle>(
-    tween: ProfileStyleTween(end: ProfileStyle.of(theme)),
+  Widget build(BuildContext context, WidgetRef ref) => TweenAnimationBuilder<ProfileStyle>(
+    tween: ProfileStyleTween(
+      end: allowPlain && ref.watch(a11yProvider).plainProfiles ? ProfileStyle.plain(theme, context.colors) : ProfileStyle.of(theme),
+    ),
     duration: const Duration(milliseconds: 420),
     curve: Curves.easeOutCubic,
     builder: (context, style, _) => builder(context, style),

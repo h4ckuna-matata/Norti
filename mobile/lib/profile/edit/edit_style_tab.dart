@@ -151,7 +151,8 @@ class _PresetSwatch extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Aa', style: style.heading(26, weight: 700)),
+              // A picture of the font, not text to read: it keeps its size inside the fixed swatch.
+              Text('Aa', style: style.heading(26, weight: 700), textScaler: TextScaler.noScaling),
               const Spacer(),
               Container(
                 height: 6,

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../accessibility/accessibility_screen.dart';
 import '../auth/login_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/inbox_screen.dart';
@@ -25,6 +26,7 @@ GoRouter createRouter(String initialLocation) => GoRouter(
       pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const InboxScreen()),
     ),
     GoRoute(path: '/settings', builder: (context, state) => const WallpaperSettingsScreen()),
+    GoRoute(path: '/accessibility', builder: (context, state) => const AccessibilityScreen()),
     GoRoute(path: '/search', builder: (context, state) => const UserSearchScreen()),
     GoRoute(path: '/upload', builder: (context, state) => const UploadScreen()),
     GoRoute(

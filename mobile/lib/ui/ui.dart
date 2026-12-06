@@ -6,6 +6,7 @@ export 'async_view.dart';
 export 'color_picker.dart';
 export 'fade_visibility.dart';
 export 'info_row.dart';
+export 'invert.dart';
 export 'on_color.dart';
 export 'page_dots.dart';
 export 'palette.dart';

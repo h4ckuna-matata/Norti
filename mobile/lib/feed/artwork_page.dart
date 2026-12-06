@@ -55,7 +55,7 @@ class ArtworkPage extends ConsumerWidget {
           AnimatedPadding(
             duration: Motion.grow,
             curve: Curves.easeOut,
-            padding: chromeHidden ? EdgeInsets.zero : EdgeInsets.only(top: top + headerHeight, bottom: footerHeight),
+            padding: chromeHidden ? EdgeInsets.zero : EdgeInsets.only(top: top + headerHeight, bottom: footerHeightOf(context)),
             child: image == null
                 ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggleChrome)
                 : ZoomableArtwork(
@@ -68,13 +68,13 @@ class ArtworkPage extends ConsumerWidget {
           ),
           FadeVisibility(visible: visible, child: ArtworkHeader(work: work, index: index, count: count, top: top, on: colors)),
           Positioned(left: 0, right: 0, bottom: 0, child: FadeVisibility(visible: visible, child: ArtworkFooter(work: work, on: colors))),
-          ..._arrows(top, visible, colors.main),
+          ..._arrows(top, footerHeightOf(context), visible, colors.main),
         ]),
       ),
     );
   }
 
-  List<Widget> _arrows(double top, bool visible, Color color) {
+  List<Widget> _arrows(double top, double footer, bool visible, Color color) {
     Widget arrow(VoidCallback? onTap, IconData icon, String tooltip) => FadeVisibility(
       visible: visible && onTap != null,
       child: AppIconButton(icon: icon, tooltip: tooltip, onPressed: onTap, color: color.withValues(alpha: 0.6)),
@@ -83,7 +83,7 @@ class ArtworkPage extends ConsumerWidget {
       Positioned(left: 0, top: 0, bottom: 0, child: Center(child: arrow(nav.prevWork, Icons.chevron_left, 'Poprzednia praca'))),
       Positioned(right: 0, top: 0, bottom: 0, child: Center(child: arrow(nav.nextWork, Icons.chevron_right, 'Następna praca'))),
       Positioned(left: 0, right: 0, top: top + headerHeight - 8, child: Center(child: arrow(nav.prevArtist, Icons.expand_less, 'Poprzedni artysta'))),
-      Positioned(left: 0, right: 0, bottom: footerHeight - 8, child: Center(child: arrow(nav.nextArtist, Icons.expand_more, 'Następny artysta'))),
+      Positioned(left: 0, right: 0, bottom: footer - 8, child: Center(child: arrow(nav.nextArtist, Icons.expand_more, 'Następny artysta'))),
     ];
   }
 }

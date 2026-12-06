@@ -47,7 +47,7 @@ class ChoiceStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: height,
+    height: textHeight(context, height, 14), // grows with ChoiceCard's caption
     child: ListView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: Space.xl),

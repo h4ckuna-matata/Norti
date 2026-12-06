@@ -62,7 +62,7 @@ class EditPreview extends StatelessWidget {
                       child: MediaQuery.removePadding(
                         context: context,
                         removeTop: true,
-                        child: ProfileView(profile: profile, works: works, controller: controller),
+                        child: ProfileView(profile: profile, works: works, controller: controller, allowPlain: false),
                       ),
                     ),
                   ),

@@ -190,7 +190,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
           children: [
             HeroMode(
               enabled: false,
-              child: ProfileView(profile: _draft, works: _works),
+              child: ProfileView(profile: _draft, works: _works, allowPlain: false),
             ),
             SafeArea(
               child: Padding(
@@ -268,7 +268,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> with SingleTicker
             unselectedLabelStyle: context.display(12.5, weight: 500),
             tabs: [
               for (final (icon, label) in _tabLabels)
-                Tab(height: 58, icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
+                Tab(height: textHeight(context, 58, 14), icon: Icon(icon, size: 20), text: label, iconMargin: const EdgeInsets.only(bottom: 4)),
             ],
           ),
         ),

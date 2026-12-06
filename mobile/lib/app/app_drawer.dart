@@ -139,6 +139,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
               _Item(icon: Icons.search, label: 'Search people', onTap: () => _push('/search')),
               _Item(icon: Icons.add_a_photo_outlined, label: 'Add artwork', onTap: () => _push('/upload')),
               _Item(icon: Icons.wallpaper_outlined, label: 'Wallpaper settings', onTap: () => _push('/settings')),
+              _Item(icon: Icons.accessibility_new, label: 'Accessibility', onTap: () => _push('/accessibility')),
               _Item(
                 icon: Icons.person_outline,
                 label: 'My profile',

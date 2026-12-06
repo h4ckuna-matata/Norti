@@ -107,7 +107,8 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
         });
       },
       child: Stack(children: [
-        RepaintBoundary(
+        // Outside the boundary: the shared picture must not carry this filter.
+        TrueColors(child: RepaintBoundary(
           key: _shotKey,
           child: Stack(children: [
             Positioned.fill(child: Image.memory(photo, fit: BoxFit.cover)),
@@ -122,7 +123,7 @@ class _PhotoWallScreenState extends State<PhotoWallScreen> {
               ),
             ),
           ]),
-        ),
+        )),
         Positioned(
           left: center.dx - 80,
           top: center.dy + outer.height / 2 + Space.s,

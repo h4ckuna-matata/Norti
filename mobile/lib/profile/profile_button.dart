@@ -27,12 +27,12 @@ class ProfileButton extends StatelessWidget {
       spacing: 8,
       children: [
         if (icon != null) Icon(icon, size: 18, color: color),
-        Text(label, style: style.heading(15, color: color)),
+        Flexible(child: Text(label, style: style.heading(15, color: color), textAlign: TextAlign.center)),
       ],
     );
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(100));
-    return SizedBox(
-      height: 46,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 46),
       child: filled
           ? FilledButton(
               style: FilledButton.styleFrom(backgroundColor: style.accent, shape: shape),

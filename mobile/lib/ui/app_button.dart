@@ -16,9 +16,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (kind) {
-    AppButtonKind.primary => SizedBox(
-      width: double.infinity,
-      height: 50,
+    AppButtonKind.primary => ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
       child: FilledButton(
         onPressed: onPressed,
         child: Text(label, style: context.display(15, weight: 600).copyWith(color: context.colors.paper)),

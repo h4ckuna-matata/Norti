@@ -20,6 +20,10 @@ abstract final class Space {
   static const xl = 20.0;
 }
 
+/// In: a height designed at 100% text and the text height inside it. Out: that height plus what the text scale adds.
+double textHeight(BuildContext context, double height, double text) =>
+    height + MediaQuery.textScalerOf(context).scale(text) - text;
+
 abstract final class Motion {
   static const fade = Duration(milliseconds: 250);
   static const grow = Duration(milliseconds: 300);
