@@ -1,21 +1,30 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/api.dart';
 import '../core/api/generated/api.dart';
 import '../ui/ui.dart';
 import 'artwork_format.dart';
 
-Future<void> showDetailSheet(BuildContext context, ArtworkOut work) => showAppSheet(context, DetailSheet(work: work));
+Future<void> showDetailSheet(BuildContext context, ArtworkOut work) =>
+    showAppSheet(context, DetailSheet(work: work));
+
+final buyRequestStatusProvider = FutureProvider.autoDispose.family<BuyRequestStatus, String>(
+  (ref, artworkId) => ref.watch(apiProvider).chats.getBuyRequestStatus(artworkId: artworkId),
+);
 
 /// Everything the API knows about one artwork.
-class DetailSheet extends StatelessWidget {
+class DetailSheet extends ConsumerWidget {
   const DetailSheet({super.key, required this.work});
 
   final ArtworkOut work;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final rest = descriptionOf(work);
+    final meId = ref.watch(meProvider).value?.id;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.s, Space.s, Space.xl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.m, children: [
@@ -41,7 +50,84 @@ class DetailSheet extends StatelessWidget {
             router.push(chatAboutWork(work));
           }),
         ),
+        if (work.status == ArtworkStatus.available && meId != work.artist.id)
+          Padding(
+            padding: const EdgeInsets.only(right: Space.m),
+            child: _BuyRequestButton(work: work),
+          ),
       ]),
+    );
+  }
+}
+
+class _BuyRequestButton extends ConsumerStatefulWidget {
+  const _BuyRequestButton({required this.work});
+
+  final ArtworkOut work;
+
+  @override
+  ConsumerState<_BuyRequestButton> createState() => _BuyRequestButtonState();
+}
+
+class _BuyRequestButtonState extends ConsumerState<_BuyRequestButton> {
+  var _sending = false;
+
+  Future<void> _sendOffer() async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(apiProvider).chats.sendMessage(
+        profileId: widget.work.artist.id,
+        body: MessageCreate(
+          kind: MessageKind.buyRequest,
+          artworkId: widget.work.id,
+          body: widget.work.price == null
+              ? 'Would you consider selling this piece?'
+              : 'Would you consider selling this piece for ${widget.work.price} zł?',
+        ),
+      );
+      ref.invalidate(buyRequestStatusProvider(widget.work.id));
+      if (!mounted) return;
+      final router = GoRouter.of(context);
+      Navigator.pop(context);
+      router.push('/chats/${widget.work.artist.id}?artwork=${widget.work.id}');
+    } on DioException catch (error) {
+      ref.invalidate(buyRequestStatusProvider(widget.work.id));
+      if (!mounted) return;
+      final message = switch (error.response?.statusCode) {
+        400 => 'This artwork is no longer available.',
+        409 => 'You already sent an offer for this artwork.',
+        _ => 'Could not send your offer. Please try again.',
+      };
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(tokenProvider) == null) {
+      return AppButton(
+        label: 'Sign in to offer',
+        onPressed: () => GoRouter.of(context).push('/login'),
+      );
+    }
+
+    final status = ref.watch(buyRequestStatusProvider(widget.work.id));
+    return status.when(
+      data: (request) => AppButton(
+        label: request.sent ? 'Offer sent' : 'Offer to buy',
+        onPressed: request.sent || _sending ? null : _sendOffer,
+      ),
+      loading: () =>
+          const AppButton(label: 'Checking offer status...', onPressed: null),
+      error: (_, _) => AppButton(
+        label: 'Could not check offer status. Retry.',
+        kind: AppButtonKind.quiet,
+        onPressed: () =>
+            ref.invalidate(buyRequestStatusProvider(widget.work.id)),
+      ),
     );
   }
 }

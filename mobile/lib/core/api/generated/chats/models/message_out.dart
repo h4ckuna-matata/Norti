@@ -3,6 +3,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'artwork_summary.dart';
+import 'message_kind.dart';
 
 part 'message_out.freezed.dart';
 part 'message_out.g.dart';
@@ -30,6 +31,14 @@ class const MessageOut({
 
   @JsonKey(required: true, disallowNullValue: true) required final String body,
 
+  @JsonKey(
+    required: true,
+    disallowNullValue: true,
+    fromJson: MessageOut._read_kind,
+    toJson: MessageOut._write_kind,
+  )
+  required final MessageKind kind,
+
   @JsonKey(required: true) required final ArtworkSummary? artwork,
 
   @JsonKey(
@@ -53,6 +62,7 @@ class const MessageOut({
     "sender_id",
     "recipient_id",
     "body",
+    "kind",
     "artwork",
     "created_at",
   };
@@ -62,6 +72,8 @@ class const MessageOut({
 
   static int _read_id(Object? value) => _readJsonInteger(value);
   static Object? _write_id(int value) => value;
+  static MessageKind _read_kind(Object? value) => MessageKind.fromJson(value);
+  static Object? _write_kind(MessageKind value) => value.toJson();
   static DateTime _read_createdAt(Object? value) =>
       DateTime.parse(value as String).toUtc();
   static Object? _write_createdAt(DateTime value) =>

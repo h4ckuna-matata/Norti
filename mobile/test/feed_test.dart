@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:artapp/app/app.dart';
 import 'package:artapp/core/api.dart';
 import 'package:artapp/core/api/generated/api.dart';
+import 'package:dio/dio.dart';
 import 'package:artapp/feed/artwork_format.dart';
+import 'package:artapp/feed/artwork_label.dart';
 import 'package:artapp/feed/dominant_color.dart';
 import 'package:artapp/feed/feed_provider.dart';
 import 'package:artapp/ui/ui.dart';
@@ -24,14 +26,16 @@ const _center = Offset(195, 400);
 final _colors = <ImageProvider, Color>{};
 
 /// Shows the app on a phone-sized screen with fixture data and decoded images.
-Future<void> _pumpFeed(WidgetTester tester) async {
+Future<void> _pumpFeed(WidgetTester tester, {Api? api, ProfileOut? me}) async {
   usePhoneScreen(tester);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       feedProvider.overrideWith((ref) async => groupByArtist(fixtureArtworks)),
       artworkImageProvider.overrideWith((ref, work) => _imageOf(work)),
       dominantColorProvider.overrideWith((ref, image) async => _colors[image]!),
-      meProvider.overrideWith((ref) => Future.error('offline')), // the drawer shows the signed-in user
+      meProvider.overrideWith((ref) => me == null ? Future.error('offline') : Future.value(me)),
+      if (api != null) apiProvider.overrideWithValue(api),
+      if (api != null) tokenProvider.overrideWith(() => TokenNotifier('test-token')),
     ],
     child: const App(),
   ));
@@ -93,6 +97,26 @@ void main() {
     expect(find.text('Alex Morgan'), findsOneWidget);
     expect(find.text('Xiantang Estuary'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/1_feed.png'));
+  });
+
+  testWidgets('many artworks keep the artist name on one line', (tester) async {
+    usePhoneScreen(tester);
+    await tester.pumpWidget(MaterialApp(
+      theme: appTheme,
+      home: Scaffold(
+        body: ArtworkHeader(
+          work: fixtureArtworks.first,
+          index: 0,
+          count: 100,
+          top: 0,
+          on: onColor(paper),
+        ),
+      ),
+    ));
+
+    expect(find.text('1/100'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Alex Morgan')).maxLines, 1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('wallpaper action sends the shown artwork image to Android', (
@@ -187,6 +211,83 @@ void main() {
     expect(find.text('wymiary'), findsOneWidget);
     expect(find.text('Napisz do autora'), findsOneWidget);
     await expectLater(find.byType(App), matchesGoldenFile('goldens/3_details.png'));
+  });
+
+  testWidgets('offers to buy an available artwork through the artist chat', (
+    tester,
+  ) async {
+    final requests = <Map<String, dynamic>>[];
+    final offer = {
+      'id': 42,
+      'sender_id': 'buyer',
+      'recipient_id': 'a1',
+      'body': 'Would you consider selling this piece for 180 zł?',
+      'kind': 'buy_request',
+      'artwork': {
+        'id': 'w1',
+        'thumbnail_url': null,
+        'blurhash': null,
+        'price': 180,
+        'status': 'available',
+      },
+      'created_at': '2026-12-05T18:00:00Z',
+    };
+    final dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            final data = switch ((options.method, options.path)) {
+              ('GET', '/chats/buy-requests/w1') => {'sent': false},
+              ('POST', '/chats/a1/messages') => (() {
+                requests.add(Map<String, dynamic>.from(options.data as Map));
+                return offer;
+              })(),
+              ('GET', '/chats/a1/messages') => [offer],
+              ('GET', '/profiles/a1') => {
+                'id': 'a1',
+                'username': 'alex',
+                'display_name': 'Alex Morgan',
+                'avatar_url': null,
+                'bio': null,
+                'link': null,
+                'created_at': '2026-12-01T00:00:00Z',
+              },
+              _ => throw StateError(
+                'unexpected ${options.method} ${options.path}',
+              ),
+            };
+            handler.resolve(
+              Response(requestOptions: options, data: data, statusCode: 200),
+            );
+          },
+        ),
+      );
+    final me = ProfileOut(
+      id: 'buyer',
+      username: 'buyer',
+      displayName: 'Buyer',
+      avatarUrl: null,
+      bio: null,
+      link: null,
+      createdAt: DateTime.utc(2026, 12, 1),
+    );
+
+    await _pumpFeed(tester, api: Api(dio), me: me);
+    await tester.tap(find.text('Xiantang Estuary'));
+    await _settle(tester);
+    await tester.tap(find.text('Offer to buy'));
+    await _settle(tester);
+
+    expect(requests, [
+      {
+        'kind': 'buy_request',
+        'artwork_id': 'w1',
+        'body': 'Would you consider selling this piece for 180 zł?',
+      },
+    ]);
+    expect(find.text('PURCHASE INQUIRY'), findsOneWidget);
+    expect(find.text('Would you consider selling this piece for 180 zł?'), findsOneWidget);
+    expect(find.text('Alex Morgan'), findsOneWidget);
   });
 
   testWidgets('arrows move between works and artists', (tester) async {
