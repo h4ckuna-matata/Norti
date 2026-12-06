@@ -34,10 +34,11 @@ void main() {
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
 
-    expect(calls.single.method, 'setRandomSchedule');
-    expect(calls.single.arguments['enabled'], isTrue);
-    expect(calls.single.arguments['setNow'], isTrue);
-    expect(calls.single.arguments['intervalMinutes'], 1440);
+    expect(calls.first.method, 'setRandomSchedule');
+    expect(calls.first.arguments['enabled'], isFalse);
+    expect(calls.last.arguments['enabled'], isTrue);
+    expect(calls.last.arguments['setNow'], isTrue);
+    expect(calls.last.arguments['intervalMinutes'], 1440);
     expect(
       (await SharedPreferences.getInstance()).getBool(
         'random_wallpaper_enabled',

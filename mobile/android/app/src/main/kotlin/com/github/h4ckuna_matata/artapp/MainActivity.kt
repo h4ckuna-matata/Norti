@@ -1,6 +1,5 @@
 package com.github.h4ckuna_matata.artapp
 
-import androidx.work.WorkManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.MethodChannel
@@ -38,19 +37,13 @@ class MainActivity : FlutterActivity() {
                             result.error("invalid_settings", "Wallpaper settings are invalid.", null)
                         } else {
                             try {
-                                if (enabled) {
-                                    RandomWallpaperWorker.schedule(
-                                        applicationContext,
-                                        apiBaseUrl,
-                                        intervalMinutes,
-                                        setNow,
-                                    )
-                                } else {
-                                    WorkManager.getInstance(applicationContext)
-                                        .cancelUniqueWork(RandomWallpaperWorker.PERIODIC_WORK)
-                                    WorkManager.getInstance(applicationContext)
-                                        .cancelUniqueWork(RandomWallpaperWorker.INITIAL_WORK)
-                                }
+                                RandomWallpaperWorker.updateSchedule(
+                                    applicationContext,
+                                    apiBaseUrl,
+                                    intervalMinutes,
+                                    enabled,
+                                    setNow,
+                                )
                                 result.success(null)
                             } catch (error: Exception) {
                                 result.error("schedule_failed", error.localizedMessage, null)

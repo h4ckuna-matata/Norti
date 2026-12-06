@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,14 +60,32 @@ class _WallpaperSettingsScreenState
     final savedValue = storedUnit == null
         ? preferences.getInt(_legacyIntervalKey) ?? 1
         : preferences.getInt(_intervalValueKey) ?? 1;
+    final enabled = preferences.getBool(_enabledKey) ?? false;
+    final intervalValue = savedValue.clamp(unit.minimum, unit.maximum).toInt();
+    String? syncError;
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        await WallpaperService.setRandomSchedule(
+          enabled: enabled,
+          intervalMinutes: _toMinutes(unit, intervalValue),
+          apiBaseUrl: ref.read(baseUrlProvider),
+          setNow: false,
+        );
+      } on PlatformException catch (error) {
+        syncError = error.message ?? 'Could not load wallpaper settings.';
+      } on MissingPluginException {
+        syncError = 'Automatic wallpapers are only available on Android.';
+      }
+    }
     if (!mounted) return;
     setState(() {
       _preferences = preferences;
-      _enabled = preferences.getBool(_enabledKey) ?? false;
+      _enabled = enabled;
       _intervalUnit = unit;
-      _intervalValue = savedValue.clamp(unit.minimum, unit.maximum).toInt();
+      _intervalValue = intervalValue;
       _loading = false;
     });
+    if (syncError != null) _showError(syncError);
   }
 
   int _toMinutes(WallpaperIntervalUnit unit, int value) => switch (unit) {
