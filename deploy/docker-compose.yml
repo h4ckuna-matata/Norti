@@ -1,0 +1,17 @@
+services:
+  api:
+    image: ghcr.io/h4ckuna-matata/artapp-backend:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      # API_PORT: one of the ports mikr.us forwards to this server (set in .env next to this file).
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/media
+    environment:
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-720}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

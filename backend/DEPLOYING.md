@@ -1,83 +1,139 @@
-# Deploying the backend to Coolify
+# Deploying the backend to mikr.us (Docker, 1 GB RAM)
 
-The backend runs as one Docker container built from `backend/Dockerfile`. On start it runs `alembic upgrade head`, then serves the API on port 8000. The SQLite database (`/app/data`) and uploaded images (`/app/media`) must live on persistent volumes, or they are lost on every redeploy.
+How it works:
 
-## 1. Create the app
+1. A push to the `deployment` branch that changes `backend/` runs the GitHub Action `.github/workflows/backend-image.yml`. It builds the image and pushes it to the private `ghcr.io/h4ckuna-matata/artapp-backend` with the tags `latest` and `<commit sha>`. You can also start it by hand: **Actions → Backend image → Run workflow** (pick the `deployment` branch).
+2. Nothing is built on the server (1 GB RAM is not enough). The server only pulls the ready image: `docker compose pull && docker compose up -d`.
+3. On start the container runs `alembic upgrade head`, then serves the API on port 8000. The SQLite database (`data/`) and uploaded images (`media/`) live in folders next to `docker-compose.yml`, so a new version does not wipe them.
 
-1. In Coolify: **Projects → your project → + New → Resource**, then pick the GitHub repo (public repo, or private through the Coolify GitHub App).
-2. Branch: the one you deploy from (e.g. `main`).
-3. **Build Pack: Dockerfile**.
-4. **Base Directory: `/backend`**, Dockerfile location: `/Dockerfile`.
-5. **Ports Exposes: `8000`**.
+## 0. What you need
 
-## 2. Domain and HTTPS
+- A mikr.us server with Docker: plan 2.1 or higher (Mikrus 1.0 has no Docker).
+- The server number and your mikrus ID from the welcome email. SSH: `ssh root@srvXX.mikr.us -p 10<ID>`.
+- A free port forwarded on IPv4, e.g. `20<ID>` or `30<ID>`. The mikr.us panel lists your ports.
 
-In **Configuration → General → Domains** enter a domain with `https://`, e.g. `https://api.example.com`. Point that domain's DNS A record at the VPS IP first. Coolify's proxy gets the Let's Encrypt certificate and passes WebSockets (chat) through without extra setup.
+## 1. Once: GHCR token
 
-## 3. Persistent storage
+The image is private, so the server has to log in to the registry.
 
-In **Configuration → Persistent Storage → + Add**, add two volumes:
+1. GitHub → **Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token**. Scope: only `read:packages`. Expiry: preferably after the hackathon.
+2. If the `h4ckuna-matata` organization uses SSO, click **Configure SSO → Authorize** next to the token.
 
-| Name | Destination path |
-|---|---|
-| `artapp-data` | `/app/data` |
-| `artapp-media` | `/app/media` |
+## 2. Once: the first image
 
-## 4. Environment variables
+The workflow file must already be on `main`. Create the `deployment` branch and push it:
 
-Optional. Only `SESSION_TTL_HOURS` exists (default `720`, i.e. 30 days of login). Leave it out unless you want another value.
-
-## 5. Health check
-
-In **Configuration → Health Checks**: enable it, path `/health`, port `8000`. The endpoint returns `{"status":"ok"}`.
-
-## 6. Deploy
-
-Press **Deploy** and watch the logs. A good start ends with:
-
-```
-INFO:     Uvicorn running on http://0.0.0.0:8000
+```bash
+git checkout -b deployment main
+git push -u origin deployment
 ```
 
-Check from your laptop: `curl https://api.example.com/health`.
+Wait for a green build in the **Actions** tab. Then open **organization → Packages → artapp-backend → Package settings** on GitHub and check that visibility is **Private**.
 
-Enable **Auto Deploy** (Configuration → General) to redeploy on every push to the branch. Migrations run on every start, so new ones are applied automatically.
+## 3. Once: prepare the server
 
-## 7. Point the mobile app at it
+```bash
+ssh root@srvXX.mikr.us -p 10<ID>
 
-Build the app with the deployed URL:
+# Docker (if `docker --version` does not find it)
+curl -fsSL https://get.docker.com | sh
+
+# log in to GHCR: GitHub login + the token from step 1 as the password
+docker login ghcr.io -u <your-github-login>
+
+mkdir -p /opt/artapp && cd /opt/artapp
+```
+
+Copy two files from the `deploy/` folder on your laptop:
+
+```bash
+# on your laptop, from the repo root
+scp -P 10<ID> deploy/docker-compose.yml root@srvXX.mikr.us:/opt/artapp/
+scp -P 10<ID> deploy/.env.example root@srvXX.mikr.us:/opt/artapp/.env
+```
+
+On the server, set `API_PORT` in `/opt/artapp/.env` to your forwarded port, e.g. `API_PORT=20123`.
+
+## 4. Start
+
+```bash
+cd /opt/artapp
+docker compose pull
+docker compose up -d
+docker compose logs -f        # wait for "Uvicorn running on http://0.0.0.0:8000", then Ctrl+C
+docker compose ps             # after about a minute STATUS should show "(healthy)"
+curl http://localhost:<API_PORT>/health    # {"status":"ok"}
+```
+
+## 5. Domain and HTTPS
+
+The simplest option is a free mikr.us subdomain: in the panel (or with the `domena` command on the server) add a subdomain pointing at `API_PORT`. You get an address like `srvXX-<port>.wykr.es`. The mikr.us proxy reaches the server over IPv6, and a port published by Docker listens on both IPv4 and IPv6, so nothing else needs setting up.
+
+Check from your laptop: `curl https://<your-subdomain>/health`.
+
+Verify on the first deploy (not confirmed in the mikr.us docs):
+- that the wykr.es subdomain serves HTTPS for your port,
+- that it passes WebSockets, i.e. the chat works. If not, the alternative is your own domain through Cloudflare (AAAA record to the server's IPv6, proxy on).
+
+## 6. Mobile app
 
 ```bash
 cd mobile
-flutter build apk --dart-define=API_BASE_URL=https://api.example.com
+flutter build apk --dart-define=API_BASE_URL=https://<your-subdomain>
 ```
 
-Or put `API_BASE_URL=https://api.example.com` in `mobile/.env`. The chat switches to `wss://` by itself.
+Or put `API_BASE_URL=https://<your-subdomain>` in `mobile/.env`. The chat switches to `wss://` by itself.
+
+## Updating to a new version
+
+Move the changes from `main` to `deployment`:
+
+```bash
+git checkout deployment && git merge --ff-only main && git push
+```
+
+After a green build in Actions, on the server:
+
+```bash
+cd /opt/artapp
+docker compose pull && docker compose up -d
+docker image prune -f         # removes old images; the mikrus disk is small
+```
+
+Migrations run by themselves on start.
+
+**Rollback**: set `TAG=<sha of the previous commit>` in `.env` and run `docker compose pull && docker compose up -d` again. Migrations are not reverted, so if the new version changed the database schema, also restore a backup of `data/`.
+
+## Backups
+
+Everything worth keeping is in `/opt/artapp/data` and `/opt/artapp/media`:
+
+```bash
+cd /opt/artapp && tar czf /root/artapp-backup-$(date +%F).tgz data media
+```
 
 ## Demo data (optional)
 
-The seeding script (`scripts/faker.py`) and the paintings folder (~260 MB) are not in the image. Copy them into the running container and run the script there. It writes to the live database and media volumes, and does nothing if the database already has artworks.
+The seeding script `scripts/faker.py` and the paintings folder (~260 MB) are not in the Docker image.
 
 ```bash
 # on your laptop, from the repo root
 tar czf seed.tgz scripts/faker.py -C backend/data met_paintings
-scp seed.tgz root@<vps-ip>:/tmp/
+scp -P 10<ID> seed.tgz root@srvXX.mikr.us:/opt/artapp/
 ```
 
 ```bash
-# on the VPS
-docker ps                                 # find the app's container name
-docker cp /tmp/seed.tgz e27944521c3a:/tmp/
-docker exec e27944521c3a tar xzf /tmp/seed.tgz -C /tmp
-docker exec -w /app -e PYTHONPATH=/app e27944521c3a python /tmp/scripts/faker.py --images-dir /tmp/met_paintings
-docker exec e27944521c3a rm -rf /tmp/seed.tgz /tmp/scripts /tmp/met_paintings
+# on the server
+cd /opt/artapp && mkdir seed && tar xzf seed.tgz -C seed
+docker compose run --rm -v ./seed:/seed -e PYTHONPATH=/app api \
+    python /seed/scripts/faker.py --images-dir /seed/met_paintings
+rm -rf seed seed.tgz
 ```
 
-It should print `Inserted 5 fake profiles and 100 artworks.` A `Corrupt EXIF data` warning is harmless. Every fake account has the password `password123`.
-
-To seed again from scratch, the database must be empty: stop the app, clear both volumes, start it (migrations recreate the tables), then repeat.
+It should print `Inserted 5 fake profiles and 100 artworks.` A `Corrupt EXIF data` warning is harmless. Every demo account has the password `password123`. The script does nothing if the database already has artworks. To seed again from scratch: `docker compose down`, empty `data/` and `media/`, `docker compose up -d`, then repeat the steps above.
 
 ## Notes
 
-- Keep one container and one worker. Chat connections are held in process memory and SQLite allows one writer at a time, so scaling out breaks chat and can lock the database.
-- Backups: copy `/app/data/app.db` and `/app/media` (the two volumes). Coolify's scheduled backups do not cover SQLite files in app volumes.
+- One container, one worker. Chat connections are held in process memory and SQLite has one writer.
+- Memory: the idle container uses about 80 MB. A large photo upload costs the most, because Pillow keeps several copies of the image. With the 40 MP limit (`MAX_PIXELS` in `app/services/images.py`) the peak can reach a few hundred MB. If the container gets OOM-killed (`docker compose ps` shows restarts, `dmesg | grep -i oom`), lower that limit.
+- Docker logs are capped at 3 × 10 MB (set in `docker-compose.yml`).

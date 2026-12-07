@@ -119,7 +119,7 @@ Odbiorca widzi na profilu liczbę prac, prac na sprzedaż i obserwujących, moż
 | Baza danych | SQLite, SQLAlchemy 2.0, Alembic, Pydantic v2 |
 | Czat | REST + WebSocket |
 | Obrazy | Pillow: miniatury, konwersja kolorów, usuwanie metadanych, BlurHash |
-| Wdrożenie | Docker (Coolify), HTTPS i WebSocket przez proxy |
+| Wdrożenie | Docker na mikr.us, obraz budowany przez GitHub Actions (GHCR) |
 
 Testy: `pytest` dla backendu (autoryzacja, prace, czat, feed, hashtagi, profile, obróbka obrazów) i `flutter test` dla aplikacji (logika feedu, wykrywanie narożników, upload, czat, dostępność, porównania zrzutów ekranu).
 
